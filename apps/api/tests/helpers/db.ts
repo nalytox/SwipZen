@@ -1,9 +1,5 @@
-import dotenv from 'dotenv'
-import path from 'node:path'
 import { createPrismaClient } from '../../src/lib/prisma'
 import { testDatabaseUrl } from './test-database'
-
-dotenv.config({ path: path.resolve(import.meta.dirname, '../../../../.env'), quiet: true })
 
 export const testPrisma = createPrismaClient(testDatabaseUrl())
 
