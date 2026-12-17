@@ -7,7 +7,7 @@ Portal de empleo con tarjetas y swipe. El candidato desliza ofertas y postula; e
 | Felipe Scanda | @FelipeScanda | Dev A: candidato |
 | Arnaldo González | @nalytox | Dev B: empleador |
 
-**Estado:** repo recién creado. La primera tarjeta es E1.0 (arranque del monorepo, Dev B).
+**Estado:** el avance de cada carril está en `docs/coordinacion/`.
 
 ## Cómo trabajamos
 
