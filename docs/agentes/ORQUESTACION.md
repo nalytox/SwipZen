@@ -199,7 +199,7 @@ Entrega:
 - `packages/shared` con carpetas `common`, `candidate` y `employer`, exportadas por subruta (`@swipzen/shared/common`, `@swipzen/shared/candidate`, `@swipzen/shared/employer`). En `common`: enums, códigos de error (C-02), tabla de transiciones (C-01), vistas compartidas (C-03), `isProfileComplete` (C-08) y sus tests.
 - Prisma 7 en `apps/api` (D-013): `prisma.config.ts`, generador `prisma-client` con `output` en `src/generated/prisma` (ignorado por git) y adaptador `@prisma/adapter-pg`. Schema completo del MVP según la sección 6 de la propuesta, sin las tablas de la Etapa 5, con `@@map` a snake_case.
 - Migración inicial con SQL agregado a mano: el índice único parcial de `resumes` (un `is_current = true` por candidato) y el trigger diferido de D-001.
-- `npx prisma skills sync` para dejar en `.claude/skills` las skills oficiales de Prisma. Si el comando también crea copias para otros agentes (`.cursor/`, `.agents/`, `.devin/`), no las subas. Anota la versión en `.claude/skills/THIRD_PARTY.md`.
+- Las skills oficiales de Prisma 7 en `.claude/skills` (`prisma-cli` y `prisma-client-api`), copiadas de `prisma/skills` igual que las de Vue, porque Prisma 7.10 no trae `prisma skills sync`. El commit queda anotado en `.claude/skills/THIRD_PARTY.md`.
 - Esqueleto mínimo de `apps/web` (Vite, Vue y TS) que compila y tiene un test trivial.
 - `.github/workflows/ci.yml`: Node 24, `npm ci`, lint, typecheck y test, con Postgres 17 como servicio.
 - `docs/ARCHITECTURE.md` y `docs/DATA_MODEL.md` con el diagrama ER en Mermaid.
