@@ -447,6 +447,7 @@ createdb -h 127.0.0.1 -p 5432 -U postgres swipzen_test || true
   Es Postgres 16. El schema no usa nada exclusivo de la 17 (D-006).
 - **Correo.** No hay Mailpit: usa `MAIL_TRANSPORT=memory`.
 - **Playwright.** La descarga de navegadores está bloqueada. Instala con `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` y corre con el Chrome del sistema: `PW_CHANNEL=chrome` (la config de E1.2 lo pasa como `channel`).
+- **Prisma.** Prisma 7 baja su motor desde `binaries.prisma.sh`, que el proxy de los chats bloquea por defecto. Sin ese dominio, `prisma generate` y `prisma migrate` fallan con 403. Cada desarrollador lo permite en su cuenta de claude.ai, desde un navegador, en Settings > Capabilities (en planes Team o Enterprise lo hace el admin). En el plan Free solo se pueden permitir gestores de paquetes: ahí, lo que use Prisma se corre con Claude Code en el PC.
 - **PRs.** Si el plugin de GitHub está conectado, ábrelos con él; si no, con `gh`; si tampoco hay, haz push de la rama y entrega a tu humano el link `https://github.com/nalytox/SwipZen/compare/main...<rama>?expand=1`.
 - **Procesos.** Lo que dejes corriendo muere al terminar tu turno. Levanta servidores solo para probar y apágalos. No termines tu turno con subagentes activos.
 
