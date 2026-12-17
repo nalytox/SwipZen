@@ -3,11 +3,12 @@ import {
   APPLICATION_STATUSES,
   APPLICATION_TRANSITIONS,
   canTransition,
+  type ApplicationStatus,
   type ApplicationTransition,
 } from '../src/common'
 
 describe('canTransition', () => {
-  const valid: [ApplicationTransition, string][] = [
+  const valid: [ApplicationTransition, ApplicationStatus][] = [
     ['ACCEPT', 'PENDING'],
     ['REJECT', 'PENDING'],
     ['WITHDRAW', 'PENDING'],
@@ -16,7 +17,7 @@ describe('canTransition', () => {
   ]
 
   it.each(valid)('permite %s desde %s', (transition, from) => {
-    expect(canTransition(from as never, transition)).toBe(true)
+    expect(canTransition(from, transition)).toBe(true)
   })
 
   it('rechaza todo lo que no está en la tabla de C-01', () => {
