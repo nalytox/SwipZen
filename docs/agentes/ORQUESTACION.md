@@ -418,7 +418,7 @@ Detente y pregunta a tu humano antes de:
 - apartarte de la propuesta o de una decisión registrada;
 - seguir si un test del otro carril falla por tu cambio;
 - seguir después de tres rondas de revisión sin aprobación;
-- hacer algo destructivo: borrar ramas remotas, reescribir historia compartida, una migración que borra datos o borrar archivos de otro carril;
+- hacer algo destructivo: borrar ramas remotas, reescribir historia compartida, una migración que borra datos, resetear una base que no sea de test (D-019) o borrar archivos de otro carril;
 - cerrar una etapa (R5).
 
 "Modo autónomo" solo quita la espera del R1. Todo lo demás de esta lista sigue igual.

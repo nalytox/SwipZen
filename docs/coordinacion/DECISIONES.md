@@ -111,3 +111,8 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 - **Fecha:** 2026-12-17 · **Origen:** propuesta de Claude en E1.0.
 - **Decisión:** el proyecto declara `node >= 22.12`. Los PCs y el CI usan Node 24 (`.nvmrc`).
 - **Motivo:** los chats de claude.ai en la nube traen Node 22, y la propuesta pedía Node 24. Así el código corre en ambos sin cambios.
+
+### D-019 · Reinicio de la base de test sin `migrate reset`
+- **Fecha:** 2026-12-17 · **Origen:** decisión de Arnaldo en E1.0.
+- **Decisión:** los tests de la API reinician solo la base de pruebas. El globalSetup borra y recrea el schema `public` con `pg` y luego corre `prisma migrate deploy`. El setup y los helpers se niegan a correr si el nombre de la base no termina en `_test`. Ningún agente pone `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, y `npm run db:reset` queda para los humanos.
+- **Motivo:** Prisma bloquea `prisma migrate reset` cuando lo corre un agente de IA y pide el consentimiento del humano en cada corrida, así que con ese comando los agentes no podrían correr los tests solos. Los tests nunca tocan la base de desarrollo `swipzen`.

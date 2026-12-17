@@ -11,6 +11,7 @@ Portal de empleo con Match estilo swipe. Monorepo TypeScript: `apps/api` (Expres
 - TDD. Nada está terminado sin correr lint, typecheck y tests y mostrar su salida.
 - Lo más simple que cumpla la tarjeta, sin recortar validación, autorización ni manejo de errores.
 - Código en inglés, UI en español, comentarios solo para el porqué.
+- Bases de datos: los tests solo reinician bases cuyo nombre termina en `_test` (D-019). Nunca pongas `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`: si Prisma frena un comando destructivo, muéstrale el aviso a tu humano.
 - Las tarjetas del backlog ya están diseñadas: no uses brainstorming para ellas. Su plan no necesita aprobación aparte y se ejecuta con subagent-driven-development, usando los agentes de `.claude/agents/`.
 
 ## Comandos (existen desde la tarjeta E1.0)
