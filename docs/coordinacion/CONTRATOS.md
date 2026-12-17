@@ -92,6 +92,10 @@ Esquemas Zod en `packages/shared/src/common/views/`. Los archivos se referencian
 | `MatchDetail` | `MatchSummary` más `counterpartContact: { email, phone }` | B | A, B |
 | `Paginated<T>` | `items: T[]`, `nextCursor: string \| null` | Ambos | Ambos |
 
+En `JobOfferPublic`, `sectionExperience`, `sectionProfile` y `sectionResponsibilities` son obligatorias; solo `sectionBenefits` puede ser nula.
+
+En `ApplicationForEmployer`, `answer` es booleano (preguntas Sí/No, como `application_answers.answer`).
+
 `JobOfferCard.publishedAt` es nulo en una oferta que nunca se publicó (`DRAFT`); el mazo solo muestra ofertas `ACTIVE`, que siempre tienen fecha.
 
 En `MatchDetail`, el contacto del empleador es `contact_email` y `phone` de su perfil de empresa; el del candidato es el email de su cuenta y el `phone` de su perfil.

@@ -100,9 +100,9 @@ describe('vistas C-03', () => {
   it('JobOfferPublic incluye empleador público y preguntas', () => {
     const full = {
       ...card,
-      sectionExperience: null,
-      sectionProfile: null,
-      sectionResponsibilities: null,
+      sectionExperience: 'Dos años',
+      sectionProfile: 'Perfil',
+      sectionResponsibilities: 'Tareas',
       sectionBenefits: null,
       employer,
       questions: [{ id, text: '¿Por qué?', position: 0, isRequired: true }],
@@ -111,6 +111,9 @@ describe('vistas C-03', () => {
     expect(
       JobOfferPublicSchema.safeParse({ ...full, employer: { ...employer, phone: '1' } }).success,
     ).toBe(false)
+    for (const key of ['sectionExperience', 'sectionProfile', 'sectionResponsibilities']) {
+      expect(JobOfferPublicSchema.safeParse({ ...full, [key]: null }).success).toBe(false)
+    }
   })
 
   it('ApplicationForEmployer', () => {
@@ -121,7 +124,7 @@ describe('vistas C-03', () => {
       decidedAt: null,
       coverLetter: null,
       resumeFileId: id,
-      answers: [{ questionId: id, questionText: '¿Por qué?', answer: 'Porque sí' }],
+      answers: [{ questionId: id, questionText: '¿Por qué?', answer: true }],
       candidate,
       jobOffer: { id, title: 'Dev' },
     }
@@ -129,6 +132,12 @@ describe('vistas C-03', () => {
     expect(
       ApplicationForEmployerSchema.safeParse({ ...app, candidate: { ...candidate, phone: '1' } })
         .success,
+    ).toBe(false)
+    expect(
+      ApplicationForEmployerSchema.safeParse({
+        ...app,
+        answers: [{ questionId: id, questionText: '¿Por qué?', answer: 'Porque sí' }],
+      }).success,
     ).toBe(false)
   })
 

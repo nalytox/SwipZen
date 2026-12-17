@@ -28,9 +28,9 @@ export const JobQuestionViewSchema = z.object({
 })
 
 export const JobOfferPublicSchema = JobOfferCardSchema.extend({
-  sectionExperience: z.string().nullable(),
-  sectionProfile: z.string().nullable(),
-  sectionResponsibilities: z.string().nullable(),
+  sectionExperience: z.string(),
+  sectionProfile: z.string(),
+  sectionResponsibilities: z.string(),
   sectionBenefits: z.string().nullable(),
   employer: EmployerPublicSchema,
   questions: z.array(JobQuestionViewSchema),

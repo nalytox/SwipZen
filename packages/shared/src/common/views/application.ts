@@ -11,7 +11,7 @@ export const ApplicationForEmployerSchema = z.object({
   coverLetter: z.string().nullable(),
   resumeFileId: z.uuid(),
   answers: z.array(
-    z.object({ questionId: z.uuid(), questionText: z.string(), answer: z.string() }),
+    z.object({ questionId: z.uuid(), questionText: z.string(), answer: z.boolean() }),
   ),
   candidate: CandidateForEmployerSchema,
   jobOffer: z.object({ id: z.uuid(), title: z.string() }),
