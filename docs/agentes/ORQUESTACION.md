@@ -438,10 +438,10 @@ PGROOT=/tmp/swipzen-pg
 BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
 mkdir -p "$PGROOT" && chown postgres:postgres "$PGROOT"
 [ -d "$PGROOT/data" ] || runuser -u postgres -- "$BIN/initdb" -D "$PGROOT/data" -A trust -U postgres
-runuser -u postgres -- "$BIN/pg_ctl" -D "$PGROOT/data" -o "-p 5433 -k $PGROOT" -l "$PGROOT/log" -w start
-createdb -h 127.0.0.1 -p 5433 -U postgres swipzen || true
-createdb -h 127.0.0.1 -p 5433 -U postgres swipzen_test || true
-# DATABASE_URL=postgresql://postgres@127.0.0.1:5433/swipzen
+runuser -u postgres -- "$BIN/pg_ctl" -D "$PGROOT/data" -o "-p 5432 -k $PGROOT" -l "$PGROOT/log" -w start
+createdb -h 127.0.0.1 -p 5432 -U postgres swipzen || true
+createdb -h 127.0.0.1 -p 5432 -U postgres swipzen_test || true
+# DATABASE_URL=postgresql://postgres:postgres@localhost:5432/swipzen
 ```
 
   Es Postgres 16. El schema no usa nada exclusivo de la 17 (D-006).

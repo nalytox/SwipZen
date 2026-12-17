@@ -106,3 +106,8 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 ### D-017 · Nombres
 - **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
 - **Decisión:** workspaces `@swipzen/api`, `@swipzen/web` y `@swipzen/shared`; rutas web bajo `/candidato` y `/empresa` (C-07).
+
+### D-018 · Node 22.12 o superior
+- **Fecha:** 2026-12-17 · **Origen:** propuesta de Claude en E1.0.
+- **Decisión:** el proyecto declara `node >= 22.12`. Los PCs y el CI usan Node 24 (`.nvmrc`).
+- **Motivo:** los chats de claude.ai en la nube traen Node 22, y la propuesta pedía Node 24. Así el código corre en ambos sin cambios.
