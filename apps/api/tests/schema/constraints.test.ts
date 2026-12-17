@@ -27,8 +27,9 @@ describe('restricciones del schema', () => {
     await resetDb()
   })
 
-  it('match sin postulación en MATCH falla al confirmar', async () => {
+  it('match sin postulación en MATCH falla al confirmar, no al insertar', async () => {
     const { candidate, employer, job, application } = await setup('ACCEPTED')
+    let inserted = false
     await expect(
       testPrisma.$transaction(async (tx) => {
         await tx.match.create({
@@ -39,8 +40,10 @@ describe('restricciones del schema', () => {
             jobOfferId: job.id,
           },
         })
+        inserted = true
       }),
     ).rejects.toThrow(/MATCH status/)
+    expect(inserted).toBe(true)
     expect(await testPrisma.match.count()).toBe(0)
   })
 
@@ -56,6 +59,22 @@ describe('restricciones del schema', () => {
           jobOfferId: job.id,
         },
       })
+    })
+    expect(await testPrisma.match.count()).toBe(1)
+  })
+
+  it('el match se puede insertar antes del paso a MATCH en la misma transacción', async () => {
+    const { candidate, employer, job, application } = await setup('ACCEPTED')
+    await testPrisma.$transaction(async (tx) => {
+      await tx.match.create({
+        data: {
+          applicationId: application.id,
+          candidateId: candidate.id,
+          employerId: employer.id,
+          jobOfferId: job.id,
+        },
+      })
+      await tx.application.update({ where: { id: application.id }, data: { status: 'MATCH' } })
     })
     expect(await testPrisma.match.count()).toBe(1)
   })
