@@ -1,0 +1,108 @@
+# Decisiones
+
+Ajustes a `docs/PROPUESTA_TECNICA.md`. Donde una decisión contradice la propuesta, gana la decisión. Solo se agregan entradas nuevas (con el siguiente número) dentro de un PR; una decisión vieja no se edita: se reemplaza con otra que la nombre.
+
+"Origen" dice quién la tomó. Las marcadas como propuesta de Claude se pueden discutir en la revisión del PR inicial; si nadie objeta, quedan vigentes.
+
+---
+
+### D-001 · Trigger diferido en lugar de CHECK para los Matches
+- **Fecha:** 2026-12-16 · **Origen:** diseño aprobado por Arnaldo.
+- **Decisión:** la regla "`matches` solo se inserta en la misma transacción que pone la postulación en `MATCH`" se implementa con un trigger de restricción diferido sobre `matches`, más un test (E1.0).
+- **Motivo:** un CHECK de PostgreSQL no puede consultar otra tabla, así que la restricción de la sección 6 de la propuesta no se puede escribir como CHECK.
+
+```sql
+CREATE FUNCTION check_match_application_status() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM applications WHERE id = NEW.application_id AND status = 'MATCH'
+  ) THEN
+    RAISE EXCEPTION 'match requires application in MATCH status' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER matches_require_match_status
+  AFTER INSERT ON matches
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION check_match_application_status();
+```
+
+### D-002 · Repo público
+- **Fecha:** 2026-12-16 · **Origen:** Arnaldo creó `nalytox/SwipZen` como público.
+- **Decisión:** el repo es público. Todo lo que se sube queda a la vista, así que nada de secretos ni datos reales (ORQUESTACION.md, regla 7).
+- **Nota:** en un repo público la protección de `main` funciona con la cuenta gratis de GitHub. Si algún día pasa a privado, esa protección requiere GitHub Pro, que viene con el GitHub Student Developer Pack.
+
+### D-003 · Etapa 1 dividida
+- **Fecha:** 2026-12-16 · **Origen:** diseño aprobado por Arnaldo.
+- **Decisión:** E1.0 (monorepo, shared, schema, CI) y E1.1 (API base, auth, seed) las hace Dev B; E1.2 (web base, kit de UI, swipe) y E1.3 (integración) las hace Dev A. E1.1 y E1.2 corren en paralelo.
+
+### D-004 · Estructura ajustada para que los carriles no se pisen
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude al redactar el manual.
+- **Decisión:** sobre la estructura de la sección 5 de la propuesta:
+  - `apps/api/src/modules/applications/` se divide en `candidate/` (A) y `employer/` (B); `application-status.ts` queda común.
+  - Las rutas web se registran en `router/routes.candidate.ts` y `router/routes.employer.ts`.
+  - `packages/shared/src/` se divide en `common/`, `candidate/` y `employer/`, con exports por subruta.
+  - Las llamadas web a la API se separan en `api/candidate/` y `api/employer/`.
+  - `docs/API.md` se reemplaza por un archivo por módulo en `docs/api/`.
+- **Motivo:** cada archivo queda con un solo dueño, así que los PRs de los dos carriles casi no chocan.
+
+### D-005 · Android primero
+- **Fecha:** 2026-12-16 · **Origen:** diseño aprobado por Arnaldo.
+- **Decisión:** la Etapa 4b empieza por Android. iOS (M4b.3) espera a un Mac o se compila con un runner macOS de GitHub Actions.
+- **Motivo:** compilar y probar en el simulador de iOS requiere macOS, y el equipo trabaja en Windows.
+
+### D-006 · Entorno de los chats en la nube
+- **Fecha:** 2026-12-16 · **Origen:** comprobado al preparar el repo.
+- **Decisión:** en los chats de claude.ai se aceptan Postgres 16 del sistema (sin Docker), `MAIL_TRANSPORT=memory` y Playwright con el Chrome del sistema. CI y los PCs usan Postgres 17.
+- **Motivo:** ese entorno no tiene Docker y bloquea la descarga de navegadores de Playwright. El schema no usa nada exclusivo de Postgres 17.
+
+### D-007 · CODEOWNERS y protección de main
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** CODEOWNERS asigna todo a ambos, así que cada PR pide revisión al otro. La protección de `main` exige PR, 1 aprobación y CI en verde, pero no "Require review from Code Owners".
+- **Motivo:** con dos personas, exigir code owners por carril dejaría PRs que nadie puede aprobar (nadie aprueba su propio PR). La propiedad por carril se define en ORQUESTACION.md, sección 4.
+
+### D-008 · Quién ve el CV y la foto del candidato
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** el CV y la foto los ve el dueño y el empleador que tiene una postulación de ese candidato a una oferta suya en `PENDING`, `ACCEPTED` o `MATCH`. Tras un rechazo o un retiro, el empleador deja de verlos. Logos e imágenes de oferta son públicos.
+- **Motivo:** la propuesta solo regula el CV; la foto es dato personal y sigue la misma regla.
+
+### D-009 · Descartar desde "Por completar"
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** `POST /feed/pending/:jobId/discard` cambia el swipe de esa oferta a `LEFT`. La oferta no vuelve ni al mazo ni a la lista.
+- **Motivo:** la propuesta pide poder descartar pero no define el endpoint.
+
+### D-010 · Estados de una oferta
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** se permiten `DRAFT → ACTIVE`, `ACTIVE → PAUSED`, `PAUSED → ACTIVE` y `DRAFT`, `ACTIVE` o `PAUSED → CLOSED`. `CLOSED` es final. Cualquier otro cambio responde 409 `INVALID_JOB_STATUS`.
+
+### D-011 · Límites de contenido
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** hasta 10 preguntas por oferta, cada una de 1 a 200 caracteres; carta de interés de hasta 2000 caracteres.
+
+### D-012 · Perfil mínimo para postular
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** nombre, apellido, teléfono, ciudad, país y profesión, más un CV vigente (C-08).
+- **Motivo:** la propuesta exige "un perfil mínimo" sin definirlo. El teléfono se pide porque es el contacto que el empleador recibe al haber Match.
+
+### D-013 · Prisma 7
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** Prisma ORM 7 con generador `prisma-client`, `output` en `apps/api/src/generated/prisma` (ignorado por git), `prisma.config.ts` (carga `.env` de forma explícita y define el seed) y adaptador `@prisma/adapter-pg`.
+- **Motivo:** es la versión estable actual; los agentes tienden a copiar patrones de Prisma 6, que ya no sirven.
+
+### D-014 · Swipes
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** un segundo swipe sobre la misma oferta responde 409 `ALREADY_SWIPED`. `POST /applications` crea el swipe a la derecha si no existía, para que una postulación hecha desde el detalle no deje la oferta en el mazo.
+
+### D-015 · Sin ROADMAP.md
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** el backlog de ORQUESTACION.md, sección 7, cumple el papel de `docs/ROADMAP.md`.
+
+### D-016 · El estado de cada carril viaja en los PRs
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** cada orquestador actualiza su `estado-dev-x.md` dentro de los PRs de sus tarjetas, no con PRs aparte.
+- **Motivo:** evita PRs que solo cambian el estado y que igual necesitarían la aprobación del otro.
+
+### D-017 · Nombres
+- **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
+- **Decisión:** workspaces `@swipzen/api`, `@swipzen/web` y `@swipzen/shared`; rutas web bajo `/candidato` y `/empresa` (C-07).

@@ -1,0 +1,158 @@
+# Contratos entre carriles
+
+Lo que un carril produce y el otro consume. Cambiar un contrato exige un PR `chore(shared): <cambio> [C-xx]` aprobado por el otro desarrollador (ORQUESTACION.md, sección 6).
+
+Estado: propuestos el 2026-12-16. Quedan confirmados cuando ambos aprueben los PRs de E1.0 (C-01, C-02, C-03, C-07 y C-08) y de E1.1 (C-04, C-05 y C-06). Si al implementarlos algo no calza, se ajusta en ese mismo PR y se anota aquí.
+
+---
+
+## C-01 · Transiciones de la postulación
+
+**Dónde:** la tabla pura vive en `packages/shared/src/common/application-status.ts`; la aplicación sobre la base, en `apps/api/src/modules/applications/application-status.ts`.
+
+```ts
+// packages/shared/src/common/application-status.ts
+export const APPLICATION_TRANSITIONS = {
+  ACCEPT:        { from: ['PENDING'],             to: 'ACCEPTED',  actor: 'EMPLOYER' },
+  REJECT:        { from: ['PENDING'],             to: 'REJECTED',  actor: 'EMPLOYER' },
+  WITHDRAW:      { from: ['PENDING', 'ACCEPTED'], to: 'WITHDRAWN', actor: 'CANDIDATE' },
+  CONFIRM_MATCH: { from: ['ACCEPTED'],            to: 'MATCH',     actor: 'CANDIDATE' },
+} as const
+
+export type ApplicationTransition = keyof typeof APPLICATION_TRANSITIONS
+export function canTransition(status: ApplicationStatus, transition: ApplicationTransition): boolean
+```
+
+```ts
+// apps/api/src/modules/applications/application-status.ts
+export async function applyTransition(
+  tx: Prisma.TransactionClient,
+  applicationId: string,
+  transition: ApplicationTransition,
+): Promise<Application>
+```
+
+Reglas:
+- Hace un `updateMany` con `where: { id, status: { in: from } }`. Si actualiza 0 filas, lanza `AppError('INVALID_TRANSITION')`.
+- `ACCEPT` y `REJECT` además fijan `decided_at`.
+- No revisa permisos. El servicio que la llama ya comprobó que el actor es dueño (si no lo es, responde 404 antes).
+- Crear una postulación en `PENDING` no es una transición: lo hace `POST /applications` (A).
+- `CONFIRM_MATCH` solo lo llama el módulo `matches` (B), en la misma transacción que crea la fila de `matches` (D-001).
+
+---
+
+## C-02 · Errores
+
+Formato único de respuesta:
+
+```json
+{ "error": { "code": "APPLICATION_DUPLICATE", "message": "Ya postulaste a esta oferta.", "details": {} } }
+```
+
+`message` va en español y se puede mostrar en la UI. `details` es opcional (por ejemplo, los errores de Zod). Los códigos viven en `packages/shared/src/common/errors.ts` junto con su estado HTTP.
+
+| Código | HTTP | Cuándo |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | La entrada no cumple el esquema o falta una respuesta obligatoria |
+| `TOKEN_INVALID` | 400 | Token de restablecimiento usado o vencido |
+| `UNAUTHENTICATED` | 401 | Sin sesión, token vencido o refresh inválido |
+| `INVALID_CREDENTIALS` | 401 | Email o contraseña incorrectos |
+| `FORBIDDEN` | 403 | Rol incorrecto o archivo sin permiso |
+| `NOT_FOUND` | 404 | No existe o no es del usuario |
+| `EMAIL_TAKEN` | 409 | Registro con un email que ya existe |
+| `ALREADY_SWIPED` | 409 | Segundo swipe sobre la misma oferta |
+| `JOB_NOT_OPEN` | 409 | La oferta no está `ACTIVE` |
+| `INVALID_JOB_STATUS` | 409 | Cambio de estado de oferta no permitido (D-010) |
+| `QUESTIONS_LOCKED` | 409 | Editar preguntas de una oferta con postulaciones |
+| `APPLICATION_DUPLICATE` | 409 | Segunda postulación a la misma oferta |
+| `ALREADY_REVIEWED` | 409 | Segunda evaluación de la misma postulación |
+| `INVALID_TRANSITION` | 409 | Transición de postulación no permitida (C-01) |
+| `FILE_TOO_LARGE` | 413 | Archivo sobre el límite (C-06) |
+| `UNSUPPORTED_FILE_TYPE` | 415 | Tipo real del archivo no permitido |
+| `PROFILE_INCOMPLETE` | 422 | Postular sin el perfil mínimo (C-08) |
+| `RESUME_REQUIRED` | 422 | Postular sin CV vigente |
+| `RATE_LIMITED` | 429 | Demasiados intentos en `/auth/*` |
+| `INTERNAL` | 500 | Error no controlado (sin detalles hacia afuera) |
+
+---
+
+## C-03 · Vistas compartidas
+
+Esquemas Zod en `packages/shared/src/common/views/`. Los archivos se referencian por `fileId`; la web arma la URL con un helper `fileUrl(id)` que apunta a `GET /api/v1/files/:id`.
+
+| Vista | Campos | Quién la produce | Quién la usa |
+|---|---|---|---|
+| `EmployerPublic` | `id`, `companyName`, `description`, `city`, `country`, `website`, `logoFileId`. Sin `contactEmail` ni `phone` | B | A |
+| `JobOfferCard` | `id`, `title`, `companyName`, `logoFileId`, `imageFileId`, `location`, `modality`, `contractType`, `category`, `salaryMin`, `salaryMax`, `salaryCurrency`, `summary`, `publishedAt` | A (feed) | A, B |
+| `JobOfferPublic` | Todo `JobOfferCard` más `sectionExperience`, `sectionProfile`, `sectionResponsibilities`, `sectionBenefits`, `employer: EmployerPublic`, `questions: { id, text, position, isRequired }[]` | A (`GET /jobs/:id`) | A |
+| `CandidateForEmployer` | `id`, `firstName`, `lastName`, `city`, `region`, `country`, `profession`, `areaOfInterest`, `skills`, `bio`, `photoFileId`, `experiences[]`, `educations[]`. Sin `email` ni `phone` | B (a partir de datos de A) | B |
+| `ApplicationForEmployer` | `id`, `status`, `submittedAt`, `decidedAt`, `coverLetter`, `resumeFileId`, `answers: { questionId, questionText, answer }[]`, `candidate: CandidateForEmployer`, `jobOffer: { id, title }` | B | B |
+| `ApplicationForCandidate` | `id`, `status`, `submittedAt`, `decidedAt`, `jobOffer: JobOfferCard` | A | A |
+| `MatchSummary` | `id`, `createdAt`, `jobOffer: { id, title }`, `counterpart: { name, avatarFileId }` | B | A, B |
+| `MatchDetail` | `MatchSummary` más `counterpartContact: { email, phone }` | B | A, B |
+| `Paginated<T>` | `items: T[]`, `nextCursor: string \| null` | Ambos | Ambos |
+
+En `MatchDetail`, el contacto del empleador es `contact_email` y `phone` de su perfil de empresa; el del candidato es el email de su cuenta y el `phone` de su perfil.
+
+---
+
+## C-04 · Endpoints que cruzan carriles
+
+| Endpoint | Produce | Consume | Respuesta |
+|---|---|---|---|
+| `POST /matches {applicationId}` | B (B4.3) | A (A4.1) | 201 con `MatchDetail` |
+| `GET /matches` | B (B4.3) | A (A4.2), B (B4.4) | `Paginated<MatchSummary>` |
+| `GET /matches/:id` | B (B4.3) | A (A4.2), B (B4.4) | `MatchDetail` |
+| `GET /files/:id` | E1.1, luego A (A3.3) | B (B2.1, B2.3, B4.1) | El archivo, según C-06 |
+| `GET /jobs/:id` | A (A2.3) con datos que escribe B | A | `JobOfferPublic` |
+
+Además:
+- A lee `job_offers`, `job_questions` y `employer_profiles`, que escribe B. B mantiene `status` y `deleted_at` según D-010 para que el mazo filtre bien.
+- B lee `applications`, `application_answers` y los perfiles, que escribe A. Ninguno cambia columnas de esas tablas sin un `chore(shared)`.
+
+---
+
+## C-05 · Autenticación
+
+- Después de `requireAuth`, el API expone `req.user = { id: string; role: 'CANDIDATE' | 'EMPLOYER' }`.
+- Access token JWT de 15 minutos en `Authorization: Bearer <token>`. En la web vive solo en memoria.
+- Refresh token rotativo, guardado hasheado en `refresh_tokens`:
+  - Web: cookie httpOnly `swipzen_refresh`, `SameSite=Lax`, `Secure` en producción, `Path=/api/v1/auth`.
+  - Móvil: el cliente lo envía en el body `{ "refreshToken": "..." }` y lo recibe en el body.
+  - `/auth/refresh` acepta ambos: si llega por cookie responde con cookie; si llega por body responde en el body.
+- Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
+
+---
+
+## C-06 · Archivos
+
+```ts
+// apps/api/src/storage/StorageProvider.ts
+export interface StorageProvider {
+  put(key: string, data: Buffer, mime: string): Promise<void>
+  getStream(key: string): Promise<NodeJS.ReadableStream>
+  delete(key: string): Promise<void>
+}
+```
+
+- `LocalStorageProvider` guarda en `STORAGE_DIR` (por defecto `apps/api/storage`, ignorado por git) con una clave aleatoria. Nada de esa carpeta se sirve como estático.
+- `saveUpload({ ownerUserId, kind, buffer, mime, originalName })`, en `apps/api/src/storage/` (COMÚN), crea la fila en `files` (`owner_user_id`, `kind`, `storage_key`, `mime`, `size`, `original_name`) y llama al proveedor. Lo usan los dos carriles para subir.
+- La descarga es `GET /files/:id`, en `modules/files/`: E1.1 la deja con archivos públicos y del dueño, y A3.3 agrega el acceso del empleador.
+- Límites: `CV` solo PDF hasta 5 MB. `PHOTO`, `LOGO` y `JOB_IMAGE`: jpg, png o webp hasta 3 MB. El tipo se decide por los primeros bytes, no por la extensión.
+- Visibilidad en `GET /files/:id`: `LOGO` y `JOB_IMAGE` son públicos. `CV` y `PHOTO` los ve el dueño y, según D-008, el empleador con una postulación activa a una oferta suya.
+
+---
+
+## C-07 · Rutas web y navegación
+
+- Cada carril registra sus rutas solo en su archivo: `router/routes.candidate.ts` (A) o `router/routes.employer.ts` (B).
+- Prefijos: `/candidato/...` y `/empresa/...`. Las de acceso son `/ingresar`, `/registro` y `/recuperar` (COMÚN).
+- Nombres de ruta con prefijo `candidate.` o `employer.`, y `meta.role` con el rol permitido.
+- Si una ruta va en el menú, lleva `meta.nav = { label, icon, order }`. Los layouts arman el menú con eso; nadie edita un layout para agregar una entrada.
+
+---
+
+## C-08 · Perfil mínimo para postular
+
+- `isProfileComplete(profile)` en `packages/shared/src/common/profile.ts` devuelve `true` si `firstName`, `lastName`, `phone`, `city`, `country` y `profession` tienen contenido.
+- Para postular se exige además un CV vigente. Lo revisa `POST /applications` (A3.1) y responde 422 `PROFILE_INCOMPLETE` o 422 `RESUME_REQUIRED`.
