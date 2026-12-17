@@ -29,7 +29,7 @@ Primeros pasos:
 
 ## Desarrollo local
 
-Requisitos: Node 24 (funciona desde 22.12), npm y Docker Desktop. En Windows, usa Git Bash o WSL.
+Requisitos: Node 24 (funciona con Node 22.22.2 o superior), npm y Docker Desktop. En Windows, usa Git Bash o WSL.
 
 ```bash
 npm install

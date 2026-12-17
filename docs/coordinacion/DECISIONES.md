@@ -107,9 +107,9 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 - **Fecha:** 2026-12-16 · **Origen:** propuesta de Claude.
 - **Decisión:** workspaces `@swipzen/api`, `@swipzen/web` y `@swipzen/shared`; rutas web bajo `/candidato` y `/empresa` (C-07).
 
-### D-018 · Node 22.12 o superior
+### D-018 · Node ^22.22.2 || ^24.15.0 || >=26
 - **Fecha:** 2026-12-17 · **Origen:** propuesta de Claude en E1.0.
-- **Decisión:** el proyecto declara `node >= 22.12`. Los PCs y el CI usan Node 24 (`.nvmrc`).
+- **Decisión:** el proyecto declara `node: "^22.22.2 || ^24.15.0 || >=26"`, el mínimo que exigen las herramientas del repo (eslint 10, lint-staged 17 y jsdom 31), y usa `@types/node` ^22 para no usar APIs que Node 22 no tiene. Los PCs y el CI usan Node 24 (`.nvmrc`).
 - **Motivo:** los chats de claude.ai en la nube traen Node 22, y la propuesta pedía Node 24. Así el código corre en ambos sin cambios.
 
 ### D-019 · Reinicio de la base de test sin `migrate reset`

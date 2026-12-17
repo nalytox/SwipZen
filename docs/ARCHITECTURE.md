@@ -48,7 +48,7 @@ Hay un solo `.env`, en la raíz. La API lo lee desde `prisma.config.ts` y su con
 | Chat de claude.ai en la nube | Postgres del sistema con `npm run db:local` | `MAIL_TRANSPORT=memory` | Chrome del sistema (`PW_CHANNEL=chrome`) |
 | CI (GitHub Actions) | Postgres 17 como servicio | memoria | Chromium de Playwright |
 
-Node: 24 en los PCs y en CI (`.nvmrc`); el código corre desde Node 22.12 (D-018).
+Node: 24 en los PCs y en CI (`.nvmrc`); el código corre con Node 22.22.2 o superior (D-018).
 
 ## Quién toca qué
 
