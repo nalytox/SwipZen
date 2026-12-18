@@ -39,8 +39,14 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
     activePointerId = event.pointerId
     startX = event.clientX
     isDragging.value = true
-    // Keeps receiving moves even if the finger or mouse leaves the card mid-drag.
-    el.setPointerCapture(event.pointerId)
+    // Keeps receiving moves even if the finger or mouse leaves the card mid-drag. The browser
+    // throws NotFoundError when the pointer is no longer active (or the event is synthetic); the
+    // drag still works without capture, so that must not abort it.
+    try {
+      el.setPointerCapture(event.pointerId)
+    } catch {
+      // Capture is best effort.
+    }
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -69,6 +75,8 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
     swipe(dir)
   }
 
+  // sync: listeners go on the moment the element exists, not one tick later, so a card that
+  // just took focus already reacts to the arrow keys.
   watch(
     () => toValue(target),
     (el, _previous, onCleanup) => {
@@ -89,7 +97,7 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
         reset()
       })
     },
-    { immediate: true, flush: 'post' },
+    { immediate: true, flush: 'sync' },
   )
 
   return { offsetX, isDragging, swipe }

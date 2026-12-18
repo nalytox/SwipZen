@@ -104,6 +104,20 @@ describe('useSwipe', () => {
     expect(el.style.touchAction).toBe('pan-y')
   })
 
+  it('sigue arrastrando si el navegador rechaza la captura del puntero', async () => {
+    const { el, onSwipe } = mountSwipe()
+    await nextTick()
+    vi.spyOn(el, 'setPointerCapture').mockImplementation(() => {
+      throw new DOMException('No active pointer', 'NotFoundError')
+    })
+
+    pointer(el, 'pointerdown', 0)
+    pointer(el, 'pointermove', 150)
+    pointer(el, 'pointerup', 150)
+
+    expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
+  })
+
   it('ArrowLeft con foco en el elemento llama onSwipe("left")', async () => {
     const { el, onSwipe } = mountSwipe()
     await nextTick()
