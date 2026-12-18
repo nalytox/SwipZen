@@ -27,10 +27,13 @@ defineSlots<{
 }>()
 
 const index = ref(0)
+// Appending (pagination) keeps the position; any other new list starts over.
 watch(
   () => props.items,
-  () => {
-    index.value = 0
+  (next, previous) => {
+    const appended =
+      next.length > previous.length && previous.every((item, i) => next[i]?.id === item.id)
+    if (!appended) index.value = 0
   },
 )
 
@@ -95,8 +98,9 @@ defineExpose({ focus: () => card.value?.focus() })
       </div>
 
       <p :id="hintId" class="sr-only">
-        Arrastra la tarjeta o usa las flechas: derecha para «{{ acceptLabel }}», izquierda para
-        «{{ rejectLabel }}».
+        Arrastra la tarjeta o usa las flechas: derecha para «{{ acceptLabel }}», izquierda para «{{
+          rejectLabel
+        }}».
       </p>
 
       <div class="flex items-center justify-center gap-10">

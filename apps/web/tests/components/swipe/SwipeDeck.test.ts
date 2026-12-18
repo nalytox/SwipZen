@@ -133,6 +133,38 @@ describe('SwipeDeck', () => {
     expect(topCard(wrapper).text()).toContain('Primera')
   })
 
+  it('conserva la posición cuando se agregan ítems al final', async () => {
+    const wrapper = mountDeck()
+    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+
+    await wrapper.setProps({ items: [...items, { id: 'c', title: 'Tercera' }] })
+
+    expect(topCard(wrapper).text()).toContain('Segunda')
+  })
+
+  it('al agotarse, mostrar ítems agregados al final sigue desde el primero nuevo', async () => {
+    const wrapper = mountDeck()
+    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+
+    await wrapper.setProps({ items: [...items, { id: 'c', title: 'Tercera' }] })
+
+    expect(topCard(wrapper).text()).toContain('Tercera')
+  })
+
+  it('vuelve al inicio cuando la lista se reemplaza por otra distinta', async () => {
+    const wrapper = mountDeck()
+    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+
+    const other: Item[] = [
+      { id: 'x', title: 'Otra' },
+      { id: 'y', title: 'Más' },
+    ]
+    await wrapper.setProps({ items: other })
+
+    expect(topCard(wrapper).text()).toContain('Otra')
+  })
+
   it('con animación, emite al terminar la salida de la tarjeta', async () => {
     stubReducedMotion(false)
     vi.useFakeTimers()
