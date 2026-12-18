@@ -199,7 +199,7 @@ Entrega:
 - `packages/shared` con carpetas `common`, `candidate` y `employer`, exportadas por subruta (`@swipzen/shared/common`, `@swipzen/shared/candidate`, `@swipzen/shared/employer`). En `common`: enums, códigos de error (C-02), tabla de transiciones (C-01), vistas compartidas (C-03), `isProfileComplete` (C-08) y sus tests.
 - Prisma 7 en `apps/api` (D-013): `prisma.config.ts`, generador `prisma-client` con `output` en `src/generated/prisma` (ignorado por git) y adaptador `@prisma/adapter-pg`. Schema completo del MVP según la sección 6 de la propuesta, sin las tablas de la Etapa 5, con `@@map` a snake_case.
 - Migración inicial con SQL agregado a mano: el índice único parcial de `resumes` (un `is_current = true` por candidato) y el trigger diferido de D-001.
-- `npx prisma skills sync` para dejar en `.claude/skills` las skills oficiales de Prisma. Si el comando también crea copias para otros agentes (`.cursor/`, `.agents/`, `.devin/`), no las subas. Anota la versión en `.claude/skills/THIRD_PARTY.md`.
+- Las skills oficiales de Prisma 7 en `.claude/skills` (`prisma-cli` y `prisma-client-api`), copiadas de `prisma/skills` igual que las de Vue, porque Prisma 7.10 no trae `prisma skills sync`. El commit queda anotado en `.claude/skills/THIRD_PARTY.md`.
 - Esqueleto mínimo de `apps/web` (Vite, Vue y TS) que compila y tiene un test trivial.
 - `.github/workflows/ci.yml`: Node 24, `npm ci`, lint, typecheck y test, con Postgres 17 como servicio.
 - `docs/ARCHITECTURE.md` y `docs/DATA_MODEL.md` con el diagrama ER en Mermaid.
@@ -418,7 +418,7 @@ Detente y pregunta a tu humano antes de:
 - apartarte de la propuesta o de una decisión registrada;
 - seguir si un test del otro carril falla por tu cambio;
 - seguir después de tres rondas de revisión sin aprobación;
-- hacer algo destructivo: borrar ramas remotas, reescribir historia compartida, una migración que borra datos o borrar archivos de otro carril;
+- hacer algo destructivo: borrar ramas remotas, reescribir historia compartida, una migración que borra datos, resetear una base que no sea de test (D-019) o borrar archivos de otro carril;
 - cerrar una etapa (R5).
 
 "Modo autónomo" solo quita la espera del R1. Todo lo demás de esta lista sigue igual.
@@ -438,15 +438,16 @@ PGROOT=/tmp/swipzen-pg
 BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
 mkdir -p "$PGROOT" && chown postgres:postgres "$PGROOT"
 [ -d "$PGROOT/data" ] || runuser -u postgres -- "$BIN/initdb" -D "$PGROOT/data" -A trust -U postgres
-runuser -u postgres -- "$BIN/pg_ctl" -D "$PGROOT/data" -o "-p 5433 -k $PGROOT" -l "$PGROOT/log" -w start
-createdb -h 127.0.0.1 -p 5433 -U postgres swipzen || true
-createdb -h 127.0.0.1 -p 5433 -U postgres swipzen_test || true
-# DATABASE_URL=postgresql://postgres@127.0.0.1:5433/swipzen
+runuser -u postgres -- "$BIN/pg_ctl" -D "$PGROOT/data" -o "-p 5432 -k $PGROOT" -l "$PGROOT/log" -w start
+createdb -h 127.0.0.1 -p 5432 -U postgres swipzen || true
+createdb -h 127.0.0.1 -p 5432 -U postgres swipzen_test || true
+# DATABASE_URL=postgresql://postgres:postgres@localhost:5432/swipzen
 ```
 
   Es Postgres 16. El schema no usa nada exclusivo de la 17 (D-006).
 - **Correo.** No hay Mailpit: usa `MAIL_TRANSPORT=memory`.
 - **Playwright.** La descarga de navegadores está bloqueada. Instala con `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` y corre con el Chrome del sistema: `PW_CHANNEL=chrome` (la config de E1.2 lo pasa como `channel`).
+- **Prisma.** Prisma 7 baja su motor desde `binaries.prisma.sh`, que el proxy de los chats bloquea por defecto. Sin ese dominio, `prisma generate` y `prisma migrate` fallan con 403. Cada desarrollador lo permite en su cuenta de claude.ai, desde un navegador, en Settings > Capabilities (en planes Team o Enterprise lo hace el admin). En el plan Free solo se pueden permitir gestores de paquetes: ahí, lo que use Prisma se corre con Claude Code en el PC.
 - **PRs.** Si el plugin de GitHub está conectado, ábrelos con él; si no, con `gh`; si tampoco hay, haz push de la rama y entrega a tu humano el link `https://github.com/nalytox/SwipZen/compare/main...<rama>?expand=1`.
 - **Procesos.** Lo que dejes corriendo muere al terminar tu turno. Levanta servidores solo para probar y apágalos. No termines tu turno con subagentes activos.
 

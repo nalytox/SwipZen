@@ -7,7 +7,7 @@ Portal de empleo con tarjetas y swipe. El candidato desliza ofertas y postula; e
 | Felipe Scanda | @FelipeScanda | Dev A: candidato |
 | Arnaldo González | @nalytox | Dev B: empleador |
 
-**Estado:** repo recién creado. La primera tarjeta es E1.0 (arranque del monorepo, Dev B).
+**Estado:** el avance de cada carril está en `docs/coordinacion/`.
 
 ## Cómo trabajamos
 
@@ -29,4 +29,19 @@ Primeros pasos:
 
 ## Desarrollo local
 
-La tarjeta E1.0 completa esta sección con la instalación y los comandos. E1.1 agrega los usuarios de prueba del seed.
+Requisitos: Node 24 (funciona con Node 22.22.2 o superior), npm y Docker Desktop. En Windows, usa Git Bash o WSL.
+
+```bash
+npm install
+cp .env.example .env
+npm run db:local      # Postgres en localhost:5432, con Docker si está y si no con el del sistema
+npm run db:migrate
+npm test
+npm run dev           # web en http://localhost:5173
+```
+
+Para ver los correos de prueba: `docker compose up -d mailpit` y abre http://localhost:8025.
+
+Otros comandos: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run db:reset`.
+
+Los usuarios de prueba del seed se agregan en la tarjeta E1.1.

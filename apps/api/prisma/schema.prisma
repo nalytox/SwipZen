@@ -1,0 +1,368 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CANDIDATE
+  EMPLOYER
+}
+
+enum ApplicationStatus {
+  PENDING
+  REJECTED
+  ACCEPTED
+  WITHDRAWN
+  MATCH
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum Modality {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum SwipeDirection {
+  LEFT
+  RIGHT
+}
+
+enum FileKind {
+  CV
+  PHOTO
+  LOGO
+  JOB_IMAGE
+}
+
+enum ReviewDecision {
+  ACCEPT
+  REJECT
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  files               File[]
+  candidateProfile    CandidateProfile?
+  employerProfile     EmployerProfile?
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model File {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerUserId  String   @map("owner_user_id") @db.Uuid
+  kind         FileKind
+  storageKey   String   @unique @map("storage_key")
+  mime         String
+  size         Int
+  originalName String   @map("original_name")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  owner          User              @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  candidatePhoto CandidateProfile?
+  employerLogo   EmployerProfile?
+  jobImage       JobOffer?
+  resume         Resume?
+
+  @@index([ownerUserId])
+  @@map("files")
+}
+
+model CandidateProfile {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  firstName      String   @map("first_name")
+  lastName       String   @map("last_name")
+  phone          String?
+  city           String?
+  region         String?
+  country        String?
+  profession     String?
+  areaOfInterest String?  @map("area_of_interest")
+  skills         String[]
+  bio            String?  @db.Text
+  photoFileId    String?  @unique @map("photo_file_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photoFile    File?                 @relation(fields: [photoFileId], references: [id], onDelete: Restrict)
+  experiences  CandidateExperience[]
+  educations   CandidateEducation[]
+  resumes      Resume[]
+  swipes       JobSwipe[]
+  applications Application[]
+  matches      Match[]
+
+  @@map("candidate_profiles")
+}
+
+model CandidateExperience {
+  id          String    @id @default(uuid()) @db.Uuid
+  candidateId String    @map("candidate_id") @db.Uuid
+  company     String
+  position    String
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  description String?   @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+  @@map("candidate_experiences")
+}
+
+model CandidateEducation {
+  id          String    @id @default(uuid()) @db.Uuid
+  candidateId String    @map("candidate_id") @db.Uuid
+  institution String
+  degree      String
+  field       String?
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+  @@map("candidate_educations")
+}
+
+// El índice único parcial (un is_current por candidato) vive en la migración a mano.
+model Resume {
+  id          String   @id @default(uuid()) @db.Uuid
+  candidateId String   @map("candidate_id") @db.Uuid
+  fileId      String   @unique @map("file_id") @db.Uuid
+  isCurrent   Boolean  @default(false) @map("is_current")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  file         File             @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  applications Application[]
+
+  @@index([candidateId])
+  @@map("resumes")
+}
+
+model EmployerProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @map("user_id") @db.Uuid
+  companyName  String   @map("company_name")
+  description  String?  @db.Text
+  city         String?
+  country      String?
+  contactEmail String?  @map("contact_email")
+  phone        String?
+  website      String?
+  logoFileId   String?  @unique @map("logo_file_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logoFile File?               @relation(fields: [logoFileId], references: [id], onDelete: Restrict)
+  jobs     JobOffer[]
+  reviews  ApplicationReview[]
+  matches  Match[]
+
+  @@map("employer_profiles")
+}
+
+model JobOffer {
+  id                      String    @id @default(uuid()) @db.Uuid
+  employerId              String    @map("employer_id") @db.Uuid
+  title                   String
+  companyName             String    @map("company_name")
+  location                String
+  modality                Modality
+  contractType            String    @map("contract_type")
+  salaryMin               Int?      @map("salary_min")
+  salaryMax               Int?      @map("salary_max")
+  salaryCurrency          String?   @map("salary_currency") @db.Char(3)
+  category                String
+  summary                 String    @db.Text
+  sectionExperience       String    @map("section_experience") @db.Text
+  sectionProfile          String    @map("section_profile") @db.Text
+  sectionResponsibilities String    @map("section_responsibilities") @db.Text
+  sectionBenefits         String?   @map("section_benefits") @db.Text
+  imageFileId             String?   @unique @map("image_file_id") @db.Uuid
+  status                  JobStatus @default(DRAFT)
+  publishedAt             DateTime? @map("published_at")
+  deletedAt               DateTime? @map("deleted_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  employer     EmployerProfile @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  imageFile    File?           @relation(fields: [imageFileId], references: [id], onDelete: Restrict)
+  questions    JobQuestion[]
+  swipes       JobSwipe[]
+  applications Application[]
+  matches      Match[]
+
+  @@index([employerId])
+  @@index([status, publishedAt])
+  @@map("job_offers")
+}
+
+model JobQuestion {
+  id         String   @id @default(uuid()) @db.Uuid
+  jobOfferId String   @map("job_offer_id") @db.Uuid
+  text       String
+  position   Int
+  isRequired Boolean  @default(true) @map("is_required")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  jobOffer JobOffer            @relation(fields: [jobOfferId], references: [id], onDelete: Cascade)
+  answers  ApplicationAnswer[]
+
+  @@unique([jobOfferId, position])
+  @@map("job_questions")
+}
+
+model JobSwipe {
+  id          String         @id @default(uuid()) @db.Uuid
+  candidateId String         @map("candidate_id") @db.Uuid
+  jobOfferId  String         @map("job_offer_id") @db.Uuid
+  direction   SwipeDirection
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobOffer  JobOffer         @relation(fields: [jobOfferId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, jobOfferId])
+  @@index([jobOfferId])
+  @@map("job_swipes")
+}
+
+model Application {
+  id          String            @id @default(uuid()) @db.Uuid
+  candidateId String            @map("candidate_id") @db.Uuid
+  jobOfferId  String            @map("job_offer_id") @db.Uuid
+  resumeId    String            @map("resume_id") @db.Uuid
+  coverLetter String?           @map("cover_letter") @db.Text
+  status      ApplicationStatus @default(PENDING)
+  submittedAt DateTime          @default(now()) @map("submitted_at")
+  decidedAt   DateTime?         @map("decided_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  candidate CandidateProfile    @relation(fields: [candidateId], references: [id], onDelete: Restrict)
+  jobOffer  JobOffer            @relation(fields: [jobOfferId], references: [id], onDelete: Restrict)
+  resume    Resume              @relation(fields: [resumeId], references: [id], onDelete: Restrict)
+  answers   ApplicationAnswer[]
+  review    ApplicationReview?
+  match     Match?
+
+  @@unique([candidateId, jobOfferId])
+  @@index([jobOfferId])
+  @@index([resumeId])
+  @@map("applications")
+}
+
+model ApplicationAnswer {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  questionId    String   @map("question_id") @db.Uuid
+  questionText  String   @map("question_text")
+  answer        Boolean
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  question    JobQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([applicationId, questionId])
+  @@index([questionId])
+  @@map("application_answers")
+}
+
+model ApplicationReview {
+  id            String         @id @default(uuid()) @db.Uuid
+  applicationId String         @unique @map("application_id") @db.Uuid
+  employerId    String         @map("employer_id") @db.Uuid
+  decision      ReviewDecision
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  application Application     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  employer    EmployerProfile @relation(fields: [employerId], references: [id], onDelete: Restrict)
+
+  @@index([employerId])
+  @@map("application_reviews")
+}
+
+// Solo se inserta junto con el paso a MATCH: lo exige el trigger diferido de la migración (D-001).
+model Match {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @unique @map("application_id") @db.Uuid
+  candidateId   String   @map("candidate_id") @db.Uuid
+  employerId    String   @map("employer_id") @db.Uuid
+  jobOfferId    String   @map("job_offer_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  application Application      @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Restrict)
+  employer    EmployerProfile  @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  jobOffer    JobOffer         @relation(fields: [jobOfferId], references: [id], onDelete: Restrict)
+
+  @@index([candidateId])
+  @@index([employerId])
+  @@index([jobOfferId])
+  @@map("matches")
+}
