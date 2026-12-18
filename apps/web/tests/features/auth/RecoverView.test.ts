@@ -18,10 +18,10 @@ describe('RecoverView sin token', () => {
     vi.mocked(authApi.forgotPassword).mockResolvedValueOnce(undefined)
     const { wrapper } = await mountView(RecoverView, '/recuperar')
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
-    await wrapper.find('input[type="email"]').setValue('nadie@mail.com')
+    await wrapper.find('input[type="email"]').setValue('nadie@example.com')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
-    expect(authApi.forgotPassword).toHaveBeenCalledWith({ email: 'nadie@mail.com' })
+    expect(authApi.forgotPassword).toHaveBeenCalledWith({ email: 'nadie@example.com' })
     expect(wrapper.text()).toContain(CONFIRMATION)
   })
 

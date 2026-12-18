@@ -11,14 +11,15 @@ vi.mock('../../src/api/client', async (importOriginal) => {
   return { ...original, configureAuth: vi.fn() }
 })
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }))
-vi.mock('../../src/router', () => ({
-  router: { push, currentRoute: { value: { fullPath: '/candidato/feed' } } },
+const { push, currentRoute } = vi.hoisted(() => ({
+  push: vi.fn(),
+  currentRoute: { value: { path: '/candidato/feed', fullPath: '/candidato/feed' } },
 }))
+vi.mock('../../src/router', () => ({ router: { push, currentRoute } }))
 
 const session: AuthResponse = {
   accessToken: 'access-1',
-  user: { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'ana@mail.com', role: 'CANDIDATE' },
+  user: { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'ana@example.com', role: 'CANDIDATE' },
 }
 
 function registeredHandlers() {
@@ -30,6 +31,7 @@ function registeredHandlers() {
 beforeEach(() => {
   vi.clearAllMocks()
   setActivePinia(createPinia())
+  currentRoute.value = { path: '/candidato/feed', fullPath: '/candidato/feed' }
 })
 
 afterEach(() => {
@@ -50,9 +52,9 @@ describe('useAuthStore', () => {
     vi.mocked(authApi.login).mockResolvedValueOnce(session)
     const store = useAuthStore()
 
-    await store.login({ email: 'ana@mail.com', password: 'secreta123' })
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
 
-    expect(authApi.login).toHaveBeenCalledWith({ email: 'ana@mail.com', password: 'secreta123' })
+    expect(authApi.login).toHaveBeenCalledWith({ email: 'ana@example.com', password: 'secreta123' })
     expect(store.accessToken).toBe('access-1')
     expect(store.user).toEqual(session.user)
     expect(store.isAuthenticated).toBe(true)
@@ -68,7 +70,7 @@ describe('useAuthStore', () => {
     )
     const store = useAuthStore()
 
-    await expect(store.login({ email: 'a@b.com', password: 'x' })).rejects.toMatchObject({
+    await expect(store.login({ email: 'a@example.com', password: 'x' })).rejects.toMatchObject({
       code: 'INVALID_CREDENTIALS',
     })
     expect(store.isAuthenticated).toBe(false)
@@ -81,7 +83,7 @@ describe('useAuthStore', () => {
     })
     const store = useAuthStore()
 
-    await store.register({ email: 'ana@mail.com', password: 'secreta123', role: 'EMPLOYER' })
+    await store.register({ email: 'ana@example.com', password: 'secreta123', role: 'EMPLOYER' })
 
     expect(store.role).toBe('EMPLOYER')
     expect(store.accessToken).toBe('access-1')
@@ -93,7 +95,7 @@ describe('useAuthStore', () => {
       new ApiRequestError(0, 'INTERNAL', 'No pudimos conectar con el servidor.'),
     )
     const store = useAuthStore()
-    await store.login({ email: 'ana@mail.com', password: 'secreta123' })
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
 
     await store.logout()
 
@@ -117,7 +119,7 @@ describe('useAuthStore', () => {
       new ApiRequestError(401, 'UNAUTHENTICATED', 'Debes iniciar sesión.'),
     )
     const store = useAuthStore()
-    await store.login({ email: 'ana@mail.com', password: 'secreta123' })
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
 
     await expect(store.refresh()).resolves.toBe(false)
     expect(store.isAuthenticated).toBe(false)
@@ -138,7 +140,7 @@ describe('useAuthStore', () => {
   it('onAuthFailure limpia la sesión y lleva a /ingresar con redirect', async () => {
     vi.mocked(authApi.login).mockResolvedValueOnce(session)
     const store = useAuthStore()
-    await store.login({ email: 'ana@mail.com', password: 'secreta123' })
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
 
     registeredHandlers().onAuthFailure()
 
@@ -149,5 +151,21 @@ describe('useAuthStore', () => {
         query: { redirect: '/candidato/feed' },
       }),
     )
+  })
+
+  it('onAuthFailure no vuelve a navegar si ya está en /ingresar', async () => {
+    currentRoute.value = {
+      path: '/ingresar',
+      fullPath: '/ingresar?redirect=%2Fcandidato%2Ffeed',
+    }
+    const store = useAuthStore()
+    store.accessToken = 'access-1'
+
+    registeredHandlers().onAuthFailure()
+    registeredHandlers().onAuthFailure()
+
+    await vi.waitFor(() => expect(store.accessToken).toBeNull())
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(push).not.toHaveBeenCalled()
   })
 })

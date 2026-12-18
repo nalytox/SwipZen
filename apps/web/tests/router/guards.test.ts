@@ -11,7 +11,7 @@ vi.mock('../../src/api/auth')
 
 const candidate: AuthUser = {
   id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11',
-  email: 'ana@mail.com',
+  email: 'ana@example.com',
   role: 'CANDIDATE',
 }
 
@@ -59,6 +59,19 @@ describe('createAuthGuard', () => {
     expect(router.currentRoute.value.name).toBe('candidate.home')
   })
 
+  it('con sesión, /registro lleva al inicio del rol', async () => {
+    const { router } = setup(candidate)
+    await router.push('/registro')
+    expect(router.currentRoute.value.name).toBe('candidate.home')
+  })
+
+  it('con sesión, /recuperar con token muestra el formulario de nueva contraseña', async () => {
+    const { router } = setup(candidate)
+    await router.push('/recuperar?token=abc')
+    expect(router.currentRoute.value.name).toBe('auth.recover')
+    expect(router.currentRoute.value.query.token).toBe('abc')
+  })
+
   it('deja pasar a las rutas de acceso sin sesión', async () => {
     const { router } = setup(null)
     await router.push('/registro')
@@ -96,12 +109,17 @@ describe('safeRedirect', () => {
     expect(safeRedirect('/candidato?tab=1')).toBe('/candidato?tab=1')
   })
 
-  it.each(['https://evil.com', '//evil.com', '/\\evil.com', 'candidato', '', undefined, null])(
-    'rechaza %s',
-    (value) => {
-      expect(safeRedirect(value)).toBeNull()
-    },
-  )
+  it.each([
+    'https://evil.example',
+    '//evil.example',
+    '/\\evil.example',
+    'candidato',
+    '',
+    undefined,
+    null,
+  ])('rechaza %s', (value) => {
+    expect(safeRedirect(value)).toBeNull()
+  })
 
   it('rechaza listas de valores', () => {
     expect(safeRedirect(['/candidato'])).toBeNull()

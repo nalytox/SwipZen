@@ -9,6 +9,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authApi from '../api/auth'
 import { configureAuth } from '../api/client'
+import { LOGIN_PATH } from '../router/guards'
 
 export const useAuthStore = defineStore('auth', () => {
   // Memory only (C-05): the refresh cookie restores the session after a reload.
@@ -49,6 +50,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // The client also dedupes, but restore() calls this directly: both must share one cookie rotation.
   function refresh(): Promise<boolean> {
     refreshInFlight ??= authApi
       .refresh()
@@ -75,8 +77,10 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession()
     // Imported lazily because the router's guards depend on this store.
     const { router } = await import('../router')
+    // Several 401s can fail at once: only the first one navigates, avoiding nested redirects.
+    if (router.currentRoute.value.path === LOGIN_PATH) return
     await router.push({
-      path: '/ingresar',
+      path: LOGIN_PATH,
       query: { redirect: router.currentRoute.value.fullPath },
     })
   }

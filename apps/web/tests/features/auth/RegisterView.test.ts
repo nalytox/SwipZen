@@ -14,7 +14,7 @@ beforeEach(() => {
 
 async function fillCredentials(path = '/registro') {
   const mounted = await mountView(RegisterView, path)
-  await mounted.wrapper.find('input[type="email"]').setValue('emp@mail.com')
+  await mounted.wrapper.find('input[type="email"]').setValue('emp@example.com')
   await mounted.wrapper.find('input[type="password"]').setValue('secreto123')
   return mounted
 }
@@ -30,7 +30,7 @@ describe('RegisterView', () => {
 
   it('muestra el error de la contraseña del esquema', async () => {
     const { wrapper } = await mountView(RegisterView, '/registro')
-    await wrapper.find('input[type="email"]').setValue('emp@mail.com')
+    await wrapper.find('input[type="email"]').setValue('emp@example.com')
     await wrapper.find('input[type="password"]').setValue('corta')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
@@ -40,7 +40,11 @@ describe('RegisterView', () => {
   it('registra con el rol elegido y va a su inicio', async () => {
     const session: AuthResponse = {
       accessToken: 'access-1',
-      user: { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'emp@mail.com', role: 'EMPLOYER' },
+      user: {
+        id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11',
+        email: 'emp@example.com',
+        role: 'EMPLOYER',
+      },
     }
     vi.mocked(authApi.register).mockResolvedValueOnce(session)
     const { wrapper, router } = await fillCredentials()
@@ -48,7 +52,7 @@ describe('RegisterView', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(authApi.register).toHaveBeenCalledWith({
-      email: 'emp@mail.com',
+      email: 'emp@example.com',
       password: 'secreto123',
       role: 'EMPLOYER',
     })

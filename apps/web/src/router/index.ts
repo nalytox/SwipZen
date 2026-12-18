@@ -8,22 +8,24 @@ const authRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('../layouts/AuthLayout.vue'),
-    meta: { guestOnly: true },
     redirect: LOGIN_PATH,
     children: [
       {
         path: 'ingresar',
         name: 'auth.login',
+        meta: { guestOnly: true },
         component: () => import('../features/auth/LoginView.vue'),
       },
       {
         path: 'registro',
         name: 'auth.register',
+        meta: { guestOnly: true },
         component: () => import('../features/auth/RegisterView.vue'),
       },
       {
         path: 'recuperar',
         name: 'auth.recover',
+        // Not guestOnly: someone with a session must still be able to open the reset link.
         component: () => import('../features/auth/RecoverView.vue'),
       },
     ],
