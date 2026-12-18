@@ -64,6 +64,20 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions<T> = {}
   return parseResponse(response, options.schema)
 }
 
+// For requests that cannot go through apiFetch (uploads use XMLHttpRequest to report progress).
+export function getAuthToken(): string | null {
+  return authHandlers?.getToken() ?? null
+}
+
+// Same recovery as apiFetch after a 401: shared refresh, and onAuthFailure if it fails.
+export async function recoverFromUnauthorized(): Promise<boolean> {
+  if (!authHandlers) return false
+  const handlers = authHandlers
+  const refreshed = await sharedRefresh(handlers)
+  if (!refreshed) handlers.onAuthFailure()
+  return refreshed
+}
+
 // Refresh tokens rotate, so concurrent 401s must share one refresh or the later ones would fail.
 function sharedRefresh(handlers: AuthHandlers): Promise<boolean> {
   refreshInFlight ??= handlers
