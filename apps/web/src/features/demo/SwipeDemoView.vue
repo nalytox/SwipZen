@@ -52,7 +52,9 @@ async function restart() {
           description="Ya revisaste todo el mazo de demostración. Puedes empezar de nuevo."
         >
           <template #icon>
-            <span class="mb-2 grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600">
+            <span
+              class="mb-2 grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600"
+            >
               <AppIcon name="cards" :size="28" />
             </span>
           </template>
