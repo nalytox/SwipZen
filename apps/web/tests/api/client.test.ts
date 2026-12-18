@@ -52,7 +52,11 @@ describe('apiFetch', () => {
       refresh: vi.fn(async () => true),
       onAuthFailure: vi.fn(),
     })
-    const user = { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'a@b.com', role: 'CANDIDATE' }
+    const user = {
+      id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11',
+      email: 'a@example.com',
+      role: 'CANDIDATE',
+    }
     fetchMock.mockResolvedValueOnce(json(200, user))
 
     const result = await apiFetch('/things', {

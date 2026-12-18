@@ -10,7 +10,7 @@ vi.mock('../../../src/api/auth')
 
 const session: AuthResponse = {
   accessToken: 'access-1',
-  user: { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'ana@mail.com', role: 'CANDIDATE' },
+  user: { id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11', email: 'ana@example.com', role: 'CANDIDATE' },
 }
 
 beforeEach(() => {
@@ -39,8 +39,8 @@ describe('LoginView', () => {
     vi.mocked(authApi.login).mockRejectedValueOnce(
       new ApiRequestError(401, 'INVALID_CREDENTIALS', 'El email o la contraseña no son correctos.'),
     )
-    const { wrapper } = await submit('/ingresar', 'ana@mail.com', 'secreto123')
-    expect(authApi.login).toHaveBeenCalledWith({ email: 'ana@mail.com', password: 'secreto123' })
+    const { wrapper } = await submit('/ingresar', 'ana@example.com', 'secreto123')
+    expect(authApi.login).toHaveBeenCalledWith({ email: 'ana@example.com', password: 'secreto123' })
     expect(wrapper.find('[role="alert"]').text()).toContain(
       'El email o la contraseña no son correctos.',
     )
@@ -48,7 +48,7 @@ describe('LoginView', () => {
 
   it('tras ingresar va al inicio del rol', async () => {
     vi.mocked(authApi.login).mockResolvedValueOnce(session)
-    const { router } = await submit('/ingresar', 'ana@mail.com', 'secreto123')
+    const { router } = await submit('/ingresar', 'ana@example.com', 'secreto123')
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('candidate.home'))
   })
 
@@ -56,7 +56,7 @@ describe('LoginView', () => {
     vi.mocked(authApi.login).mockResolvedValueOnce(session)
     const { router } = await submit(
       '/ingresar?redirect=/candidato?tab=2',
-      'ana@mail.com',
+      'ana@example.com',
       'secreto123',
     )
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/candidato?tab=2'))
@@ -65,8 +65,8 @@ describe('LoginView', () => {
   it('ignora un redirect externo', async () => {
     vi.mocked(authApi.login).mockResolvedValueOnce(session)
     const { router } = await submit(
-      '/ingresar?redirect=https://evil.com',
-      'ana@mail.com',
+      '/ingresar?redirect=https://evil.example',
+      'ana@example.com',
       'secreto123',
     )
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('candidate.home'))

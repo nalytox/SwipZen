@@ -7,8 +7,8 @@ describe('AppInput', () => {
     const wrapper = mount(AppInput, { props: { label: 'Correo', modelValue: '' } })
     const input = wrapper.get('input')
     expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'))
-    await input.setValue('ana@correo.cl')
-    expect(wrapper.emitted('update:modelValue')).toEqual([['ana@correo.cl']])
+    await input.setValue('ana@example.com')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['ana@example.com']])
   })
 
   it('con error marca aria-invalid y describe el campo con el mensaje', () => {
