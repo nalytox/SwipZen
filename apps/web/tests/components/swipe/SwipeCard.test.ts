@@ -13,7 +13,9 @@ function mountCard() {
 async function drag(wrapper: ReturnType<typeof mountCard>, deltaX: number) {
   const el = wrapper.element as HTMLElement
   el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: 0 }))
-  el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: deltaX }))
+  el.dispatchEvent(
+    new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: deltaX }),
+  )
   await wrapper.vm.$nextTick()
 }
 
