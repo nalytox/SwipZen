@@ -1,6 +1,8 @@
+<script setup lang="ts">
+import ToastHost from './components/ui/ToastHost.vue'
+</script>
+
 <template>
-  <main>
-    <h1>SwipZen</h1>
-    <p>Portal de empleo</p>
-  </main>
+  <RouterView />
+  <ToastHost />
 </template>

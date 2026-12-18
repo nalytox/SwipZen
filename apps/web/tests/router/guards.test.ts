@@ -1,0 +1,109 @@
+import type { AuthUser } from '@swipzen/shared/common'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import * as authApi from '../../src/api/auth'
+import { createAuthGuard, safeRedirect } from '../../src/router/guards'
+import { routes } from '../../src/router'
+import { useAuthStore } from '../../src/stores/auth'
+
+vi.mock('../../src/api/auth')
+
+const candidate: AuthUser = {
+  id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11',
+  email: 'ana@mail.com',
+  role: 'CANDIDATE',
+}
+
+function setup(user: AuthUser | null): { router: Router; auth: ReturnType<typeof useAuthStore> } {
+  const auth = useAuthStore()
+  if (user) {
+    auth.accessToken = 'access-1'
+    auth.user = user
+  }
+  vi.spyOn(auth, 'restore').mockResolvedValue(user !== null)
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.beforeEach(createAuthGuard(auth))
+  return { router, auth }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  setActivePinia(createPinia())
+  vi.mocked(authApi.refresh).mockRejectedValue(new Error('sin sesión'))
+})
+
+describe('createAuthGuard', () => {
+  it('lleva a un CANDIDATE que entra a una ruta EMPLOYER al inicio de candidato', async () => {
+    const { router } = setup(candidate)
+    await router.push('/empresa')
+    expect(router.currentRoute.value.name).toBe('candidate.home')
+  })
+
+  it('lleva a un EMPLOYER que entra a una ruta CANDIDATE al inicio de empresa', async () => {
+    const { router } = setup({ ...candidate, role: 'EMPLOYER' })
+    await router.push('/candidato')
+    expect(router.currentRoute.value.name).toBe('employer.home')
+  })
+
+  it('sin sesión manda a /ingresar con la ruta pedida en redirect', async () => {
+    const { router } = setup(null)
+    await router.push('/candidato?tab=1')
+    expect(router.currentRoute.value.path).toBe('/ingresar')
+    expect(router.currentRoute.value.query.redirect).toBe('/candidato?tab=1')
+  })
+
+  it('con sesión, /ingresar lleva al inicio del rol', async () => {
+    const { router } = setup(candidate)
+    await router.push('/ingresar')
+    expect(router.currentRoute.value.name).toBe('candidate.home')
+  })
+
+  it('deja pasar a las rutas de acceso sin sesión', async () => {
+    const { router } = setup(null)
+    await router.push('/registro')
+    expect(router.currentRoute.value.name).toBe('auth.register')
+  })
+
+  it('deja pasar al rol correcto', async () => {
+    const { router } = setup(candidate)
+    await router.push('/candidato')
+    expect(router.currentRoute.value.name).toBe('candidate.home')
+  })
+
+  it('intenta restaurar la sesión una sola vez', async () => {
+    const { router, auth } = setup(null)
+    await router.push('/ingresar')
+    await router.push('/registro')
+    await router.push('/candidato')
+    expect(auth.restore).toHaveBeenCalledTimes(1)
+  })
+
+  it('usa la sesión restaurada en la primera navegación', async () => {
+    const { router, auth } = setup(null)
+    vi.mocked(auth.restore).mockImplementationOnce(async () => {
+      auth.accessToken = 'access-1'
+      auth.user = candidate
+      return true
+    })
+    await router.push('/candidato')
+    expect(router.currentRoute.value.name).toBe('candidate.home')
+  })
+})
+
+describe('safeRedirect', () => {
+  it('acepta rutas internas', () => {
+    expect(safeRedirect('/candidato?tab=1')).toBe('/candidato?tab=1')
+  })
+
+  it.each(['https://evil.com', '//evil.com', '/\\evil.com', 'candidato', '', undefined, null])(
+    'rechaza %s',
+    (value) => {
+      expect(safeRedirect(value)).toBeNull()
+    },
+  )
+
+  it('rechaza listas de valores', () => {
+    expect(safeRedirect(['/candidato'])).toBeNull()
+  })
+})
