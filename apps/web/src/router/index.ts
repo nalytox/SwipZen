@@ -30,10 +30,22 @@ const authRoutes: RouteRecordRaw[] = [
   },
 ]
 
+// The demo deck exists only in development, to try the swipe without a session.
+const devRoutes: RouteRecordRaw[] = import.meta.env.DEV
+  ? [
+      {
+        path: '/demo/mazo',
+        name: 'demo.deck',
+        component: () => import('../features/demo/SwipeDemoView.vue'),
+      },
+    ]
+  : []
+
 export const routes: RouteRecordRaw[] = [
   ...authRoutes,
   ...candidateRoutes,
   ...employerRoutes,
+  ...devRoutes,
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
