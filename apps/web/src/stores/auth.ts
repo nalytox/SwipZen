@@ -77,7 +77,7 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession()
     // Imported lazily because the router's guards depend on this store.
     const { router } = await import('../router')
-    // Several 401s can fail at once: only the first one navigates, avoiding nested redirects.
+    // A failure that arrives once on the login page must not nest another redirect.
     if (router.currentRoute.value.path === LOGIN_PATH) return
     await router.push({
       path: LOGIN_PATH,
