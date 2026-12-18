@@ -68,6 +68,8 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    // Arrows on a focused child (link, button) belong to that child, not to the card.
+    if (event.target !== event.currentTarget) return
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const dir = KEY_DIRECTIONS[event.key]
     if (!dir) return

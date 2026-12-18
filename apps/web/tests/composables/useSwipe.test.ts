@@ -11,7 +11,7 @@ function mountSwipe(threshold?: number) {
     setup() {
       const target = useTemplateRef<HTMLElement>('target')
       api = useSwipe(target, { threshold, onSwipe })
-      return () => h('div', { ref: 'target', tabindex: 0 })
+      return () => h('div', { ref: 'target', tabindex: 0 }, [h('a', { href: '#detalle' }, 'Ver')])
     },
   })
 
@@ -136,6 +136,24 @@ describe('useSwipe', () => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
 
     expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
+  })
+
+  it('las flechas sobre un hijo enfocable no hacen swipe', async () => {
+    const { el, onSwipe } = mountSwipe()
+    await nextTick()
+    const link = el.querySelector('a')
+    if (!link) throw new Error('falta el enlace')
+
+    link.focus()
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    })
+    link.dispatchEvent(event)
+
+    expect(onSwipe).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it('swipe(dir) llama onSwipe para los botones', () => {
