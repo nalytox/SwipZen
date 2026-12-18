@@ -1,8 +1,52 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import { createAuthGuard, LOGIN_PATH } from './guards'
 import { candidateRoutes } from './routes.candidate'
 import { employerRoutes } from './routes.employer'
 
+const authRoutes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    component: () => import('../layouts/AuthLayout.vue'),
+    meta: { guestOnly: true },
+    redirect: LOGIN_PATH,
+    children: [
+      {
+        path: 'ingresar',
+        name: 'auth.login',
+        component: () => import('../features/auth/LoginView.vue'),
+      },
+      {
+        path: 'registro',
+        name: 'auth.register',
+        component: () => import('../features/auth/RegisterView.vue'),
+      },
+      {
+        path: 'recuperar',
+        name: 'auth.recover',
+        component: () => import('../features/auth/RecoverView.vue'),
+      },
+    ],
+  },
+]
+
+export const routes: RouteRecordRaw[] = [
+  ...authRoutes,
+  ...candidateRoutes,
+  ...employerRoutes,
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [...candidateRoutes, ...employerRoutes],
+  routes,
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+let authGuard: ReturnType<typeof createAuthGuard> | null = null
+
+// The store is created on the first navigation: Pinia is not installed yet when this module loads.
+router.beforeEach((to) => {
+  authGuard ??= createAuthGuard(useAuthStore())
+  return authGuard(to)
 })
