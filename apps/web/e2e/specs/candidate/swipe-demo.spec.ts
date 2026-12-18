@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mouseDrag, touchDrag } from './support/drag'
+import { mouseDrag, touchDrag } from '../../support/drag'
 
 const TITLES = [
   'Desarrolladora o desarrollador frontend Vue',
