@@ -2,7 +2,7 @@
 
 Dueño: Felipe Scanda (@FelipeScanda). Solo el orquestador de A edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-18, al abrir el PR de E1.2.
+**Última actualización:** 2026-12-21, con el PR #2 de E1.2 abierto.
 
 ## Etapa actual
 
@@ -12,7 +12,7 @@ Etapa 1. E1.2 está en revisión. Lo siguiente del carril es E1.3, que espera a 
 
 | ID | Estado | Rama | PR |
 |---|---|---|---|
-| E1.2 | En revisión (PR abierto) | feat/e1.2-web-base | |
+| E1.2 | En revisión (PR abierto) | feat/e1.2-web-base | #2 |
 | E1.3 | Bloqueada por E1.1 | | |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
