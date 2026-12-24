@@ -17,6 +17,9 @@ const apiRoot = path.resolve(import.meta.dirname, '../..')
 
 const positiveInt = z.coerce.number().int().positive()
 
+// Está en un repo público: quien lo lea podría firmar tokens de cualquier cuenta.
+const EXAMPLE_SECRET = 'cambia-esto-por-un-secreto-largo'
+
 const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -29,6 +32,10 @@ const EnvSchema = z
     JWT_ACCESS_SECRET: z.string().min(32),
     STORAGE_DIR: z.string().min(1).default('./storage'),
     AUTH_RATE_LIMIT: positiveInt.default(10),
+  })
+  .refine((vars) => vars.NODE_ENV !== 'production' || vars.JWT_ACCESS_SECRET !== EXAMPLE_SECRET, {
+    path: ['JWT_ACCESS_SECRET'],
+    error: 'En producción no puede ser el de .env.example',
   })
   .and(
     z.discriminatedUnion('MAIL_TRANSPORT', [

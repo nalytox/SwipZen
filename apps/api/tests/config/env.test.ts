@@ -68,8 +68,16 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, WEB_ORIGIN: 'localhost:5173' })).toThrow(/WEB_ORIGIN/)
   })
 
-  it('.env.example sirve tal cual', () => {
-    const example = path.resolve(import.meta.dirname, '../../../../.env.example')
-    expect(() => parseEnv(dotenv.parse(readFileSync(example)))).not.toThrow()
+  describe('.env.example', () => {
+    const file = path.resolve(import.meta.dirname, '../../../../.env.example')
+    const example = dotenv.parse(readFileSync(file))
+
+    it('sirve tal cual en desarrollo', () => {
+      expect(() => parseEnv(example)).not.toThrow()
+    })
+
+    it('su secreto es público, así que en producción lanza', () => {
+      expect(() => parseEnv({ ...example, NODE_ENV: 'production' })).toThrow(/JWT_ACCESS_SECRET/)
+    })
   })
 })
