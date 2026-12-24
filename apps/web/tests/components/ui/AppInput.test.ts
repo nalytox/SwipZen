@@ -26,4 +26,15 @@ describe('AppInput', () => {
     const wrapper = mount(AppInput, { props: { label: 'Correo', modelValue: '' } })
     expect(wrapper.get('input').attributes('aria-invalid')).toBeUndefined()
   })
+
+  it('con type="number" emite texto, como dice su tipo', async () => {
+    const wrapper = mount(AppInput, {
+      props: { label: 'Sueldo', modelValue: '' },
+      attrs: { type: 'number' },
+    })
+
+    await wrapper.get('input').setValue('1500')
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1500']])
+  })
 })

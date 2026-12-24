@@ -15,4 +15,14 @@ describe('StatusBadge', () => {
   it.each(labels)('muestra la etiqueta de %s', (status, label) => {
     expect(mount(StatusBadge, { props: { status } }).text()).toBe(label)
   })
+
+  it.each<[ApplicationStatus, string]>([
+    ['PENDING', 'Pendiente'],
+    ['ACCEPTED', 'Aceptada'],
+    ['REJECTED', 'Rechazada'],
+    ['WITHDRAWN', 'Retirada'],
+    ['MATCH', 'Match'],
+  ])('en la vista de empresa, %s se lee "%s"', (status, label) => {
+    expect(mount(StatusBadge, { props: { status, audience: 'EMPLOYER' } }).text()).toBe(label)
+  })
 })
