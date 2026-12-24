@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { ApplicationStatus, ReviewDecision } from '@swipzen/shared/common'
 import argon2 from 'argon2'
+import { env } from '../../src/config/env'
 import type { Prisma } from '../../src/generated/prisma/client'
 import { prisma } from '../../src/lib/prisma'
 import { saveUpload } from '../../src/storage'
@@ -504,6 +505,8 @@ async function seedCandidate(
 }
 
 export async function seedDemo(): Promise<void> {
+  // La contraseña está publicada en el repo.
+  if (env.nodeEnv === 'production') throw new Error('El seed es solo para desarrollo')
   const passwordHash = await argon2.hash(PASSWORD)
   for (const employer of EMPLOYERS) await seedEmployer(employer, passwordHash)
   for (const candidate of CANDIDATES) await seedCandidate(candidate, passwordHash)

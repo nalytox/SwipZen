@@ -10,6 +10,7 @@ import {
 import request from 'supertest'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { seedDemo } from '../../prisma/seed/demo'
+import { env } from '../../src/config/env'
 import { storage } from '../../src/storage'
 import { testApp } from '../helpers/app'
 import { resetDb, testPrisma } from '../helpers/db'
@@ -232,4 +233,10 @@ describe('repetir el seed', () => {
     await seedDemo()
     expect(await countRows()).toEqual(first)
   })
+})
+
+it('el seed se niega a correr en producción, porque su contraseña es pública', async () => {
+  vi.spyOn(env, 'nodeEnv', 'get').mockReturnValue('production')
+  await expect(seedDemo()).rejects.toThrow('solo para desarrollo')
+  vi.restoreAllMocks()
 })
