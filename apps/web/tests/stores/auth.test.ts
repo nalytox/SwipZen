@@ -125,6 +125,23 @@ describe('useAuthStore', () => {
     expect(store.isAuthenticated).toBe(false)
   })
 
+  it.each([
+    ['sin red', 0],
+    ['con un 429', 429],
+    ['con un 500', 500],
+  ])('refresh que falla %s conserva la sesión y rechaza con ese error', async (_case, status) => {
+    vi.mocked(authApi.login).mockResolvedValueOnce(session)
+    const failure = new ApiRequestError(status, 'INTERNAL', 'Falló')
+    vi.mocked(authApi.refresh).mockRejectedValueOnce(failure).mockResolvedValueOnce(session)
+    const store = useAuthStore()
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
+
+    await expect(store.refresh()).rejects.toBe(failure)
+
+    expect(store.isAuthenticated).toBe(true)
+    await expect(store.refresh()).resolves.toBe(true)
+  })
+
   it('restore llama a refresh una sola vez', async () => {
     vi.mocked(authApi.refresh).mockResolvedValue(session)
     const store = useAuthStore()

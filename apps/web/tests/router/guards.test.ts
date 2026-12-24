@@ -3,6 +3,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import * as authApi from '../../src/api/auth'
+import { ApiRequestError } from '../../src/api/client'
+import { useToast } from '../../src/composables/useToast'
 import { createAuthGuard, safeRedirect } from '../../src/router/guards'
 import { routes } from '../../src/router'
 import { useAuthStore } from '../../src/stores/auth'
@@ -90,6 +92,18 @@ describe('createAuthGuard', () => {
     await router.push('/registro')
     await router.push('/candidato')
     expect(auth.restore).toHaveBeenCalledTimes(1)
+  })
+
+  it('si no se pudo restaurar por una falla de red, avisa y deja entrar por /ingresar', async () => {
+    const { router, auth } = setup(null)
+    vi.mocked(auth.restore).mockRejectedValue(new ApiRequestError(0, 'INTERNAL', 'Sin red'))
+
+    await router.push('/candidato')
+
+    expect(router.currentRoute.value.fullPath).toBe('/ingresar?redirect=/candidato')
+    expect(useToast().toasts.value.map((toast) => toast.message)).toEqual([
+      'No pudimos recuperar tu sesión. Recarga la página para reintentar.',
+    ])
   })
 
   it('usa la sesión restaurada en la primera navegación', async () => {

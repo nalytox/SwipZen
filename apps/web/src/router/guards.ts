@@ -1,8 +1,11 @@
 import type { Role } from '@swipzen/shared/common'
 import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
+import { useToast } from '../composables/useToast'
 import type { useAuthStore } from '../stores/auth'
 
 export const LOGIN_PATH = '/ingresar'
+
+const RESTORE_FAILED_MESSAGE = 'No pudimos recuperar tu sesión. Recarga la página para reintentar.'
 
 const HOME_ROUTE: Record<Role, string> = {
   CANDIDATE: 'candidate.home',
@@ -26,7 +29,14 @@ export function createAuthGuard(auth: ReturnType<typeof useAuthStore>) {
   return async (to: RouteLocationNormalized): Promise<RouteLocationRaw | true> => {
     if (!restoreAttempted) {
       restoreAttempted = true
-      if (!auth.isAuthenticated) await auth.restore()
+      if (!auth.isAuthenticated) {
+        try {
+          await auth.restore()
+        } catch {
+          // The cookie may still be valid, so the user must know that a reload can bring them back.
+          if (to.meta.role) useToast().show(RESTORE_FAILED_MESSAGE, 'error')
+        }
+      }
     }
 
     const role = auth.isAuthenticated ? auth.role : null

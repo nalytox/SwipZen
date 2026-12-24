@@ -264,4 +264,23 @@ describe('useUpload', () => {
     expect(FakeXhr.instances).toHaveLength(1)
     expect(error.value).toBe('Debes iniciar sesión.')
   })
+
+  it('keeps the session and rejects with the refresh error when it is not a 401', async () => {
+    const onAuthFailure = vi.fn()
+    const failure = new ApiRequestError(0, 'INTERNAL', 'No pudimos conectar con el servidor.')
+    configureAuth({
+      getToken: () => 'old',
+      refresh: vi.fn(() => Promise.reject(failure)),
+      onAuthFailure,
+    })
+    const { upload, error, uploading } = useUpload()
+
+    const pending = upload('/candidates/me/resume', pdf())
+    lastXhr().respond(401, { error: { code: 'UNAUTHENTICATED', message: 'Debes iniciar sesión.' } })
+
+    await expect(pending).rejects.toBe(failure)
+    expect(onAuthFailure).not.toHaveBeenCalled()
+    expect(error.value).toBe('No pudimos conectar con el servidor.')
+    expect(uploading.value).toBe(false)
+  })
 })
