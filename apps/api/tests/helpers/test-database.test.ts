@@ -1,8 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
-import { prisma } from '../../src/lib/prisma'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { assertTestDatabaseUrl, loadRootEnv, testDatabaseUrl } from './test-database'
 
 describe('assertTestDatabaseUrl', () => {
@@ -48,9 +47,20 @@ describe('testDatabaseUrl', () => {
   })
 })
 
-describe('prisma de la app', () => {
-  it('en los tests usa la base de test, aunque DATABASE_URL apunte a otra', async () => {
-    const [row] = await prisma.$queryRaw<{ name: string }[]>`SELECT current_database() AS name`
-    expect(row?.name).toMatch(/_test$/)
+// Es lo que pasa con `npx vitest run apps/api/tests/...` desde la raíz: no se carga setup-env.ts.
+describe('sin setup-env', () => {
+  const original = process.env.DATABASE_URL
+  afterEach(() => {
+    process.env.DATABASE_URL = original
+    vi.resetModules()
+  })
+
+  it.each([
+    ['app.ts', () => import('./app')],
+    ['db.ts', () => import('./db')],
+  ])('%s se niega a cargar con la base de desarrollo', async (_file, load) => {
+    process.env.DATABASE_URL = 'postgresql://u:p@localhost:5432/swipzen'
+    vi.resetModules()
+    await expect(load()).rejects.toThrow(/debe terminar en "_test"/)
   })
 })
