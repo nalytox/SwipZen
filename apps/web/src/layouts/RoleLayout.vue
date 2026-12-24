@@ -34,7 +34,7 @@ async function logout() {
             <RouterLink
               :to="{ name: item.name }"
               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-muted hover:bg-brand-50 hover:text-ink"
-              active-class="bg-brand-50 !text-brand-700"
+              exact-active-class="bg-brand-50 !text-brand-700"
             >
               <AppIcon :name="item.icon" :size="20" />
               {{ item.label }}
@@ -80,7 +80,7 @@ async function logout() {
           <RouterLink
             :to="{ name: item.name }"
             class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-muted"
-            active-class="!text-brand-700"
+            exact-active-class="!text-brand-700"
           >
             <AppIcon :name="item.icon" :size="22" />
             {{ item.label }}

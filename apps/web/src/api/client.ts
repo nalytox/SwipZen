@@ -21,6 +21,7 @@ export class ApiRequestError extends Error {
 
 export interface AuthHandlers {
   getToken(): string | null
+  // false means the session is over; any other failure rejects and keeps it.
   refresh(): Promise<boolean>
   onAuthFailure(): void
 }
@@ -69,7 +70,7 @@ export function getAuthToken(): string | null {
   return authHandlers?.getToken() ?? null
 }
 
-// Same recovery as apiFetch after a 401: shared refresh, and onAuthFailure if it fails.
+// Same recovery as apiFetch after a 401: shared refresh, and onAuthFailure if the session is over.
 export async function recoverFromUnauthorized(): Promise<boolean> {
   if (!authHandlers) return false
   const handlers = authHandlers
@@ -80,12 +81,9 @@ export async function recoverFromUnauthorized(): Promise<boolean> {
 
 // Refresh tokens rotate, so concurrent 401s must share one refresh or the later ones would fail.
 function sharedRefresh(handlers: AuthHandlers): Promise<boolean> {
-  refreshInFlight ??= handlers
-    .refresh()
-    .catch(() => false)
-    .finally(() => {
-      refreshInFlight = null
-    })
+  refreshInFlight ??= handlers.refresh().finally(() => {
+    refreshInFlight = null
+  })
   return refreshInFlight
 }
 

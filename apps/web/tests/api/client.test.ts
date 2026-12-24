@@ -148,6 +148,22 @@ describe('apiFetch', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('si el refresh falla por otra causa, rechaza con ese error sin cerrar la sesión', async () => {
+    const onAuthFailure = vi.fn()
+    const failure = new ApiRequestError(429, 'RATE_LIMITED', 'Demasiados intentos.')
+    const refresh = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(true)
+    configureAuth({ getToken: () => 'tok', refresh, onAuthFailure })
+    fetchMock
+      .mockResolvedValueOnce(unauthenticated())
+      .mockResolvedValueOnce(unauthenticated())
+      .mockResolvedValueOnce(json(200, { ok: true }))
+
+    await expect(apiFetch('/candidates/me')).rejects.toBe(failure)
+    expect(onAuthFailure).not.toHaveBeenCalled()
+
+    await expect(apiFetch('/candidates/me')).resolves.toEqual({ ok: true })
+  })
+
   it('un 401 en /auth/login no dispara refresh', async () => {
     const refresh = vi.fn(async () => true)
     const onAuthFailure = vi.fn()

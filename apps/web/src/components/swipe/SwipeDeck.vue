@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends { id: string }">
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import type { SwipeDirection } from '../../composables/useSwipe'
 import AppIcon from '../ui/AppIcon.vue'
 import SwipeCard from './SwipeCard.vue'
@@ -26,19 +26,25 @@ defineSlots<{
   empty?(): unknown
 }>()
 
-const index = ref(0)
-// Appending (pagination) keeps the position; any other new list starts over.
+// Ids instead of a position, because the screen can add, remove or filter items at any time.
+const decided = ref(new Set<string>())
+// The decided card stays on top until its exit animation ends.
+const leaving = shallowRef<T | null>(null)
+
+// An item that left the list is forgotten, so putting it back shows it again.
 watch(
-  () => props.items,
-  (next, previous) => {
-    const appended =
-      next.length > previous.length && previous.every((item, i) => next[i]?.id === item.id)
-    if (!appended) index.value = 0
+  () => props.items.map((item) => item.id),
+  (ids) => {
+    const present = new Set(ids)
+    for (const id of decided.value) if (!present.has(id)) decided.value.delete(id)
   },
 )
 
-const current = computed<T | undefined>(() => props.items[index.value])
-const next = computed<T | undefined>(() => props.items[index.value + 1])
+const pending = computed(() => props.items.filter((item) => !decided.value.has(item.id)))
+const current = computed<T | undefined>(() => leaving.value ?? pending.value[0])
+const next = computed<T | undefined>(() =>
+  pending.value.find((item) => item.id !== current.value?.id),
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 const stage = useTemplateRef<HTMLElement>('stage')
@@ -46,28 +52,49 @@ const card = useTemplateRef<InstanceType<typeof SwipeCard>>('card')
 const emptyEl = useTemplateRef<HTMLElement>('emptyEl')
 const hintId = useId()
 
-async function onCardSwipe(dir: SwipeDirection) {
+function onCardSwipe(dir: SwipeDirection) {
   const item = current.value
   if (!item) return
-  const focusWasOnCard = stage.value?.contains(document.activeElement) ?? false
-  const focusWasInDeck = root.value?.contains(document.activeElement) ?? false
-
-  index.value++
+  leaving.value = item
+  decided.value.add(item.id)
   if (dir === 'right') emit('swipe-right', item)
   else emit('swipe-left', item)
-  const isEmpty = index.value >= props.items.length
-  if (isEmpty) emit('empty')
-
-  // The swiped card unmounts, so focus has to be moved by hand to keep arrow keys working.
-  await nextTick()
-  if (isEmpty) {
-    if (focusWasInDeck) emptyEl.value?.focus()
-  } else if (focusWasOnCard) {
-    card.value?.focus()
-  }
 }
 
-defineExpose({ focus: () => card.value?.focus() })
+function onCardGone() {
+  leaving.value = null
+  if (pending.value.length === 0) emit('empty')
+}
+
+// The previous card unmounts, whether it was decided or the list changed, so focus has to be
+// moved by hand to keep arrow keys working.
+watch(
+  () => current.value?.id,
+  async (id) => {
+    const focused = document.activeElement
+    const wasOnContent = (stage.value ?? emptyEl.value)?.contains(focused) ?? false
+    const wasInDeck = root.value?.contains(focused) ?? false
+    await nextTick()
+    if (id === undefined) {
+      if (wasInDeck) emptyEl.value?.focus()
+    } else if (wasOnContent) {
+      card.value?.focus()
+    }
+  },
+)
+
+// A held Enter clicks a button over and over, and each click would decide another card.
+function ignoreRepeat(event: KeyboardEvent) {
+  if (event.repeat) event.preventDefault()
+}
+
+defineExpose({
+  focus: () => card.value?.focus(),
+  // Shows a decided item again, for when its decision could not be saved.
+  restore: (id: string) => {
+    decided.value.delete(id)
+  },
+})
 </script>
 
 <template>
@@ -92,6 +119,7 @@ defineExpose({ focus: () => card.value?.focus() })
           :threshold="threshold"
           :aria-describedby="hintId"
           @swipe="onCardSwipe"
+          @gone="onCardGone"
         >
           <slot name="card" :item="current" />
         </SwipeCard>
@@ -109,6 +137,7 @@ defineExpose({ focus: () => card.value?.focus() })
           :aria-label="rejectLabel"
           :title="rejectLabel"
           class="grid size-16 place-items-center rounded-full border border-line bg-surface-raised text-reject shadow-card transition hover:bg-reject-soft active:scale-95 motion-reduce:transition-none"
+          @keydown.enter="ignoreRepeat"
           @click="card?.swipe('left')"
         >
           <AppIcon name="close" :size="30" />
@@ -118,6 +147,7 @@ defineExpose({ focus: () => card.value?.focus() })
           :aria-label="acceptLabel"
           :title="acceptLabel"
           class="grid size-16 place-items-center rounded-full bg-accept text-white shadow-card transition hover:brightness-95 active:scale-95 motion-reduce:transition-none"
+          @keydown.enter="ignoreRepeat"
           @click="card?.swipe('right')"
         >
           <AppIcon name="check" :size="30" />

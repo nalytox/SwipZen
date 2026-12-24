@@ -8,7 +8,7 @@ import type {
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authApi from '../api/auth'
-import { configureAuth } from '../api/client'
+import { ApiRequestError, configureAuth } from '../api/client'
 import { LOGIN_PATH } from '../router/guards'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -58,7 +58,9 @@ export const useAuthStore = defineStore('auth', () => {
         setSession(session)
         return true
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        // Offline, a 429 or a 500 say nothing about the cookie: the screen can still retry.
+        if (!(error instanceof ApiRequestError && error.status === 401)) throw error
         clearSession()
         return false
       })

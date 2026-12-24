@@ -93,15 +93,44 @@ describe('useSwipe', () => {
     expect(onSwipe).toHaveBeenCalledExactlyOnceWith('left')
   })
 
-  it('captura el puntero y deja el scroll vertical al navegador', async () => {
-    const { el } = mountSwipe()
+  it('captura el puntero recién cuando empieza el arrastre, para no quitarle el clic a un enlace', async () => {
+    const { el, swipe } = mountSwipe()
     await nextTick()
     const capture = vi.spyOn(el, 'setPointerCapture').mockImplementation(() => {})
 
     pointer(el, 'pointerdown', 0)
+    pointer(el, 'pointermove', 5)
+    expect(capture).not.toHaveBeenCalled()
+    expect(swipe.isDragging.value).toBe(false)
+    expect(swipe.offsetX.value).toBe(0)
 
-    expect(capture).toHaveBeenCalledWith(1)
+    pointer(el, 'pointermove', 12)
+    pointer(el, 'pointermove', 40)
+    expect(capture).toHaveBeenCalledExactlyOnceWith(1)
+    expect(swipe.offsetX.value).toBe(40)
+  })
+
+  it('deja el scroll vertical al navegador', async () => {
+    const { el } = mountSwipe()
+    await nextTick()
+
     expect(el.style.touchAction).toBe('pan-y')
+  })
+
+  it('soltar fuera de la tarjeta antes de capturar no deja el arrastre trabado', async () => {
+    const { el, onSwipe } = mountSwipe()
+    await nextTick()
+
+    pointer(el, 'pointerdown', 0)
+    pointer(document.body, 'pointerup', 3)
+    pointer(document.body, 'pointermove', 200)
+    pointer(document.body, 'pointerup', 200)
+    expect(onSwipe).not.toHaveBeenCalled()
+
+    pointer(el, 'pointerdown', 0)
+    pointer(document.body, 'pointermove', 150)
+    pointer(document.body, 'pointerup', 150)
+    expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
   })
 
   it('sigue arrastrando si el navegador rechaza la captura del puntero', async () => {
@@ -116,6 +145,29 @@ describe('useSwipe', () => {
     pointer(el, 'pointerup', 150)
 
     expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
+  })
+
+  it('si el mouse vuelve sin el botón apretado, el gesto termina sin decidir', async () => {
+    const { el, onSwipe, swipe } = mountSwipe()
+    await nextTick()
+    const mouse = (type: string, clientX: number, buttons: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: 'mouse',
+          clientX,
+          buttons,
+        }),
+      )
+
+    mouse('pointerdown', 0, 1)
+    // The release never arrived, for example because a context menu took it.
+    mouse('pointermove', 150, 0)
+    expect(swipe.offsetX.value).toBe(0)
+    mouse('pointerup', 150, 0)
+
+    expect(onSwipe).not.toHaveBeenCalled()
   })
 
   it('ArrowLeft con foco en el elemento llama onSwipe("left")', async () => {
@@ -134,6 +186,17 @@ describe('useSwipe', () => {
 
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+
+    expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
+  })
+
+  it('mantener una flecha apretada decide una sola vez', async () => {
+    const { el, onSwipe } = mountSwipe()
+    await nextTick()
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true }))
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true }))
 
     expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
   })
