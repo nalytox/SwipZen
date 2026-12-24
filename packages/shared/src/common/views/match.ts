@@ -9,6 +9,6 @@ export const MatchSummarySchema = z.object({
 export type MatchSummary = z.infer<typeof MatchSummarySchema>
 
 export const MatchDetailSchema = MatchSummarySchema.extend({
-  counterpartContact: z.object({ email: z.string(), phone: z.string().nullable() }),
+  counterpartContact: z.object({ email: z.string().nullable(), phone: z.string().nullable() }),
 })
 export type MatchDetail = z.infer<typeof MatchDetailSchema>

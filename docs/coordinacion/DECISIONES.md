@@ -116,3 +116,8 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 - **Fecha:** 2026-12-17 · **Origen:** decisión de Arnaldo en E1.0.
 - **Decisión:** los tests de la API reinician solo la base de pruebas. El globalSetup borra y recrea el schema `public` con `pg` y luego corre `prisma migrate deploy`. El setup y los helpers se niegan a correr si el nombre de la base no termina en `_test`. Ningún agente pone `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, y `npm run db:reset` queda para los humanos.
 - **Motivo:** Prisma bloquea `prisma migrate reset` cuando lo corre un agente de IA y pide el consentimiento del humano en cada corrida, así que con ese comando los agentes no podrían correr los tests solos. Los tests nunca tocan la base de desarrollo `swipzen`.
+
+### D-020 · Email del empleador en un Match
+- **Fecha:** 2026-12-24 · **Origen:** decisión de Arnaldo.
+- **Decisión:** en `MatchDetail`, el email que ve el candidato es el `contact_email` del perfil de empresa. Si la empresa no lo llenó, `counterpartContact.email` va en null y la vista muestra solo lo que haya (el teléfono, si existe). Nunca se usa el email de la cuenta del empleador.
+- **Motivo:** el email de la cuenta sirve para entrar y recibir avisos, y la empresa no lo eligió como contacto público.

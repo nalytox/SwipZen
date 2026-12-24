@@ -89,7 +89,7 @@ Esquemas Zod en `packages/shared/src/common/views/`. Los archivos se referencian
 | `ApplicationForEmployer` | `id`, `status`, `submittedAt`, `decidedAt`, `coverLetter`, `resumeFileId`, `answers: { questionId, questionText, answer }[]`, `candidate: CandidateForEmployer`, `jobOffer: { id, title }` | B | B |
 | `ApplicationForCandidate` | `id`, `status`, `submittedAt`, `decidedAt`, `jobOffer: JobOfferCard` | A | A |
 | `MatchSummary` | `id`, `createdAt`, `jobOffer: { id, title }`, `counterpart: { name, avatarFileId }` | B | A, B |
-| `MatchDetail` | `MatchSummary` más `counterpartContact: { email, phone }` | B | A, B |
+| `MatchDetail` | `MatchSummary` más `counterpartContact: { email, phone }`, los dos con null posible | B | A, B |
 | `Paginated<T>` | `items: T[]`, `nextCursor: string \| null` | Ambos | Ambos |
 
 En `JobOfferPublic`, `sectionExperience`, `sectionProfile` y `sectionResponsibilities` son obligatorias; solo `sectionBenefits` puede ser nula.
@@ -98,7 +98,7 @@ En `ApplicationForEmployer`, `answer` es booleano (preguntas Sí/No, como `appli
 
 `JobOfferCard.publishedAt` es nulo en una oferta que nunca se publicó (`DRAFT`); el mazo solo muestra ofertas `ACTIVE`, que siempre tienen fecha.
 
-En `MatchDetail`, el contacto del empleador es `contact_email` y `phone` de su perfil de empresa; el del candidato es el email de su cuenta y el `phone` de su perfil.
+En `MatchDetail`, el contacto del empleador es `contact_email` y `phone` de su perfil de empresa; el del candidato es el email de su cuenta y el `phone` de su perfil. Si la empresa no tiene `contact_email`, `email` va en null: nunca se revela el email de la cuenta del empleador (D-020).
 
 ---
 

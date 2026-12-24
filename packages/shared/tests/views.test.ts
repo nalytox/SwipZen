@@ -154,6 +154,20 @@ describe('vistas C-03', () => {
     expect(MatchDetailSchema.safeParse(summary).success).toBe(false)
   })
 
+  it('MatchDetail acepta email null cuando la empresa no tiene contact_email (D-020)', () => {
+    const detail = {
+      id,
+      createdAt: at,
+      jobOffer: { id, title: 'Dev' },
+      counterpart: { name: 'Acme', avatarFileId: null },
+      counterpartContact: { email: null, phone: '+56 9 0000 0000' },
+    }
+    expect(MatchDetailSchema.safeParse(detail).success).toBe(true)
+    expect(
+      MatchDetailSchema.safeParse({ ...detail, counterpartContact: { phone: null } }).success,
+    ).toBe(false)
+  })
+
   it('paginated', () => {
     const schema = paginated(MatchSummarySchema.shape.id)
     expect(schema.safeParse({ items: [id], nextCursor: null }).success).toBe(true)
