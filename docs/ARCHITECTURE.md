@@ -55,6 +55,7 @@ employersRouter.put('/me', requireRole('EMPLOYER'), validate({ body: EmployerPro
 - `testApp()` crea la app, `loginAs('EMPLOYER')` devuelve `{ userId, profileId, headers }` listo para `.set(headers)`, y las fábricas y `resetDb()` están en `tests/helpers/`.
 - Los tests de la API se corren desde `apps/api` o con `npm test`. Desde la raíz, `npx vitest` no carga su configuración, y los helpers se niegan a correr para no tocar la base de desarrollo.
 - Dos worktrees que comparten base se pisan. Cada uno puede tener la suya con `DATABASE_URL_TEST` en su `.env`: si no existe se crea sola, y su nombre debe terminar en `_test` (D-019).
+- Si dos worktrees comparten la base de desarrollo, dales también el mismo `STORAGE_DIR`, con ruta absoluta. Si no, los archivos que sube uno, incluidos los CV del seed, dan 404 en el otro.
 
 ## Web
 

@@ -49,7 +49,7 @@ Formato único de respuesta:
 { "error": { "code": "APPLICATION_DUPLICATE", "message": "Ya postulaste a esta oferta.", "details": {} } }
 ```
 
-`message` va en español y se puede mostrar en la UI. `details` es opcional (por ejemplo, los errores de Zod). Los códigos viven en `packages/shared/src/common/errors.ts` junto con su estado HTTP.
+`message` va en español y se puede mostrar en la UI. `details` es opcional. En un `VALIDATION_ERROR` por campos trae la lista de los que fallaron, `[{ "path": "answers.1.answer", "message": "..." }]`, con `path` como texto. Los códigos viven en `packages/shared/src/common/errors.ts` junto con su estado HTTP.
 
 | Código | HTTP | Cuándo |
 |---|---|---|

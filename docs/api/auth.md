@@ -15,7 +15,8 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 - Registro, login y refresh responden `AuthResponse`: `{ accessToken, user }`, más `refreshToken` en el modo móvil.
 - Refresh no mira `X-Client`: responde por donde llegó el token. Si llegan la cookie y el body, manda el body.
 - Cada refresh token sirve una vez. La respuesta trae el siguiente, con otros 30 días.
-- Si dos pestañas refrescan a la vez con la misma cookie, una recibe 200 y la otra 401. Ese 401 no toca la cookie que dejó la primera.
+- El refresh token anterior deja de servir apenas se usa. Si el navegador no alcanza a recibir la cookie nueva, por ejemplo al recargar dos veces seguidas o al cerrar la pestaña mientras carga, la sesión se pierde y hay que volver a entrar.
+- Si dos pestañas refrescan a la vez con la misma cookie, una recibe 200 y la otra 401. Ese 401 no toca la cookie que dejó la primera, así que la segunda se recupera al recargar.
 - Cerrar sesión o cambiar la contraseña revoca los refresh tokens, pero un access token ya entregado sirve hasta que vence: el cliente tiene que descartarlo.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.
 

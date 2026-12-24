@@ -36,16 +36,24 @@ Los seis quedaron como los pediste. Están en C-05, C-06 y `docs/api/auth.md`. L
 
 - `refresh` tiene su propio límite de intentos, 30 veces mayor que el del login, porque la web lo llama en cada carga de página.
 - Para los E2E de E1.3, sube `AUTH_RATE_LIMIT` en el entorno de la API: con 10 intentos por IP, varias corridas sobre la misma API dan 429 en el login.
+- En los E2E, espera la respuesta de `/auth/refresh` antes de recargar, o la sesión se pierde (ver "Decisiones pendientes").
 - Para que `webServer` sepa que la API está lista, sirve `GET /api/v1/auth/me`, que responde 401.
 - `CV` y `PHOTO` exigen Bearer, así que un `<img>` no los carga (C-06). `LOGO` y `JOB_IMAGE` sí.
 
 ## Decisiones pendientes
 
-- **Gracia para el refresh recién rotado.** La tarjeta pide que un refresh rotado deje inválido al anterior, y así quedó. Con dos pestañas que cargan a la vez, una puede terminar en `/ingresar` (pasó en 3 de 5 pruebas con la web real). Propuesta: que el anterior sirva 10 segundos más. La decide Arnaldo con Felipe.
+- **Gracia para el refresh recién rotado.** La tarjeta pide que un refresh rotado deje inválido al anterior, y así quedó. El costo lo medimos con la web real:
+  - Recargar dos veces seguidas pierde la sesión: 8 de 8 veces si la segunda llega antes de 80 ms, con 120 ms de latencia. Pasa lo mismo al cerrar la pestaña mientras carga.
+  - Con dos pestañas a la vez, una cae en `/ingresar` y se recupera al recargar.
+  - Propuesta: que el refresh anterior sirva 10 segundos más y entregue otro nuevo. La deciden Arnaldo y Felipe.
 
 ## Notas
 
 - Propuesta de `chore(shared)`: índice único en `token_hash` de `refresh_tokens` y `password_reset_tokens`, y borrar las filas vencidas. Hoy cada refresh recorre la tabla entera. Con pocos usuarios no se nota.
 - Cada worktree puede tener su base de test con `DATABASE_URL_TEST` en su `.env`: si no existe, se crea sola. Los tests de la API se corren desde `apps/api` o con `npm test`.
-- Antes de desplegar: definir `NODE_ENV=production` (sin eso la cookie sale sin `Secure`), cambiar `JWT_ACCESS_SECRET`, configurar `trust proxy` para que el límite por IP no cuente a todos como uno, y sumar usuario y clave al SMTP.
+- Antes de desplegar:
+  - Web y API en el mismo dominio (`app.` y `api.` de uno mismo sirven). En dominios distintos, `SameSite=Lax` no deja pasar la cookie y cada recarga cierra la sesión.
+  - `NODE_ENV=production`. Sin eso la cookie sale sin `Secure`. Con eso, la API exige un `JWT_ACCESS_SECRET` propio.
+  - `trust proxy`, para que el límite por IP no cuente a todos como uno.
+  - Usuario y clave para el SMTP.
 - Para M4b.3: `WEB_ORIGIN` solo acepta http y https, y la app de iOS usa `capacitor://localhost`.
