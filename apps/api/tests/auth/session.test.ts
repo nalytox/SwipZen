@@ -26,11 +26,15 @@ function cookie(refreshToken: string) {
 }
 
 // Mueve la rotación hacia atrás en vez de esperar.
-function setLastRotation(userId: string, { secondsAgo }: { secondsAgo: number }) {
-  return testPrisma.refreshToken.updateMany({
-    where: { userId },
-    data: { updatedAt: new Date(Date.now() - secondsAgo * 1000) },
-  })
+async function setLastRotation(userId: string, { secondsAgo }: { secondsAgo: number }) {
+  const updatedAt = new Date(Date.now() - secondsAgo * 1000)
+  await testPrisma.refreshToken.updateMany({ where: { userId }, data: { updatedAt } })
+  return updatedAt
+}
+
+async function lastRotation(userId: string) {
+  const { updatedAt } = await testPrisma.refreshToken.findFirstOrThrow({ where: { userId } })
+  return updatedAt
 }
 
 function expectUnauthenticated(res: Response) {
@@ -78,11 +82,26 @@ describe('POST /auth/refresh', () => {
   it('repetir el refresh anterior dentro de 10 segundos entrega el mismo sucesor', async () => {
     const { userId, refreshToken } = await createSession()
     const { token } = sessionCookie(await refresh().set('Cookie', cookie(refreshToken)))
-    await setLastRotation(userId, { secondsAgo: 9 })
+    const rotatedAt = await setLastRotation(userId, { secondsAgo: 9 })
     const repeated = await refresh().set('Cookie', cookie(refreshToken))
     expect(repeated.status).toBe(200)
     expect(sessionCookie(repeated).token).toBe(token)
-    expect((await refresh().set('Cookie', cookie(token))).status).toBe(200)
+    // Si repetir moviera la fecha, el plazo no terminaría nunca.
+    expect(await lastRotation(userId)).toEqual(rotatedAt)
+  })
+
+  it('en sus primeros 10 segundos, un refresh no se vuelve a rotar', async () => {
+    const { userId, refreshToken } = await createSession()
+    const { token } = sessionCookie(await refresh().set('Cookie', cookie(refreshToken)))
+    const rotatedAt = await setLastRotation(userId, { secondsAgo: 9 })
+    const early = await refresh().set('Cookie', cookie(token))
+    expect(early.status).toBe(200)
+    expect(sessionCookie(early).token).toBe(token)
+    expect(await lastRotation(userId)).toEqual(rotatedAt)
+    await setLastRotation(userId, { secondsAgo: 11 })
+    const late = await refresh().set('Cookie', cookie(token))
+    expect(late.status).toBe(200)
+    expect(sessionCookie(late).token).not.toBe(token)
   })
 
   it('pasados 10 segundos, el refresh anterior da 401 y cierra la sesión', async () => {
@@ -91,7 +110,7 @@ describe('POST /auth/refresh', () => {
     const { token } = sessionCookie(await refresh().set('Cookie', cookie(refreshToken)))
     await setLastRotation(userId, { secondsAgo: 11 })
     expectUnauthenticated(await refresh().set('Cookie', cookie(refreshToken)))
-    // Cerrarla también mueve updatedAt: sin esto, el plazo taparía un segundo aviso.
+    // La otra copia llega más tarde: la sesión no revive ni deja un segundo aviso.
     await setLastRotation(userId, { secondsAgo: 11 })
     expectUnauthenticated(await refresh().set('Cookie', cookie(token)))
     // El aviso no lleva el id de la sesión: con él se puede cerrar.
@@ -108,24 +127,23 @@ describe('POST /auth/refresh', () => {
     expect((await refresh().set('Cookie', cookie(laptop.refreshToken))).status).toBe(200)
   })
 
-  it('dentro de 10 segundos, un refresh de dos rotaciones atrás da 401 y no cierra la sesión', async () => {
+  // Es el ladrón que rota seguido para que la última rotación siempre sea reciente.
+  it('un refresh de dos rotaciones atrás cierra la sesión aunque se acabe de rotar', async () => {
     const { userId, refreshToken } = await createSession()
     const first = sessionCookie(await refresh().set('Cookie', cookie(refreshToken)))
+    await setLastRotation(userId, { secondsAgo: 11 })
     const second = sessionCookie(await refresh().set('Cookie', cookie(first.token)))
-    await setLastRotation(userId, { secondsAgo: 9 })
     expectUnauthenticated(await refresh().set('Cookie', cookie(refreshToken)))
-    expect((await refresh().set('Cookie', cookie(second.token))).status).toBe(200)
+    expectUnauthenticated(await refresh().set('Cookie', cookie(second.token)))
   })
 
   it('con el id de una sesión y otro secreto da 401', async () => {
-    const { sessionId, refreshToken } = await createSession()
+    const { sessionId } = await createSession()
     expectUnauthenticated(await refresh().set('Cookie', cookie(`${sessionId}.${'x'.repeat(43)}`)))
-    expect((await refresh().set('Cookie', cookie(refreshToken))).status).toBe(200)
   })
 
   it('con un id mal escrito da 401 y no cierra ninguna sesión', async () => {
-    const { userId, refreshToken } = await createSession()
-    await setLastRotation(userId, { secondsAgo: 11 })
+    const { refreshToken } = await createSession()
     expectUnauthenticated(await refresh().set('Cookie', cookie(malformedToken)))
     expect((await refresh().set('Cookie', cookie(refreshToken))).status).toBe(200)
   })

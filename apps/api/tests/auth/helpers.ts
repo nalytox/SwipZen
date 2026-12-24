@@ -4,7 +4,8 @@ import { createRefreshToken, hashToken } from '../../src/modules/auth/auth.token
 import { testPrisma } from '../helpers/db'
 import { createCandidate } from '../helpers/factories'
 
-const HOUR = 60 * 60 * 1000
+const MINUTE = 60 * 1000
+const HOUR = 60 * MINUTE
 
 // Directo en la base: pasar por el login real calcularía argon2 en cada test.
 export async function createSession(ownerId?: string) {
@@ -16,6 +17,8 @@ export async function createSession(ownerId?: string) {
       userId,
       tokenHash: hashToken(token),
       expiresAt: new Date(Date.now() + HOUR),
+      // Recién creada, el primer refresh no rotaría.
+      updatedAt: new Date(Date.now() - MINUTE),
     },
   })
   return { userId, sessionId, refreshToken: token }

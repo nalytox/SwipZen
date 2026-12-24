@@ -74,25 +74,33 @@ export async function refresh(refreshToken: string | undefined): Promise<Session
   const next = nextRefreshToken(refreshToken)
   const now = new Date()
   const graceStart = new Date(now.getTime() - REFRESH_GRACE_MS)
+  const open = { id, revokedAt: null, expiresAt: { gt: now } }
 
   // Un solo UPDATE: de dos llamadas simultáneas con el mismo token, solo una encuentra la fila.
   const [rotated] = await prisma.refreshToken.updateManyAndReturn({
-    where: { id, tokenHash: hashToken(refreshToken), revokedAt: null, expiresAt: { gt: now } },
+    where: { ...open, tokenHash: hashToken(refreshToken), updatedAt: { lte: graceStart } },
     data: refreshTokenRow(next),
     select: { user: { select: userFields } },
   })
   if (rotated) return toSession(rotated.user, next)
 
-  // No escribe: si moviera updatedAt, cada repetición alargaría el plazo.
-  const repeated = await prisma.refreshToken.findFirst({
-    where: { id, tokenHash: hashToken(next), revokedAt: null, updatedAt: { gte: graceStart } },
-    select: { user: { select: userFields } },
+  // No escribe: si moviera updatedAt, repetir el token alargaría el plazo.
+  const recent = await prisma.refreshToken.findFirst({
+    where: {
+      ...open,
+      tokenHash: { in: [hashToken(refreshToken), hashToken(next)] },
+      updatedAt: { gt: graceStart },
+    },
+    select: { tokenHash: true, user: { select: userFields } },
   })
-  if (repeated) return toSession(repeated.user, next)
+  if (recent) {
+    const isCurrent = recent.tokenHash === hashToken(refreshToken)
+    return toSession(recent.user, isCurrent ? refreshToken : next)
+  }
 
-  // Dentro del plazo puede ser una pestaña lenta; después, hay dos copias del token (D-024).
+  // Entre dos rotaciones pasan 10 segundos o más: cualquier otro token ya es una copia (D-024).
   const [closed] = await prisma.refreshToken.updateManyAndReturn({
-    where: { id, revokedAt: null, expiresAt: { gt: now }, updatedAt: { lt: graceStart } },
+    where: open,
     data: { revokedAt: now },
     select: { userId: true },
   })
