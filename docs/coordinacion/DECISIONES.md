@@ -140,3 +140,15 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Login, registro, pedir y restablecer contraseña admiten 10 intentos cada 15 minutos por IP, contados por separado. `refresh`, `logout` y `me` comparten un límite 30 veces mayor.
   - El 10 se cambia con la variable `AUTH_RATE_LIMIT`.
 - **Motivo:** ni la propuesta ni C-05 fijaban estos valores. El límite de `refresh` es más amplio porque la web lo llama en cada carga de página, también sin sesión. Quienes comparten una red comparten IP, así que para una demo o para los E2E conviene subir `AUTH_RATE_LIMIT`.
+
+### D-024 · Un refresh token repetido
+- **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo. Cambia un criterio de aceptación de E1.1.
+- **Decisión:**
+  - Repetir el refresh token anterior dentro de los 10 segundos siguientes a su rotación devuelve el mismo token nuevo.
+  - Si un refresh token ya rotado aparece pasado ese plazo, la API cierra esa sesión, responde 401 y lo deja en el log. Las demás sesiones de la cuenta siguen abiertas.
+  - Cerrar sesión con un refresh token ya rotado también cierra la sesión.
+- **Motivo:** la rotación estricta de E1.1 perdía la sesión al recargar dos veces seguidas y, con dos pestañas a la vez, mandaba una al login. Además no sacaba a un ladrón: si usaba el token robado antes que el dueño, seguía dentro aunque el dueño volviera a iniciar sesión. Un token ya usado que reaparece indica que hay dos copias, y cerrar la sesión en ese caso es lo que recomienda el RFC 9700 (sección 4.14.2). Los 10 segundos separan ese caso de una recarga doble.
+- **Límites:**
+  - La API no sabe cuál de los dos es el dueño, así que él también tiene que volver a entrar en ese dispositivo.
+  - El robo se nota recién cuando se usa la segunda copia, y un access token ya entregado sirve hasta 15 minutos más.
+  - Si la respuesta de un refresh se pierde y el cliente reintenta pasados los 10 segundos, también hay que volver a entrar.

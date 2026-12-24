@@ -224,7 +224,7 @@ Entrega:
 - `docs/api/auth.md`.
 
 Aceptación:
-- Registro con email repetido da 409, login inválido da 401, un refresh rotado deja inválido al anterior, un token de reset usado o vencido falla, y el rate limit responde 429.
+- Registro con email repetido da 409, login inválido da 401, un refresh rotado deja inválido al anterior (con la gracia de 10 segundos de D-024), un token de reset usado o vencido falla, y el rate limit responde 429.
 - Un CANDIDATE recibe 403 en una ruta de prueba protegida con `requireRole('EMPLOYER')`.
 - `npm run db:seed` corre dos veces seguidas sin error.
 

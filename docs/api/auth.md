@@ -14,10 +14,12 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 
 - Registro, login y refresh responden `AuthResponse`: `{ accessToken, user }`, más `refreshToken` en el modo móvil.
 - Refresh no mira `X-Client`: responde por donde llegó el token. Si llegan la cookie y el body, manda el body.
-- Cada refresh token sirve una vez. La respuesta trae el siguiente, con otros 30 días.
-- El refresh token anterior deja de servir apenas se usa. Si el navegador no alcanza a recibir la cookie nueva, por ejemplo al recargar dos veces seguidas o al cerrar la pestaña mientras carga, la sesión se pierde y hay que volver a entrar.
-- Si dos pestañas refrescan a la vez con la misma cookie, una recibe 200 y la otra 401. Ese 401 no toca la cookie que dejó la primera, así que la segunda se recupera al recargar.
-- Cerrar sesión o cambiar la contraseña revoca los refresh tokens, pero un access token ya entregado sirve hasta que vence: el cliente tiene que descartarlo.
+- Cada refresh token se usa una vez. La respuesta trae el siguiente, con otros 30 días.
+- Repetir el refresh token anterior dentro de 10 segundos da 200 con el mismo token nuevo. Así no se pierde la sesión al recargar dos veces seguidas, ni cae una de dos pestañas que refrescan a la vez (D-024).
+- Si un refresh token ya rotado aparece después de esos 10 segundos, hay dos copias: la API responde 401 y cierra esa sesión, también para quien tenga el token vigente. Las demás sesiones de la cuenta siguen abiertas.
+- Lo mismo pasa si la respuesta de un refresh se pierde y el cliente reintenta más tarde: hay que volver a entrar.
+- Un 401 no toca la cookie.
+- Cerrar sesión, cambiar la contraseña o detectar un token repetido no anula los access tokens ya entregados. Sirven hasta que vencen, así que el cliente tiene que descartarlos.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.
 
 ## Límite de intentos
@@ -82,7 +84,7 @@ HTTP/1.1 200 OK
 - Body: ninguno en la web; `RefreshInput` en móvil
 - 200: `AuthResponse`
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 401 UNAUTHENTICATED · 429 RATE_LIMITED
-- Sin token, vencido, ya usado o revocado da 401.
+- Sin token, vencido, revocado o ya usado hace más de 10 segundos da 401. El último, además, cierra la sesión.
 - Ejemplo:
 
 ```http
@@ -103,7 +105,7 @@ Set-Cookie: swipzen_refresh=k7Qm...; Max-Age=2592000; Path=/api/v1/auth; Expires
 ### POST /auth/logout
 - Rol: público, no exige Bearer
 - Body: ninguno en la web; `RefreshInput` en móvil
-- 204, haya o no sesión. Revoca ese refresh token y borra la cookie
+- 204, haya o no sesión. Cierra la sesión de ese refresh token, aunque ya se haya rotado, y borra la cookie
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 429 RATE_LIMITED
 - Ejemplo:
 
