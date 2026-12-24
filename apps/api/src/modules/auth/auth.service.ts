@@ -1,10 +1,22 @@
-import type { AuthUser, LoginInput, RegisterInput } from '@swipzen/shared/common'
+import type {
+  AuthUser,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+} from '@swipzen/shared/common'
 import argon2 from 'argon2'
+import { env } from '../../config/env'
 import { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { signAccessToken } from '../../lib/jwt'
+import { mailer } from '../../lib/mailer'
 import { prisma } from '../../lib/prisma'
-import { createOpaqueToken, hashToken, REFRESH_TOKEN_TTL_MS } from './auth.tokens'
+import {
+  createOpaqueToken,
+  hashToken,
+  REFRESH_TOKEN_TTL_MS,
+  RESET_TOKEN_TTL_MS,
+} from './auth.tokens'
 
 export type Session = { accessToken: string; refreshToken: string; user: AuthUser }
 
@@ -68,6 +80,51 @@ export async function logout(refreshToken: string | undefined): Promise<void> {
   await prisma.refreshToken.updateMany({
     where: { tokenHash: hashToken(refreshToken) },
     data: { revokedAt: new Date() },
+  })
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (!user) return
+  const { token, tokenHash } = createOpaqueToken()
+  await prisma.passwordResetToken.create({
+    data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS) },
+  })
+  await mailer.send({
+    to: user.email,
+    subject: 'Restablece tu contraseña de SwipZen',
+    text: `Hola:
+
+Para elegir una contraseña nueva, abre este enlace:
+
+${env.webOrigins[0]}/recuperar?token=${token}
+
+Dura 1 hora y sirve una sola vez. Si no lo pediste, ignora este correo: tu contraseña no cambia.
+`,
+  })
+}
+
+export async function resetPassword({ token, password }: ResetPasswordInput): Promise<void> {
+  // Fuera de la transacción: argon2 es lento y retendría la conexión y las filas.
+  const passwordHash = await argon2.hash(password)
+  await prisma.$transaction(async (tx) => {
+    const now = new Date()
+    const [used] = await tx.passwordResetToken.updateManyAndReturn({
+      where: { tokenHash: hashToken(token), usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+      select: { userId: true },
+    })
+    if (!used) throw new AppError('TOKEN_INVALID')
+    const { userId } = used
+    await tx.user.update({ where: { id: userId }, data: { passwordHash } })
+    await tx.passwordResetToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    })
+    await tx.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: now },
+    })
   })
 }
 

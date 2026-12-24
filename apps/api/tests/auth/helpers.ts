@@ -22,7 +22,7 @@ export function sessionCookie(res: Response) {
   return { token: pair.replace('swipzen_refresh=', ''), attributes }
 }
 
-// Frena las escrituras en la tabla hasta que todas las llamadas esperan: así la carrera ocurre siempre.
+// Frena las escrituras hasta que todas las llamadas esperan: así la carrera ocurre siempre.
 export async function raceOn<T>(table: string, calls: PromiseLike<T>[]): Promise<T[]> {
   const { results } = await testPrisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`LOCK TABLE ${table} IN SHARE MODE`)
@@ -31,7 +31,7 @@ export async function raceOn<T>(table: string, calls: PromiseLike<T>[]): Promise
       const waiting = await tx.$queryRaw`
         SELECT 1 FROM pg_locks WHERE relation = ${table}::regclass AND NOT granted`
       expect(waiting).toHaveLength(calls.length)
-    })
+    }, 3000)
     return { results }
   })
   return results

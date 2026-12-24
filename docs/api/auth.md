@@ -16,11 +16,12 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 - Refresh no mira `X-Client`: responde por donde llegó el token. Si llegan la cookie y el body, manda el body.
 - Cada refresh token sirve una vez. La respuesta trae el siguiente, con otros 30 días.
 - Si dos pestañas refrescan a la vez con la misma cookie, una recibe 200 y la otra 401. Ese 401 no toca la cookie que dejó la primera.
+- Cerrar sesión o cambiar la contraseña revoca los refresh tokens, pero un access token ya entregado sirve hasta que vence: el cliente tiene que descartarlo.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.
 
 ## Límite de intentos
 
-Por IP y cada 15 minutos: 10 en registro y 10 en login (`AUTH_RATE_LIMIT`), cada uno con su cuenta. Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`.
+Por IP y cada 15 minutos, 10 intentos en cada uno de registro, login, pedir y restablecer contraseña (`AUTH_RATE_LIMIT`). Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`.
 
 ## Endpoints
 
@@ -103,7 +104,6 @@ Set-Cookie: swipzen_refresh=k7Qm...; Max-Age=2592000; Path=/api/v1/auth; Expires
 - Body: ninguno en la web; `RefreshInput` en móvil
 - 204, haya o no sesión. Revoca ese refresh token y borra la cookie
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 429 RATE_LIMITED
-- El access token que ya se entregó sigue sirviendo hasta que vence: el cliente tiene que descartarlo.
 - Ejemplo:
 
 ```http
@@ -111,6 +111,45 @@ POST /api/v1/auth/logout
 Content-Type: application/json
 
 { "refreshToken": "pR0x..." }
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+### POST /auth/forgot-password
+- Rol: público
+- Body: `ForgotPasswordInput`
+- 204, exista o no la cuenta
+- Errores: 400 VALIDATION_ERROR · 429 RATE_LIMITED
+- Si la cuenta existe, le llega un correo con el enlace `<primer origen de WEB_ORIGIN>/recuperar?token=<token>`. Dura 1 hora y sirve una vez.
+- Responde antes de mandar el correo: si el envío falla, queda en el log de la API y aquí no se nota.
+- Ejemplo:
+
+```http
+POST /api/v1/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "ana@example.com" }
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+### POST /auth/reset-password
+- Rol: público, con el token del correo
+- Body: `ResetPasswordInput`
+- 204. Cambia la contraseña, anula los demás enlaces y cierra todas las sesiones de la cuenta
+- Errores: 400 VALIDATION_ERROR · 400 TOKEN_INVALID (usado, vencido o inexistente) · 429 RATE_LIMITED
+- Un VALIDATION_ERROR no gasta el token. Un 204 no abre sesión: después toca iniciar sesión con la contraseña nueva.
+- Ejemplo:
+
+```http
+POST /api/v1/auth/reset-password
+Content-Type: application/json
+
+{ "token": "Zt3v...", "password": "Clave-nueva-2" }
 ```
 
 ```http

@@ -1,12 +1,15 @@
 import type {
   AuthResponse,
   AuthUser,
+  ForgotPasswordInput,
   LoginInput,
   RefreshInput,
   RegisterInput,
+  ResetPasswordInput,
 } from '@swipzen/shared/common'
 import type { CookieOptions, Request, Response } from 'express'
 import { env } from '../../config/env'
+import { logger } from '../../lib/logger'
 import { currentUser } from '../../middleware/auth'
 import * as authService from './auth.service'
 import { REFRESH_TOKEN_TTL_MS } from './auth.tokens'
@@ -69,6 +72,21 @@ export async function logout(req: Request, res: Response) {
   const { refreshToken }: RefreshInput = req.body
   await authService.logout(refreshToken ?? readRefreshCookie(req))
   res.clearCookie(REFRESH_COOKIE, refreshCookieOptions())
+  res.sendStatus(204)
+}
+
+export function forgotPassword(req: Request, res: Response) {
+  const { email }: ForgotPasswordInput = req.body
+  // Sin esperar: la demora o la falla del correo delatarían que la cuenta existe.
+  authService.requestPasswordReset(email).catch((err: unknown) => {
+    logger.error({ err }, 'Falló el envío del enlace para restablecer la contraseña')
+  })
+  res.sendStatus(204)
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const input: ResetPasswordInput = req.body
+  await authService.resetPassword(input)
   res.sendStatus(204)
 }
 

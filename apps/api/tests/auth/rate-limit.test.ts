@@ -23,9 +23,9 @@ describe('límite de intentos en /auth', () => {
     expect(res.body).toEqual({ error: { code: 'RATE_LIMITED', message: expect.any(String) } })
   })
 
-  it('login y registro llevan cada uno su cuenta', async () => {
+  it('login, registro, pedir y restablecer contraseña llevan cada uno su cuenta', async () => {
     const app = testApp({ authRateLimit: 1 })
-    for (const path of ['login', 'register']) {
+    for (const path of ['login', 'register', 'forgot-password', 'reset-password']) {
       expect((await post(app, path)).status).toBe(400)
       expect((await post(app, path)).status).toBe(429)
     }

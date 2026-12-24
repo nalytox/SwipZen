@@ -162,7 +162,7 @@ describe('POST /auth/login', () => {
     expect(unknownEmail.get('Set-Cookie')).toBeUndefined()
   })
 
-  it('un email desconocido cuesta un argon2 completo, para que el tiempo no lo delate', async () => {
+  it('un email desconocido cuesta un argon2 completo: el tiempo no lo delata', async () => {
     const verify = vi.spyOn(argon2, 'verify')
     await login({ email: 'nadie@example.com', password })
     expect(verify).toHaveBeenCalledOnce()

@@ -1,4 +1,10 @@
-import { LoginInputSchema, RefreshInputSchema, RegisterInputSchema } from '@swipzen/shared/common'
+import {
+  ForgotPasswordInputSchema,
+  LoginInputSchema,
+  RefreshInputSchema,
+  RegisterInputSchema,
+  ResetPasswordInputSchema,
+} from '@swipzen/shared/common'
 import { Router } from 'express'
 import { requireAuth } from '../../middleware/auth'
 import { createRateLimit } from '../../middleware/rateLimit'
@@ -33,6 +39,18 @@ export function createAuthRouter(authRateLimit: number): Router {
     sessionRateLimit,
     validate({ body: RefreshInputSchema }),
     controller.logout,
+  )
+  router.post(
+    '/forgot-password',
+    createRateLimit(authRateLimit),
+    validate({ body: ForgotPasswordInputSchema }),
+    controller.forgotPassword,
+  )
+  router.post(
+    '/reset-password',
+    createRateLimit(authRateLimit),
+    validate({ body: ResetPasswordInputSchema }),
+    controller.resetPassword,
   )
   router.get('/me', sessionRateLimit, requireAuth, controller.me)
 

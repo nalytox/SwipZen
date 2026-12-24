@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000
+export const RESET_TOKEN_TTL_MS = 60 * 60 * 1000
 
 // Son 256 bits al azar, imposibles de adivinar: no hace falta un hash lento como el de las claves.
 export function hashToken(token: string): string {
