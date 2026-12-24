@@ -121,3 +121,22 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 - **Fecha:** 2026-12-24 · **Origen:** decisión de Arnaldo.
 - **Decisión:** en `MatchDetail`, el email que ve el candidato es el `contact_email` del perfil de empresa. Si la empresa no lo llenó, `counterpartContact.email` va en null y la vista muestra solo lo que haya (el teléfono, si existe). Nunca se usa el email de la cuenta del empleador.
 - **Motivo:** el email de la cuenta sirve para entrar y recibir avisos, y la empresa no lo eligió como contacto público.
+
+### D-021 · Cómo sabe la API que un login viene del móvil
+- **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo para E1.1.
+- **Decisión:** login y registro responden en modo móvil (`refreshToken` en el body y sin cookie) solo si la petición trae el header `X-Client: mobile`. Sin él responden en modo web, con la cookie `swipzen_refresh`. `/auth/refresh` y `/auth/logout` no lo necesitan: el modo lo da el lugar por donde llega el token.
+- **Motivo:** C-05 define los dos modos, pero no cómo distinguirlos antes de que exista un refresh token. Con el modo web por defecto, un cliente que olvide el header nunca deja el token al alcance de JavaScript.
+
+### D-022 · El registro no crea el perfil
+- **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo para E1.1.
+- **Decisión:** `POST /auth/register` crea solo el usuario. El perfil nace con el primer `PUT /candidates/me` (A2.1) o `PUT /employers/me` (B2.1). Hasta entonces, su `GET` responde 404 `NOT_FOUND`.
+- **Motivo:** el registro pide email, contraseña y rol, pero la base exige nombre y apellido, o nombre de empresa. Crear un perfil con textos vacíos obligaría a cada pantalla a distinguirlo de uno real.
+
+### D-023 · Plazos de sesión y límite de intentos
+- **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo para E1.1.
+- **Decisión:**
+  - El refresh token dura 30 días desde la última renovación.
+  - El enlace para restablecer la contraseña dura 1 hora y sirve una vez. Al usarlo se cierran todas las sesiones de esa cuenta.
+  - Login, registro, pedir y restablecer contraseña admiten 10 intentos cada 15 minutos por IP, contados por separado. `refresh`, `logout` y `me` comparten un límite 30 veces mayor.
+  - El 10 se cambia con la variable `AUTH_RATE_LIMIT`.
+- **Motivo:** ni la propuesta ni C-05 fijaban estos valores. El límite de `refresh` es más amplio porque la web lo llama en cada carga de página, también sin sesión. Quienes comparten una red comparten IP, así que para una demo o para los E2E conviene subir `AUTH_RATE_LIMIT`.
