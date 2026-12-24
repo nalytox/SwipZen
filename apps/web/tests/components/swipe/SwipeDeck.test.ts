@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import SwipeDeck from '../../../src/components/swipe/SwipeDeck.vue'
 
 type Item = { id: string; title: string }
@@ -124,13 +124,13 @@ describe('SwipeDeck', () => {
     expect(document.activeElement).toBe(topCard(wrapper).element)
   })
 
-  it('vuelve a empezar cuando cambian los items', async () => {
+  it('no repite una tarjeta ya decidida cuando llega un arreglo nuevo con los mismos ítems', async () => {
     const wrapper = mountDeck()
     await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
 
     await wrapper.setProps({ items: [...items] })
 
-    expect(topCard(wrapper).text()).toContain('Primera')
+    expect(topCard(wrapper).text()).toContain('Segunda')
   })
 
   it('conserva la posición cuando se agregan ítems al final', async () => {
@@ -165,18 +165,130 @@ describe('SwipeDeck', () => {
     expect(topCard(wrapper).text()).toContain('Otra')
   })
 
-  it('con animación, emite al terminar la salida de la tarjeta', async () => {
+  it('con animación, emite al decidir y cambia de tarjeta al terminar la salida', async () => {
     stubReducedMotion(false)
     vi.useFakeTimers()
     const wrapper = mountDeck()
 
     await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
-    expect(wrapper.emitted('swipe-right')).toBeUndefined()
-    expect(topCard(wrapper).attributes('style')).toContain('translateX(')
+    expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
+    expect(topCard(wrapper).text()).toContain('Primera')
+    expect(topCard(wrapper).attributes('style')).toContain('opacity: 0')
 
     await vi.runAllTimersAsync()
 
-    expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
+    expect(wrapper.emitted('swipe-right')).toHaveLength(1)
     expect(topCard(wrapper).text()).toContain('Segunda')
+  })
+
+  it('salir de la pantalla durante la animación no pierde la decisión', async () => {
+    stubReducedMotion(false)
+    vi.useFakeTimers()
+    const onSwipeRight = vi.fn()
+    const wrapper = mountDeck({ onSwipeRight })
+
+    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    wrapper.unmount()
+    await vi.runAllTimersAsync()
+
+    expect(onSwipeRight).toHaveBeenCalledExactlyOnceWith(items[0])
+  })
+
+  it('mantener Enter apretado en un botón decide una sola vez', async () => {
+    const wrapper = mountDeck()
+    const accept = wrapper.get('button[aria-label="Me interesa"]').element
+
+    const press = (repeat: boolean) => {
+      const event = new KeyboardEvent('keydown', { key: 'Enter', repeat, cancelable: true })
+      accept.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(press(false)).toBe(false)
+    expect(press(true)).toBe(true)
+  })
+
+  describe('cuando la pantalla cambia la lista', () => {
+    const four: Item[] = ['a', 'b', 'c', 'd'].map((id) => ({ id, title: `Tarjeta ${id}` }))
+
+    // The list is reactive, like the one a screen keeps in a ref, so in-place changes count too.
+    function mountList(onDecision: (list: Item[], item: Item) => void = () => {}) {
+      const list = reactive<Item[]>([...four])
+      const decisions: string[] = []
+      const wrapper = mountDeck({
+        items: list,
+        onSwipeRight: (item: Item) => {
+          decisions.push(item.id)
+          onDecision(list, item)
+        },
+      })
+      const accept = () => wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+      return { wrapper, list, decisions, accept }
+    }
+
+    it('quitar la tarjeta con splice no salta ninguna', async () => {
+      const { wrapper, decisions, accept } = mountList((list, item) => {
+        list.splice(list.indexOf(item), 1)
+      })
+
+      for (let i = 0; i < 4; i++) await accept()
+
+      expect(decisions).toEqual(['a', 'b', 'c', 'd'])
+      expect(wrapper.find('.empty').exists()).toBe(true)
+    })
+
+    it('filtrar la lista cuando responde la API no repite tarjetas ya decididas', async () => {
+      const { wrapper, list, decisions, accept } = mountList()
+
+      await accept()
+      await accept()
+      // The answer for "a" arrives when "b" is already decided but still in the list.
+      await wrapper.setProps({ items: list.filter((item) => item.id !== 'a') })
+
+      expect(topCard(wrapper).text()).toContain('Tarjeta c')
+      await accept()
+      expect(decisions).toEqual(['a', 'b', 'c'])
+    })
+
+    it('restore(id) devuelve una tarjeta cuya decisión no se pudo guardar', async () => {
+      const { wrapper, decisions, accept } = mountList()
+      await accept()
+
+      wrapper.vm.restore('a')
+      await nextTick()
+
+      expect(topCard(wrapper).text()).toContain('Tarjeta a')
+      await accept()
+      expect(decisions).toEqual(['a', 'a'])
+      expect(topCard(wrapper).text()).toContain('Tarjeta b')
+    })
+
+    it('una tarjeta quitada y repuesta vuelve a mostrarse', async () => {
+      const { wrapper, list, accept } = mountList((items, item) => {
+        items.splice(items.indexOf(item), 1)
+      })
+      await accept()
+      expect(topCard(wrapper).text()).toContain('Tarjeta b')
+
+      list.unshift(four[0]!)
+      await nextTick()
+
+      expect(topCard(wrapper).text()).toContain('Tarjeta a')
+    })
+
+    it('una tarjeta repuesta durante su animación queda visible y se puede decidir', async () => {
+      stubReducedMotion(false)
+      vi.useFakeTimers()
+      const { wrapper, decisions, accept } = mountList()
+      await accept()
+
+      wrapper.vm.restore('a')
+      await vi.runAllTimersAsync()
+
+      expect(topCard(wrapper).text()).toContain('Tarjeta a')
+      expect(topCard(wrapper).attributes('style')).toContain('opacity: 1')
+      await accept()
+      expect(decisions).toEqual(['a', 'a'])
+    })
   })
 })

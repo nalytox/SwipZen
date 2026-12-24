@@ -7,7 +7,7 @@ const props = withDefaults(
   { threshold: 100 },
 )
 
-const emit = defineEmits<{ swipe: [dir: SwipeDirection] }>()
+const emit = defineEmits<{ swipe: [dir: SwipeDirection]; gone: [] }>()
 
 // Matches the duration-250 class used for the exit transition.
 const LEAVE_MS = 250
@@ -26,17 +26,22 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-// The card flies out first and the parent hears about it after the animation, so the deck does
-// not swap cards mid-flight. With reduced motion there is nothing to wait for.
+// `swipe` goes out at once, so leaving the screen mid-flight cannot lose the decision. `gone` waits
+// for the animation, so the deck does not swap cards before it ends.
 function leave(dir: SwipeDirection) {
   if (exitX.value !== null) return
+  emit('swipe', dir)
   if (prefersReducedMotion()) {
-    emit('swipe', dir)
+    emit('gone')
     return
   }
   const sign = dir === 'right' ? 1 : -1
   exitX.value = sign * (window.innerWidth + (el.value?.offsetWidth ?? 0))
-  leaveTimer = setTimeout(() => emit('swipe', dir), LEAVE_MS)
+  leaveTimer = setTimeout(() => {
+    // The deck may show this same card again (restore), so it cannot stay off screen.
+    exitX.value = null
+    emit('gone')
+  }, LEAVE_MS)
 }
 
 onBeforeUnmount(() => clearTimeout(leaveTimer))

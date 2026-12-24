@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { JobOfferCard } from '@swipzen/shared/common'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import SwipeDeck from '../../components/swipe/SwipeDeck.vue'
 import AppButton from '../../components/ui/AppButton.vue'
@@ -8,12 +7,12 @@ import EmptyState from '../../components/ui/EmptyState.vue'
 import DemoOfferCard from './DemoOfferCard.vue'
 import { DEMO_OFFERS } from './demoOffers'
 
-const offers = ref<JobOfferCard[]>([...DEMO_OFFERS])
+const offers = [...DEMO_OFFERS]
 const liked = ref(0)
-const deck = useTemplateRef<{ focus: () => void }>('deck')
+const deck = useTemplateRef<{ focus: () => void; restore: (id: string) => void }>('deck')
 
 async function restart() {
-  offers.value = [...DEMO_OFFERS]
+  for (const offer of offers) deck.value?.restore(offer.id)
   liked.value = 0
   // The restart button disappears with the empty state, so focus goes back to the deck.
   await nextTick()

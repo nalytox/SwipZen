@@ -8,6 +8,8 @@ export type UseSwipeOptions = {
 }
 
 const DEFAULT_THRESHOLD = 100
+// Below this the gesture is still a click, so links and buttons inside the target keep working.
+const DRAG_START_PX = 8
 
 const KEY_DIRECTIONS: Record<string, SwipeDirection> = {
   ArrowLeft: 'left',
@@ -28,30 +30,44 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
     activePointerId = null
     isDragging.value = false
     offsetX.value = 0
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerup', onPointerUp)
+    window.removeEventListener('pointercancel', onPointerCancel)
   }
 
   function onPointerDown(event: PointerEvent) {
     if (activePointerId !== null) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    const el = event.currentTarget
-    if (!(el instanceof HTMLElement)) return
 
     activePointerId = event.pointerId
     startX = event.clientX
-    isDragging.value = true
-    // Keeps receiving moves even if the finger or mouse leaves the card mid-drag. The browser
-    // throws NotFoundError when the pointer is no longer active (or the event is synthetic); the
-    // drag still works without capture, so that must not abort it.
-    try {
-      el.setPointerCapture(event.pointerId)
-    } catch {
-      // Capture is best effort.
-    }
+    // On window because the pointer is not captured yet: a fast mouse can leave the target
+    // before the drag starts, and its release must still end the gesture.
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerCancel)
   }
 
   function onPointerMove(event: PointerEvent) {
     if (event.pointerId !== activePointerId) return
-    offsetX.value = event.clientX - startX
+    const distance = event.clientX - startX
+    if (!isDragging.value) {
+      if (Math.abs(distance) < DRAG_START_PX) return
+      isDragging.value = true
+      capture(event.pointerId)
+    }
+    offsetX.value = distance
+  }
+
+  // Sends the click that ends a drag to the target, so dragging from a link does not open it. The
+  // browser throws NotFoundError when the pointer is no longer active (or the event is synthetic);
+  // the drag still works without capture, so that must not abort it.
+  function capture(pointerId: number) {
+    try {
+      toValue(target)?.setPointerCapture(pointerId)
+    } catch {
+      // Capture is best effort.
+    }
   }
 
   function onPointerUp(event: PointerEvent) {
@@ -74,6 +90,8 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
     const dir = KEY_DIRECTIONS[event.key]
     if (!dir) return
     event.preventDefault()
+    // A held key would keep deciding on the cards that follow.
+    if (event.repeat) return
     swipe(dir)
   }
 
@@ -86,15 +104,9 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
       // pan-y lets the browser keep vertical scrolling; it fires pointercancel when it takes over.
       el.style.touchAction = 'pan-y'
       el.addEventListener('pointerdown', onPointerDown)
-      el.addEventListener('pointermove', onPointerMove)
-      el.addEventListener('pointerup', onPointerUp)
-      el.addEventListener('pointercancel', onPointerCancel)
       el.addEventListener('keydown', onKeyDown)
       onCleanup(() => {
         el.removeEventListener('pointerdown', onPointerDown)
-        el.removeEventListener('pointermove', onPointerMove)
-        el.removeEventListener('pointerup', onPointerUp)
-        el.removeEventListener('pointercancel', onPointerCancel)
         el.removeEventListener('keydown', onKeyDown)
         reset()
       })

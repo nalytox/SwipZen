@@ -98,3 +98,57 @@ test('en 375×812 la tarjeta y los botones caben sin desbordar', async ({ page }
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(scrollWidth).toBeLessThanOrEqual(375)
 })
+
+// The demo card has no links of its own, and only a real browser retargets clicks on capture.
+async function addLinkToTopCard(page: Page) {
+  await topCard(page).evaluate((card) => {
+    const link = document.createElement('a')
+    link.href = '#detalle'
+    link.textContent = 'Ver detalle'
+    link.style.cssText = 'position:absolute;left:40%;top:50%;padding:12px'
+    card.append(link)
+  })
+  return page.getByRole('link', { name: 'Ver detalle' })
+}
+
+test('un enlace dentro de la tarjeta recibe el clic', async ({ page }) => {
+  await page.goto('/demo/mazo')
+  const link = await addLinkToTopCard(page)
+
+  await link.click()
+
+  await expect(page).toHaveURL(/#detalle$/)
+  await expectTopCard(page, TITLES[0]!)
+})
+
+test('un arrastre que parte sobre un enlace hace swipe sin abrirlo', async ({ page }) => {
+  await page.goto('/demo/mazo')
+  const link = await addLinkToTopCard(page)
+
+  await mouseDrag(page, link, 160)
+
+  await expectTopCard(page, TITLES[1]!)
+  await expect(page).not.toHaveURL(/#detalle$/)
+})
+
+for (const key of ['ArrowRight', 'Enter']) {
+  test(`mantener ${key} apretada decide una sola tarjeta`, async ({ page }) => {
+    await page.goto('/demo/mazo')
+    await expectTopCard(page, TITLES[0]!)
+    if (key === 'Enter') {
+      await page.getByRole('button', { name: 'Me interesa', exact: true }).focus()
+    } else {
+      await topCard(page).focus()
+    }
+
+    // Playwright marks every down after the first one as an auto-repeat, like a held key.
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.down(key)
+      await page.waitForTimeout(50)
+    }
+    await page.keyboard.up(key)
+
+    await expectTopCard(page, TITLES[1]!)
+    await expect(likedCounter(page)).toHaveText('Te interesan: 1')
+  })
+}
