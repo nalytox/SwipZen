@@ -8,7 +8,7 @@ import { sessionCookie } from './helpers'
 
 const app = testApp()
 const password = 'Clave-segura-1'
-const opaqueToken = /^[\w-]{43}$/
+const refreshTokenFormat = /^[0-9a-f-]{36}\.[\w-]{43}$/
 
 function register(body: object) {
   return request(app).post('/api/v1/auth/register').send(body)
@@ -42,7 +42,7 @@ describe('POST /auth/register', () => {
 
     it('deja el refresh en una cookie httpOnly de 30 días, solo para /auth', () => {
       const { token, attributes } = sessionCookie(res)
-      expect(token).toMatch(opaqueToken)
+      expect(token).toMatch(refreshTokenFormat)
       expect(attributes).toEqual(
         expect.arrayContaining([
           'HttpOnly',
@@ -86,7 +86,7 @@ describe('POST /auth/register', () => {
     expect(res.status).toBe(201)
     expect(res.body).toEqual({
       accessToken: expect.any(String),
-      refreshToken: expect.stringMatching(opaqueToken),
+      refreshToken: expect.stringMatching(refreshTokenFormat),
       user: { id: expect.any(String), email, role: 'EMPLOYER' },
     })
     expect(res.get('Set-Cookie')).toBeUndefined()
@@ -135,7 +135,7 @@ describe('POST /auth/login', () => {
     const res = await login({ email: 'Luis@Example.com', password })
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ accessToken: expect.any(String), user })
-    expect(sessionCookie(res).token).toMatch(opaqueToken)
+    expect(sessionCookie(res).token).toMatch(refreshTokenFormat)
   })
 
   it('con X-Client: mobile el refresh va en el body y no hay cookie', async () => {
@@ -143,7 +143,7 @@ describe('POST /auth/login', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual({
       accessToken: expect.any(String),
-      refreshToken: expect.stringMatching(opaqueToken),
+      refreshToken: expect.stringMatching(refreshTokenFormat),
       user,
     })
     expect(res.get('Set-Cookie')).toBeUndefined()

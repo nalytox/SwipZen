@@ -1,6 +1,6 @@
 import type { Response } from 'supertest'
 import { expect, vi } from 'vitest'
-import { createOpaqueToken } from '../../src/modules/auth/auth.tokens'
+import { createRefreshToken, hashToken } from '../../src/modules/auth/auth.tokens'
 import { testPrisma } from '../helpers/db'
 import { createCandidate } from '../helpers/factories'
 
@@ -9,11 +9,16 @@ const HOUR = 60 * 60 * 1000
 // Directo en la base: pasar por el login real calcularía argon2 en cada test.
 export async function createSession(ownerId?: string) {
   const userId = ownerId ?? (await createCandidate()).userId
-  const { token, tokenHash } = createOpaqueToken()
+  const { sessionId, token } = createRefreshToken()
   await testPrisma.refreshToken.create({
-    data: { userId, tokenHash, expiresAt: new Date(Date.now() + HOUR) },
+    data: {
+      id: sessionId,
+      userId,
+      tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + HOUR),
+    },
   })
-  return { userId, refreshToken: token }
+  return { userId, sessionId, refreshToken: token }
 }
 
 export function sessionCookie(res: Response) {
