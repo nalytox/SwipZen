@@ -129,10 +129,10 @@ Además:
   - Al usarlo se cambia por uno nuevo. Durante los 10 segundos siguientes, el nuevo y el anterior devuelven ese mismo token nuevo, así que recargar dos veces o abrir varias pestañas no pierde la sesión. Fuera de eso, un refresh que ya se cambió cierra la sesión (D-024).
   - Es opaco: el cliente guarda el que llega en cada respuesta y no depende de su formato.
 - Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
-- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web.
+- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web. Si llegan con la cookie de otra sesión, esa sesión se cierra, porque la nueva la reemplaza.
 - Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haberla renovado recién.
 - `GET /auth/me` responde el usuario sin envolver: `{ id, email, role }`.
-- `POST /auth/logout` no exige Bearer. Cierra la sesión del refresh que llegue por cookie o por body, aunque ya se haya rotado, borra la cookie y responde 204 aunque no haya sesión.
+- `POST /auth/logout` no exige Bearer. Cierra la sesión del refresh que llegue por cookie o por body, aunque ya se haya cambiado, y responde 204 aunque no haya sesión. Borra la cookie solo si llegó: si no, otro sitio podría sacar de la web a cualquiera.
 - `POST /auth/forgot-password` y `POST /auth/reset-password` responden 204 sin cuerpo. El enlace del correo es `<primer origen de WEB_ORIGIN>/recuperar?token=<token>`.
 - Registrarse no crea el perfil (D-022). Plazos y límite de intentos: D-023.
 
