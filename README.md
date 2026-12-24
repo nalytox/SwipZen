@@ -36,12 +36,25 @@ npm install
 cp .env.example .env
 npm run db:local      # Postgres en localhost:5432, con Docker si está y si no con el del sistema
 npm run db:migrate
+npm run db:seed       # datos de prueba
 npm test
-npm run dev           # web en http://localhost:5173
+npm run dev           # web en http://localhost:5173 y API en http://localhost:3000/api/v1
 ```
 
 Para ver los correos de prueba: `docker compose up -d mailpit` y abre http://localhost:8025.
 
 Otros comandos: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run db:reset`.
 
-Los usuarios de prueba del seed se agregan en la tarjeta E1.1.
+### Usuarios de prueba
+
+Los crea `npm run db:seed` y todos entran con la contraseña `Demo1234!`.
+
+| Email | Rol | Qué tiene |
+|---|---|---|
+| `empresa1@example.com` | Empleador | Una oferta activa con dos postulantes por revisar, una pausada y un borrador |
+| `empresa2@example.com` | Empleador | Una oferta activa sin postulantes, una pausada con un Match y un borrador. No tiene email de contacto |
+| `candidato1@example.com` | Candidato | Una postulación aceptada que falta confirmar y un Match |
+| `candidato2@example.com` | Candidato | Una postulación pendiente y una rechazada |
+| `candidato3@example.com` | Candidato | Una postulación pendiente y una retirada |
+
+El seed se puede repetir: agrega lo que falte y respeta lo que hayas cambiado. Para volver al estado inicial, corre `npm run db:reset`, que borra toda la base de desarrollo, y siembra de nuevo.

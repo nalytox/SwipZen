@@ -49,7 +49,7 @@ Formato único de respuesta:
 { "error": { "code": "APPLICATION_DUPLICATE", "message": "Ya postulaste a esta oferta.", "details": {} } }
 ```
 
-`message` va en español y se puede mostrar en la UI. `details` es opcional (por ejemplo, los errores de Zod). Los códigos viven en `packages/shared/src/common/errors.ts` junto con su estado HTTP.
+`message` va en español y se puede mostrar en la UI. `details` es opcional. En un `VALIDATION_ERROR` por campos trae la lista de los que fallaron, `[{ "path": "answers.1.answer", "message": "..." }]`, con `path` como texto. Los códigos viven en `packages/shared/src/common/errors.ts` junto con su estado HTTP.
 
 | Código | HTTP | Cuándo |
 |---|---|---|
@@ -127,6 +127,12 @@ Además:
   - Móvil: el cliente lo envía en el body `{ "refreshToken": "..." }` y lo recibe en el body.
   - `/auth/refresh` acepta ambos: si llega por cookie responde con cookie; si llega por body responde en el body.
 - Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
+- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web.
+- Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haberla renovado recién.
+- `GET /auth/me` responde el usuario sin envolver: `{ id, email, role }`.
+- `POST /auth/logout` no exige Bearer. Revoca el refresh que llegue por cookie o por body, borra la cookie y responde 204 aunque no haya sesión.
+- `POST /auth/forgot-password` y `POST /auth/reset-password` responden 204 sin cuerpo. El enlace del correo es `<primer origen de WEB_ORIGIN>/recuperar?token=<token>`.
+- Registrarse no crea el perfil (D-022). Plazos y límite de intentos: D-023.
 
 ---
 
@@ -146,6 +152,8 @@ export interface StorageProvider {
 - La descarga es `GET /files/:id`, en `modules/files/`: E1.1 la deja con archivos públicos y del dueño, y A3.3 agrega el acceso del empleador.
 - Límites: `CV` solo PDF hasta 5 MB. `PHOTO`, `LOGO` y `JOB_IMAGE`: jpg, png o webp hasta 3 MB. El tipo se decide por los primeros bytes, no por la extensión.
 - Visibilidad en `GET /files/:id`: `LOGO` y `JOB_IMAGE` son públicos. `CV` y `PHOTO` los ve el dueño y, según D-008, el empleador con una postulación activa a una oferta suya.
+- Para recibir un archivo, la ruta usa `upload(kind)` (`apps/api/src/middleware/upload.ts`), siempre después de `requireRole`. El formulario lleva un solo campo, `file`; un campo de texto da 400. Deja `req.file` con el tipo real y el nombre en UTF-8, listo para `saveUpload`, o responde 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE` o 400 `VALIDATION_ERROR`.
+- `CV` y `PHOTO` exigen `Authorization: Bearer`, así que un `<img>` o un enlace directo a `fileUrl(id)` no los carga: la web los pide con `fetch` y arma una URL local con `URL.createObjectURL`. El nombre original del CV viene en `Content-Disposition`. `LOGO` y `JOB_IMAGE` sí se cargan directo.
 
 ---
 

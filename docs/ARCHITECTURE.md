@@ -35,6 +35,28 @@ Hay un solo `.env`, en la raíz. La API lo lee desde `prisma.config.ts` y su con
 - Prisma 7 (D-013): cliente generado en `src/generated/prisma` (fuera de git) y conexión con `@prisma/adapter-pg`.
 - Integridad en la base: únicos de la propuesta, índice parcial de un CV vigente por candidato y trigger diferido que impide un Match sin postulación en `MATCH` (D-001). El modelo está en [DATA_MODEL.md](DATA_MODEL.md).
 
+### Cómo se agrega un endpoint
+
+`src/routes.ts` ya registra un router por módulo, así que una tarjeta solo llena el de su módulo:
+
+```ts
+// apps/api/src/modules/employers/employers.routes.ts
+export const employersRouter = Router()
+employersRouter.put('/me', requireRole('EMPLOYER'), validate({ body: EmployerProfileInputSchema }), updateMe)
+```
+
+- `requireRole(role)` autentica y revisa el rol: sin sesión responde 401 y con otro rol, 403. En el controller, `currentUser(req)` devuelve `{ id, role }`.
+- `validate({ body, query, params })` deja el body validado en `req.body` y la query en `res.locals.query`, porque en Express 5 `req.query` no se puede asignar. Los dos llegan como `any`: anota su tipo con el de `shared` (`const input: LoginInput = req.body`) y no leas `req.query`, que viene sin validar. Para una ruta con `:id` se usa `idParams`: un id mal formado responde 404.
+- Los errores se lanzan con `new AppError('CODIGO')` y `errorHandler` les da el formato de C-02. Express 5 también captura los de funciones `async`.
+- Para recibir un archivo, `upload(kind)` y luego `saveUpload` (C-06).
+
+### Tests de la API
+
+- `testApp()` crea la app, `loginAs('EMPLOYER')` devuelve `{ userId, profileId, headers }` listo para `.set(headers)`, y las fábricas y `resetDb()` están en `tests/helpers/`.
+- Los tests de la API se corren desde `apps/api` o con `npm test`. Desde la raíz, `npx vitest` no carga su configuración, y los helpers se niegan a correr para no tocar la base de desarrollo.
+- Dos worktrees que comparten base se pisan. Cada uno puede tener la suya con `DATABASE_URL_TEST` en su `.env`: si no existe se crea sola, y su nombre debe terminar en `_test` (D-019).
+- Si dos worktrees comparten la base de desarrollo, dales también el mismo `STORAGE_DIR`, con ruta absoluta. Si no, los archivos que sube uno, incluidos los CV del seed, dan 404 en el otro.
+
 ## Web
 
 - `features/candidate` y `features/employer` son de cada carril; `components/ui`, `components/swipe`, layouts, router y el store de auth son comunes.

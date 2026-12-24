@@ -1,0 +1,135 @@
+import type {
+  AuthUser,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+} from '@swipzen/shared/common'
+import argon2 from 'argon2'
+import { env } from '../../config/env'
+import { Prisma } from '../../generated/prisma/client'
+import { AppError } from '../../lib/errors'
+import { signAccessToken } from '../../lib/jwt'
+import { mailer } from '../../lib/mailer'
+import { prisma } from '../../lib/prisma'
+import {
+  createOpaqueToken,
+  hashToken,
+  REFRESH_TOKEN_TTL_MS,
+  RESET_TOKEN_TTL_MS,
+} from './auth.tokens'
+
+export type Session = { accessToken: string; refreshToken: string; user: AuthUser }
+
+// Hash de bytes al azar: comparar contra él tarda lo mismo que contra el de una cuenta real.
+const DECOY_HASH =
+  '$argon2id$v=19$m=65536,t=3,p=4$qPwdoFF9ymAk4xG6SFPo/g$NUR8i2GKIOkDx+64ege72uHE//X1q3yaw23tyyDldzs'
+
+const userFields = { id: true, email: true, role: true } satisfies Prisma.UserSelect
+
+// Copia campo por campo para que passwordHash nunca llegue a la respuesta.
+function toSession({ id, email, role }: AuthUser, refreshToken: string): Session {
+  return { accessToken: signAccessToken({ id, role }), refreshToken, user: { id, email, role } }
+}
+
+function newRefreshToken() {
+  const { token, tokenHash } = createOpaqueToken()
+  return { token, row: { tokenHash, expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS) } }
+}
+
+async function startSession(user: AuthUser): Promise<Session> {
+  const { token, row } = newRefreshToken()
+  await prisma.refreshToken.create({ data: { ...row, userId: user.id } })
+  return toSession(user, token)
+}
+
+export async function register({ email, password, role }: RegisterInput): Promise<Session> {
+  const passwordHash = await argon2.hash(password)
+  const user = await prisma.user
+    .create({ data: { email, passwordHash, role } })
+    .catch((err: unknown) => {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new AppError('EMAIL_TAKEN')
+      }
+      throw err
+    })
+  return startSession(user)
+}
+
+export async function login({ email, password }: LoginInput): Promise<Session> {
+  const user = await prisma.user.findUnique({ where: { email } })
+  const passwordMatches = await argon2.verify(user?.passwordHash ?? DECOY_HASH, password)
+  if (!user || !passwordMatches) throw new AppError('INVALID_CREDENTIALS')
+  return startSession(user)
+}
+
+export async function refresh(refreshToken: string | undefined): Promise<Session> {
+  if (!refreshToken) throw new AppError('UNAUTHENTICATED')
+  const { token, row } = newRefreshToken()
+  // Un solo UPDATE: de dos llamadas simultáneas con el mismo token, solo una encuentra la fila.
+  const [rotated] = await prisma.refreshToken.updateManyAndReturn({
+    where: { tokenHash: hashToken(refreshToken), revokedAt: null, expiresAt: { gt: new Date() } },
+    data: row,
+    select: { user: { select: userFields } },
+  })
+  if (!rotated) throw new AppError('UNAUTHENTICATED')
+  return toSession(rotated.user, token)
+}
+
+export async function logout(refreshToken: string | undefined): Promise<void> {
+  if (!refreshToken) return
+  await prisma.refreshToken.updateMany({
+    where: { tokenHash: hashToken(refreshToken) },
+    data: { revokedAt: new Date() },
+  })
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (!user) return
+  const { token, tokenHash } = createOpaqueToken()
+  await prisma.passwordResetToken.create({
+    data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS) },
+  })
+  await mailer.send({
+    to: user.email,
+    subject: 'Restablece tu contraseña de SwipZen',
+    text: `Hola:
+
+Para elegir una contraseña nueva, abre este enlace:
+
+${env.webOrigins[0]}/recuperar?token=${token}
+
+Dura 1 hora y sirve una sola vez. Si no lo pediste, ignora este correo: tu contraseña no cambia.
+`,
+  })
+}
+
+export async function resetPassword({ token, password }: ResetPasswordInput): Promise<void> {
+  // Fuera de la transacción: argon2 es lento y retendría la conexión y las filas.
+  const passwordHash = await argon2.hash(password)
+  await prisma.$transaction(async (tx) => {
+    const now = new Date()
+    const [used] = await tx.passwordResetToken.updateManyAndReturn({
+      where: { tokenHash: hashToken(token), usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+      select: { userId: true },
+    })
+    if (!used) throw new AppError('TOKEN_INVALID')
+    const { userId } = used
+    await tx.user.update({ where: { id: userId }, data: { passwordHash } })
+    await tx.passwordResetToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    })
+    await tx.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: now },
+    })
+  })
+}
+
+export async function getMe(userId: string): Promise<AuthUser> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: userFields })
+  if (!user) throw new AppError('UNAUTHENTICATED')
+  return user
+}

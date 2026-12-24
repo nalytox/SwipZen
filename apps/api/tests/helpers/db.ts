@@ -1,5 +1,9 @@
+import { env } from '../../src/config/env'
 import { createPrismaClient } from '../../src/lib/prisma'
-import { testDatabaseUrl } from './test-database'
+import { assertTestDatabaseUrl, testDatabaseUrl } from './test-database'
+
+// Sin setup-env, el prisma de la app usaría la base de desarrollo del .env (D-019).
+assertTestDatabaseUrl(env.databaseUrl)
 
 export const testPrisma = createPrismaClient(testDatabaseUrl())
 

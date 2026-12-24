@@ -71,3 +71,17 @@ export async function createApplication(input: {
 }) {
   return testPrisma.application.create({ data: input })
 }
+
+const FILE_HEADERS = {
+  pdf: '255044462d312e340a',
+  jpeg: 'ffd8ffe000104a46494600',
+  png: '89504e470d0a1a0a',
+  webp: '524946460000000057454250',
+}
+
+// Solo la cabecera es real: la API decide el tipo por los primeros bytes.
+export function sampleFile(type: keyof typeof FILE_HEADERS, size = 64): Buffer {
+  const buffer = Buffer.alloc(size)
+  buffer.write(FILE_HEADERS[type], 'hex')
+  return buffer
+}
