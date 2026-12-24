@@ -13,7 +13,7 @@ Etapa 1. E1.2 está fusionada y sus correcciones van en un PR `chore(shared)`. L
 | ID | Estado | Rama | PR |
 |---|---|---|---|
 | E1.2 | Fusionada | feat/e1.2-web-base | #2 |
-| Correcciones de E1.2 | En revisión (PR abierto) | chore/shared-ajustes-web | |
+| Correcciones de E1.2 | En revisión (PR abierto) | chore/shared-ajustes-web | #5 |
 | E1.3 | Bloqueada por E1.1 | | |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
