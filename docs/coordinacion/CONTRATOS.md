@@ -126,8 +126,8 @@ Además:
   - Web: cookie httpOnly `swipzen_refresh`, `SameSite=Lax`, `Secure` en producción, `Path=/api/v1/auth`.
   - Móvil: el cliente lo envía en el body `{ "refreshToken": "..." }` y lo recibe en el body.
   - `/auth/refresh` acepta ambos: si llega por cookie responde con cookie; si llega por body responde en el body.
-  - Cada uno se usa una vez. Repetirlo dentro de 10 segundos devuelve el mismo token nuevo, así que recargar dos veces o abrir dos pestañas no pierde la sesión. Si reaparece después, la API cierra esa sesión (D-024).
-  - Es opaco: ningún cliente depende de su formato.
+  - Al usarlo se cambia por uno nuevo. Durante los 10 segundos siguientes, el nuevo y el anterior devuelven ese mismo token nuevo, así que recargar dos veces o abrir varias pestañas no pierde la sesión. Fuera de eso, un refresh que ya se cambió cierra la sesión (D-024).
+  - Es opaco: el cliente guarda el que llega en cada respuesta y no depende de su formato.
 - Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
 - En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web.
 - Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haberla renovado recién.

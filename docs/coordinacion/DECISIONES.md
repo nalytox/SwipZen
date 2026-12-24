@@ -144,11 +144,12 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 ### D-024 · Un refresh token repetido
 - **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo. Cambia un criterio de aceptación de E1.1.
 - **Decisión:**
-  - Repetir el refresh token anterior dentro de los 10 segundos siguientes a su rotación devuelve el mismo token nuevo.
-  - Si un refresh token ya rotado aparece pasado ese plazo, la API cierra esa sesión, responde 401 y lo deja en el log. Las demás sesiones de la cuenta siguen abiertas.
-  - Cerrar sesión con un refresh token ya rotado también cierra la sesión.
-- **Motivo:** la rotación estricta de E1.1 perdía la sesión al recargar dos veces seguidas y, con dos pestañas a la vez, mandaba una al login. Además no sacaba a un ladrón: si usaba el token robado antes que el dueño, seguía dentro aunque el dueño volviera a iniciar sesión. Un token ya usado que reaparece indica que hay dos copias, y cerrar la sesión en ese caso es lo que recomienda el RFC 9700 (sección 4.14.2). Los 10 segundos separan ese caso de una recarga doble.
+  - Al usar un refresh token, la API lo cambia por uno nuevo. Durante los 10 segundos siguientes no lo vuelve a cambiar: el nuevo y el anterior reciben ese mismo token nuevo.
+  - Cualquier otro refresh token que ya se cambió indica que hay dos copias. La API cierra esa sesión, responde 401 y lo deja en el log. Las demás sesiones de la cuenta siguen abiertas.
+  - Cerrar sesión con un refresh token que ya se cambió también cierra la sesión.
+- **Motivo:** la rotación estricta de E1.1 perdía la sesión al recargar dos veces seguidas y, con dos pestañas a la vez, mandaba una al login. Además no sacaba a un ladrón: si usaba el token robado antes que el dueño, seguía dentro aunque el dueño volviera a iniciar sesión. Un token ya usado que reaparece indica que hay dos copias, y cerrar la sesión en ese caso es lo que recomienda el RFC 9700 (sección 4.14.2). Los 10 segundos separan ese caso de una recarga doble, y no volver a cambiar el token en ese plazo impide que un ladrón que renueva sin parar lo mantenga siempre abierto.
 - **Límites:**
   - La API no sabe cuál de los dos es el dueño, así que él también tiene que volver a entrar en ese dispositivo.
   - El robo se nota recién cuando se usa la segunda copia, y un access token ya entregado sirve hasta 15 minutos más.
   - Si la respuesta de un refresh se pierde y el cliente reintenta pasados los 10 segundos, también hay que volver a entrar.
+  - Cada token nuevo se calcula con `JWT_ACCESS_SECRET`. Si esa clave se filtra, además de cambiarla hay que cerrar todas las sesiones.
