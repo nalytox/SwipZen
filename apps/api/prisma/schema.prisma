@@ -67,6 +67,7 @@ model User {
   @@map("users")
 }
 
+// updatedAt es la hora de la última rotación: otra escritura alargaría la gracia de D-024.
 model RefreshToken {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid

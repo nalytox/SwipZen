@@ -52,12 +52,15 @@ function sendSession(
 export async function register(req: Request, res: Response<AuthResponse>) {
   const input: RegisterInput = req.body
   const session = await authService.register(input)
+  await authService.logout(readRefreshCookie(req))
   sendSession(res.status(201), session, isMobileClient(req))
 }
 
 export async function login(req: Request, res: Response<AuthResponse>) {
   const input: LoginInput = req.body
   const session = await authService.login(input)
+  // La cookie nueva pisa la anterior: su sesión quedaría abierta sin que nadie pueda cerrarla.
+  await authService.logout(readRefreshCookie(req))
   sendSession(res, session, isMobileClient(req))
 }
 

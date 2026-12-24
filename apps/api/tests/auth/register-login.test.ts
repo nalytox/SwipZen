@@ -4,7 +4,7 @@ import request, { type Response } from 'supertest'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { testApp } from '../helpers/app'
 import { resetDb, testPrisma } from '../helpers/db'
-import { sessionCookie } from './helpers'
+import { createSession, sessionCookie } from './helpers'
 
 const app = testApp()
 const password = 'Clave-segura-1'
@@ -16,6 +16,10 @@ function register(body: object) {
 
 function login(body: object) {
   return request(app).post('/api/v1/auth/login').send(body)
+}
+
+function refresh(refreshToken: string) {
+  return request(app).post('/api/v1/auth/refresh').send({ refreshToken })
 }
 
 beforeAll(async () => {
@@ -101,6 +105,16 @@ describe('POST /auth/register', () => {
     expect(res.get('Set-Cookie')).toBeUndefined()
   })
 
+  it('cierra la sesión de la cookie que reemplaza', async () => {
+    const { refreshToken } = await createSession()
+    const res = await register({ email: 'eva@example.com', password, role: 'CANDIDATE' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(201)
+    expect((await refresh(refreshToken)).status).toBe(401)
+  })
+
   it.each([
     ['una contraseña débil', 'password', { password: 'sinnumeros' }],
     ['un rol que no existe', 'role', { role: 'ADMIN' }],
@@ -147,6 +161,24 @@ describe('POST /auth/login', () => {
       user,
     })
     expect(res.get('Set-Cookie')).toBeUndefined()
+  })
+
+  it('cierra la sesión de la cookie que reemplaza', async () => {
+    const { refreshToken } = await createSession()
+    const res = await login({ email, password }).set('Cookie', `swipzen_refresh=${refreshToken}`)
+    expect(res.status).toBe(200)
+    expect((await refresh(refreshToken)).status).toBe(401)
+    expect((await refresh(sessionCookie(res).token)).status).toBe(200)
+  })
+
+  it('con la contraseña incorrecta no cierra la sesión que había', async () => {
+    const { refreshToken } = await createSession()
+    const res = await login({ email, password: 'Otra-clave-2' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(401)
+    expect((await refresh(refreshToken)).status).toBe(200)
   })
 
   it('contraseña incorrecta y email desconocido dan el mismo 401', async () => {
