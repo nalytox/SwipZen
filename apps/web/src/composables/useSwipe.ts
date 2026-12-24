@@ -50,6 +50,11 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
 
   function onPointerMove(event: PointerEvent) {
     if (event.pointerId !== activePointerId) return
+    // The release can get lost, for example to a context menu; the card must not follow the mouse.
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      reset()
+      return
+    }
     const distance = event.clientX - startX
     if (!isDragging.value) {
       if (Math.abs(distance) < DRAG_START_PX) return

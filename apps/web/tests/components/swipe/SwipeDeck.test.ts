@@ -263,6 +263,22 @@ describe('SwipeDeck', () => {
       expect(topCard(wrapper).text()).toContain('Tarjeta b')
     })
 
+    it('restore(id) deja el foco del teclado en la tarjeta que vuelve', async () => {
+      const { wrapper, decisions } = mountList()
+      ;(topCard(wrapper).element as HTMLElement).focus()
+      await topCard(wrapper).trigger('keydown', { key: 'ArrowRight' })
+      await nextTick()
+      expect(document.activeElement).toBe(topCard(wrapper).element)
+
+      wrapper.vm.restore('a')
+      await nextTick()
+      await nextTick()
+
+      expect(topCard(wrapper).text()).toContain('Tarjeta a')
+      expect(document.activeElement).toBe(topCard(wrapper).element)
+      expect(decisions).toEqual(['a'])
+    })
+
     it('una tarjeta quitada y repuesta vuelve a mostrarse', async () => {
       const { wrapper, list, accept } = mountList((items, item) => {
         items.splice(items.indexOf(item), 1)

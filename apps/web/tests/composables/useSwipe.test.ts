@@ -147,6 +147,29 @@ describe('useSwipe', () => {
     expect(onSwipe).toHaveBeenCalledExactlyOnceWith('right')
   })
 
+  it('si el mouse vuelve sin el botón apretado, el gesto termina sin decidir', async () => {
+    const { el, onSwipe, swipe } = mountSwipe()
+    await nextTick()
+    const mouse = (type: string, clientX: number, buttons: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: 'mouse',
+          clientX,
+          buttons,
+        }),
+      )
+
+    mouse('pointerdown', 0, 1)
+    // The release never arrived, for example because a context menu took it.
+    mouse('pointermove', 150, 0)
+    expect(swipe.offsetX.value).toBe(0)
+    mouse('pointerup', 150, 0)
+
+    expect(onSwipe).not.toHaveBeenCalled()
+  })
+
   it('ArrowLeft con foco en el elemento llama onSwipe("left")', async () => {
     const { el, onSwipe } = mountSwipe()
     await nextTick()

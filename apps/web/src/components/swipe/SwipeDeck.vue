@@ -61,22 +61,27 @@ function onCardSwipe(dir: SwipeDirection) {
   else emit('swipe-left', item)
 }
 
-async function onCardGone() {
-  const focusWasOnCard = stage.value?.contains(document.activeElement) ?? false
-  const focusWasInDeck = root.value?.contains(document.activeElement) ?? false
-
+function onCardGone() {
   leaving.value = null
-  const isEmpty = pending.value.length === 0
-  if (isEmpty) emit('empty')
-
-  // The swiped card unmounts, so focus has to be moved by hand to keep arrow keys working.
-  await nextTick()
-  if (isEmpty) {
-    if (focusWasInDeck) emptyEl.value?.focus()
-  } else if (focusWasOnCard) {
-    card.value?.focus()
-  }
+  if (pending.value.length === 0) emit('empty')
 }
+
+// The previous card unmounts, whether it was decided or the list changed, so focus has to be
+// moved by hand to keep arrow keys working.
+watch(
+  () => current.value?.id,
+  async (id) => {
+    const focused = document.activeElement
+    const wasOnContent = (stage.value ?? emptyEl.value)?.contains(focused) ?? false
+    const wasInDeck = root.value?.contains(focused) ?? false
+    await nextTick()
+    if (id === undefined) {
+      if (wasInDeck) emptyEl.value?.focus()
+    } else if (wasOnContent) {
+      card.value?.focus()
+    }
+  },
+)
 
 // A held Enter clicks a button over and over, and each click would decide another card.
 function ignoreRepeat(event: KeyboardEvent) {
