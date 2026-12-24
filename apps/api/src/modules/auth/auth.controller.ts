@@ -70,8 +70,10 @@ export async function refresh(req: Request, res: Response<AuthResponse>) {
 
 export async function logout(req: Request, res: Response) {
   const { refreshToken }: RefreshInput = req.body
-  await authService.logout(refreshToken ?? readRefreshCookie(req))
-  res.clearCookie(REFRESH_COOKIE, refreshCookieOptions())
+  const cookie = readRefreshCookie(req)
+  await authService.logout(refreshToken ?? cookie)
+  // Otro sitio puede llamar sin la cookie, y el navegador obedecería si se le pide borrarla.
+  if (cookie !== undefined) res.clearCookie(REFRESH_COOKIE, refreshCookieOptions())
   res.sendStatus(204)
 }
 

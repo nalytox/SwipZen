@@ -258,8 +258,11 @@ describe('POST /auth/logout', () => {
     expect((await refresh().send({ refreshToken: laptop.refreshToken })).status).toBe(200)
   })
 
-  it('sin sesión da 204', async () => {
-    expect((await logout()).status).toBe(204)
+  it('sin cookie da 204 y no pide borrarla', async () => {
+    const res = await logout()
+    expect(res.status).toBe(204)
+    // Un formulario de otro sitio llega sin la cookie, pero el navegador obedecería la respuesta.
+    expect(res.get('Set-Cookie')).toBeUndefined()
   })
 
   it('con un refresh que ya no sirve da 204', async () => {
