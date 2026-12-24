@@ -72,6 +72,8 @@ describe('POST /auth/register', () => {
         .set('Cookie', `swipzen_refresh=${sessionCookie(res).token}`)
       expect(refreshed.status).toBe(200)
       expect(refreshed.body.user).toEqual(res.body.user)
+      // Crear la sesión cuenta como rotación: en los 10 segundos siguientes no se cambia.
+      expect(sessionCookie(refreshed).token).toBe(sessionCookie(res).token)
     })
 
     it('guarda la contraseña con argon2id', async () => {
@@ -113,6 +115,18 @@ describe('POST /auth/register', () => {
     )
     expect(res.status).toBe(201)
     expect((await refresh(refreshToken)).status).toBe(401)
+  })
+
+  it('con un email repetido no cierra la sesión que había', async () => {
+    const email = 'ocupado@example.com'
+    await testPrisma.user.create({ data: { email, passwordHash: 'hash', role: 'CANDIDATE' } })
+    const { refreshToken } = await createSession()
+    const res = await register({ email, password, role: 'CANDIDATE' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(409)
+    expect((await refresh(refreshToken)).status).toBe(200)
   })
 
   it.each([

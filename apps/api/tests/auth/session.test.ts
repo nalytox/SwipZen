@@ -40,7 +40,7 @@ async function lastRotation(userId: string) {
 function expectUnauthenticated(res: Response) {
   expect(res.status).toBe(401)
   expect(res.body).toEqual({ error: { code: 'UNAUTHENTICATED', message: expect.any(String) } })
-  // Si el 401 borrara la cookie, una pestaña lenta dejaría sin sesión a las demás.
+  // Otra pestaña puede haber iniciado sesión de nuevo: borrar la cookie la sacaría.
   expect(res.get('Set-Cookie')).toBeUndefined()
 }
 
@@ -263,6 +263,17 @@ describe('POST /auth/logout', () => {
     expect(res.status).toBe(204)
     // Un formulario de otro sitio llega sin la cookie, pero el navegador obedecería la respuesta.
     expect(res.get('Set-Cookie')).toBeUndefined()
+  })
+
+  it('si llegan cookie y body, cierra las dos sesiones', async () => {
+    const web = await createSession()
+    const mobile = await createSession()
+    const res = await logout()
+      .set('Cookie', cookie(web.refreshToken))
+      .send({ refreshToken: mobile.refreshToken })
+    expect(res.status).toBe(204)
+    expectUnauthenticated(await refresh().send({ refreshToken: web.refreshToken }))
+    expectUnauthenticated(await refresh().send({ refreshToken: mobile.refreshToken }))
   })
 
   it('con un refresh que ya no sirve da 204', async () => {
