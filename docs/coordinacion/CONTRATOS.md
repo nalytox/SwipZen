@@ -152,8 +152,8 @@ export interface StorageProvider {
 - La descarga es `GET /files/:id`, en `modules/files/`: E1.1 la deja con archivos públicos y del dueño, y A3.3 agrega el acceso del empleador.
 - Límites: `CV` solo PDF hasta 5 MB. `PHOTO`, `LOGO` y `JOB_IMAGE`: jpg, png o webp hasta 3 MB. El tipo se decide por los primeros bytes, no por la extensión.
 - Visibilidad en `GET /files/:id`: `LOGO` y `JOB_IMAGE` son públicos. `CV` y `PHOTO` los ve el dueño y, según D-008, el empleador con una postulación activa a una oferta suya.
-- Para recibir un archivo, la ruta usa `upload(kind)` (`apps/api/src/middleware/upload.ts`), siempre después de `requireRole`. El campo del formulario es `file`. Deja `req.file` con el tipo real y el nombre en UTF-8, listo para `saveUpload`, o responde 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE` o 400 `VALIDATION_ERROR`.
-- `CV` y `PHOTO` exigen `Authorization: Bearer`, así que un `<img>` o un enlace directo a `fileUrl(id)` no los carga: la web los pide con `fetch` y arma una URL local con `URL.createObjectURL`. `LOGO` y `JOB_IMAGE` sí se cargan directo.
+- Para recibir un archivo, la ruta usa `upload(kind)` (`apps/api/src/middleware/upload.ts`), siempre después de `requireRole`. El formulario lleva un solo campo, `file`; un campo de texto da 400. Deja `req.file` con el tipo real y el nombre en UTF-8, listo para `saveUpload`, o responde 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE` o 400 `VALIDATION_ERROR`.
+- `CV` y `PHOTO` exigen `Authorization: Bearer`, así que un `<img>` o un enlace directo a `fileUrl(id)` no los carga: la web los pide con `fetch` y arma una URL local con `URL.createObjectURL`. El nombre original del CV viene en `Content-Disposition`. `LOGO` y `JOB_IMAGE` sí se cargan directo.
 
 ---
 

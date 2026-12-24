@@ -77,6 +77,11 @@ describe('CORS', () => {
     expect(res.headers['access-control-allow-origin']).toBe(WEB)
     expect(res.headers['access-control-allow-headers']).toContain('x-client')
   })
+
+  it('la web puede leer el nombre original de una descarga', async () => {
+    const res = await request(testApp()).get('/api/v1/nada').set('Origin', WEB)
+    expect(res.headers['access-control-expose-headers']).toBe('Content-Disposition')
+  })
 })
 
 describe('rutas de cada módulo', () => {

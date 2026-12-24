@@ -11,7 +11,14 @@ export function createApp({
 }: { authRateLimit?: number } = {}): Express {
   const app = express()
   app.use(helmet())
-  app.use(cors({ origin: env.webOrigins, credentials: true }))
+  app.use(
+    cors({
+      origin: env.webOrigins,
+      credentials: true,
+      // Trae el nombre original de un CV; sin esto el navegador se lo oculta a la web.
+      exposedHeaders: ['Content-Disposition'],
+    }),
+  )
   app.use(cookieParser())
   app.use(express.json())
   app.use('/api/v1', createApiRouter({ authRateLimit }))
