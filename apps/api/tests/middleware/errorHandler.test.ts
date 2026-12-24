@@ -24,6 +24,14 @@ const app = miniApp((app) => {
   app.get('/interno', () => {
     throw new AppError('INTERNAL', { message: 'detalle interno', details: { sql: 'SELECT' } })
   })
+  app.get('/otra-api', () => {
+    throw Object.assign(new Error('token vencido en otra API'), { status: 401 })
+  })
+  app.get('/cv', (_req, res) => {
+    res.type('application/pdf').attachment('cv.pdf')
+    res.set({ 'Content-Length': '2048', 'Cache-Control': 'public, max-age=3600' })
+    throw new AppError('NOT_FOUND')
+  })
   app.get('/ofertas/:id', (req, res) => {
     res.json(req.params.id)
   })
@@ -90,6 +98,23 @@ describe('errorHandler', () => {
     const res = await request(app).get('/ofertas/%E0%A4%A')
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('VALIDATION_ERROR')
+  })
+
+  it('un 4xx que viene de otra librería es INTERNAL y queda en el log', async () => {
+    const error = vi.spyOn(logger, 'error')
+    const res = await request(app).get('/otra-api')
+    expect(res.status).toBe(500)
+    expect(res.body.error.code).toBe('INTERNAL')
+    expect(error).toHaveBeenCalledOnce()
+  })
+
+  it('no hereda las cabeceras de la descarga que falló', async () => {
+    const res = await request(app).get('/cv')
+    expect(res.status).toBe(404)
+    expect(res.body.error?.code).toBe('NOT_FOUND')
+    expect(res.headers['content-type']).toMatch(/^application\/json/)
+    expect(res.headers['content-disposition']).toBeUndefined()
+    expect(res.headers['cache-control']).toBeUndefined()
   })
 
   it('notFoundHandler da 404 NOT_FOUND', async () => {
