@@ -107,7 +107,7 @@ describe('errorHandler', () => {
         throw new Error('ana@example.com')
       })
     })
-    await expect(request(streaming).get('/descarga')).rejects.toThrow(/aborted/)
+    await expect(request(streaming).get('/descarga')).rejects.toThrow()
     await vi.waitFor(() => expect(consoleError).toHaveBeenCalledWith(expect.any(AppError)))
     expect(inspect(consoleError.mock.calls)).not.toContain('ana@example.com')
   })

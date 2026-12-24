@@ -26,7 +26,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
   const error = toAppError(err)
   if (error.code === 'INTERNAL') logger.error({ err, method: req.method, path: req.path })
   if (res.headersSent) {
-    // Express corta la conexión e imprime lo que reciba: el error original puede traer datos personales.
+    // Express corta la conexión e imprime lo que recibe, y el original puede traer datos personales.
     next(error)
     return
   }

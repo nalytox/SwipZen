@@ -80,7 +80,7 @@ describe('CORS', () => {
 })
 
 describe('rutas de cada módulo', () => {
-  // Con sesión del rol del módulo, la prueba sigue sirviendo cuando el router agregue su requireRole.
+  // Con sesión del rol de cada módulo, sigue sirviendo cuando el router agregue su requireRole.
   it.each<[string, Router, Role]>([
     ['/files', filesRouter, 'CANDIDATE'],
     ['/candidates', candidatesRouter, 'CANDIDATE'],

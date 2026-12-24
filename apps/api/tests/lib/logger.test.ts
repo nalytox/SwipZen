@@ -65,7 +65,7 @@ describe('logger', () => {
     })
   })
 
-  it('un PrismaClientValidationError se registra con su tipo y sin el email de la consulta', async () => {
+  it('un PrismaClientValidationError se registra con su tipo y sin el email', async () => {
     const email = 'ana.perez@example.com'
     const err = await testPrisma.user
       .create({ data: { email, passwordHash: 'hash', role: 'NOPE' as never } })
