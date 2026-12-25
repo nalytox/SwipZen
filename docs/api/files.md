@@ -10,7 +10,7 @@ Límites y visibilidad: C-06 y D-008 (`docs/coordinacion/`).
 |---|---|
 | `LOGO`, `COMPANY_IMAGE`, `JOB_IMAGE` | `Content-Disposition: inline` y `Cross-Origin-Resource-Policy: cross-origin`, para que un `<img>` de la web los cargue directo |
 | `PHOTO` | `Content-Disposition: inline` y `Cache-Control: private, no-store` |
-| `CV` | `Content-Disposition: attachment` con el nombre original y `Cache-Control: private, no-store` |
+| `CV` | `Content-Disposition: attachment` con el nombre del archivo y `Cache-Control: private, no-store` |
 
 - Errores: 401 UNAUTHENTICATED (`CV` o `PHOTO` sin sesión) · 403 FORBIDDEN (`CV` o `PHOTO` de otro usuario) · 404 NOT_FOUND (no existe, el id está mal formado o el archivo ya no está en disco)
 - Ejemplo:
@@ -43,4 +43,4 @@ En la API, la ruta usa `upload(kind)`, siempre después de `requireRole`:
 candidatesRouter.post('/me/photo', requireRole('CANDIDATE'), ...upload('PHOTO'), uploadPhoto)
 ```
 
-`req.file` queda con `buffer`, `mimetype` (el real, no el que declaró el cliente) y `originalname`. El service se los pasa a `saveUpload`, que guarda el archivo y devuelve su fila de `files`.
+`req.file` queda con `buffer`, `mimetype` (el real, no el que declaró el cliente) y `originalname`. El service se los pasa a `saveUpload`, que limpia el nombre, guarda el archivo y devuelve su fila de `files`. `cv.html` con un PDF adentro queda como `cv.html.pdf`: así, quien lo descarga siempre abre lo que es.
