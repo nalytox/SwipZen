@@ -1,0 +1,295 @@
+import { JOB_CATEGORIES } from '@swipzen/shared/common'
+import type { CandidateProfile } from '@swipzen/shared/candidate'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getOwnProfile, saveOwnProfile } from '../../../src/api/candidate/profile'
+import { useToast } from '../../../src/composables/useToast'
+import { deferred } from '../../deferred'
+import { mountProfile, NOT_FOUND, OFFLINE, PROFILE } from './mountProfile'
+
+vi.mock('../../../src/api/candidate/profile')
+
+const { toasts, dismiss } = useToast()
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  // The view updates its lists in place, so each test needs its own copy.
+  vi.mocked(getOwnProfile).mockResolvedValue(structuredClone(PROFILE))
+})
+
+enableAutoUnmount(afterEach)
+
+afterEach(() => {
+  for (const { id } of [...toasts.value]) dismiss(id)
+})
+
+describe('ficha del candidato', () => {
+  it('mientras carga muestra el aviso de carga', async () => {
+    const answer = deferred<CandidateProfile>()
+    vi.mocked(getOwnProfile).mockReturnValueOnce(answer.promise)
+
+    const { main } = await mountProfile()
+    expect(main.get('[role="status"]').text()).toBe('Cargando tu perfil')
+    expect(main.find('form').exists()).toBe(false)
+
+    answer.resolve(PROFILE)
+    await flushPromises()
+    expect(main.find('[role="status"]').exists()).toBe(false)
+    expect(main.text()).toContain('Rocío Paredes')
+  })
+
+  it('muestra los datos guardados y el correo de la cuenta, sin aviso de ejemplo', async () => {
+    const { main, value } = await mountProfile()
+
+    expect(main.get('h1').text()).toBe('Mi perfil')
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+    expect(main.text()).toContain('Técnica en refrigeración')
+    expect(main.text()).toContain('Reparo cámaras de frío desde 2019.')
+    expect(value('Correo')).toBe('rocio@example.com')
+    expect(value('Teléfono')).toBe('+56 9 0000 0000')
+    expect(value('Ubicación')).toBe("San Fernando, O'Higgins, Chile")
+    expect(value('Área de interés')).toBe('Operaciones y producción')
+    expect(main.findAll('ul[aria-label="Habilidades"] li').map((li) => li.text())).toEqual([
+      'Soldadura',
+      'Lectura de planos',
+    ])
+    expect(main.find('[role="note"]').exists()).toBe(false)
+  })
+
+  it('con el mínimo completo lo dice, y que el CV se pide aparte', async () => {
+    const { main } = await mountProfile()
+
+    expect(main.text()).toContain('Tienes los datos mínimos para postular')
+    expect(main.text()).toContain('También necesitarás un CV')
+    expect(main.text()).not.toContain('te falta')
+    expect(main.find('input[type="file"]').exists()).toBe(false)
+  })
+
+  it('sin el mínimo nombra solo lo que falta', async () => {
+    vi.mocked(getOwnProfile).mockResolvedValue({
+      ...PROFILE,
+      phone: null,
+      country: ' ',
+      region: null,
+      bio: null,
+      profession: null,
+    })
+
+    const { main, value } = await mountProfile()
+
+    expect(main.text()).toContain('Para postular te falta completar: Teléfono, País y Profesión.')
+    expect(main.text()).not.toContain('Tienes los datos mínimos')
+    expect(value('Teléfono')).toBe('Sin completar')
+  })
+
+  it('si no se puede cargar, avisa y deja reintentar', async () => {
+    vi.mocked(getOwnProfile).mockRejectedValueOnce(OFFLINE)
+
+    const { main, click } = await mountProfile()
+    expect(main.get('[role="alert"]').text()).toContain('No pudimos conectar con el servidor.')
+    expect(main.find('form').exists()).toBe(false)
+
+    await click('Reintentar')
+    expect(main.find('[role="alert"]').exists()).toBe(false)
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+  })
+})
+
+describe('completar el perfil por primera vez', () => {
+  beforeEach(() => {
+    vi.mocked(getOwnProfile).mockRejectedValue(NOT_FOUND)
+  })
+
+  it('una cuenta nueva ve el formulario vacío, sin Cancelar ni experiencia', async () => {
+    const { main, button, field } = await mountProfile()
+
+    expect(main.find('[role="alert"]').exists()).toBe(false)
+    for (const label of [
+      'Nombre *',
+      'Apellido *',
+      'Teléfono',
+      'Ciudad',
+      'Región',
+      'País',
+      'Profesión',
+      'Área de interés',
+      'Habilidades',
+      'Sobre ti',
+    ]) {
+      expect(field(label).element.value, label).toBe('')
+    }
+    expect(button('Cancelar')).toBeUndefined()
+    expect(button('Editar perfil')).toBeUndefined()
+    expect(button('Agregar experiencia')).toBeUndefined()
+  })
+
+  it('guarda todos los campos, limpia las habilidades y muestra la ficha', async () => {
+    vi.mocked(saveOwnProfile).mockResolvedValue({ ...PROFILE, experiences: [], educations: [] })
+    const { main, button, field, submit } = await mountProfile()
+
+    await field('Nombre *').setValue(' Rocío ')
+    await field('Apellido *').setValue('Paredes')
+    await field('Teléfono').setValue('+56 9 0000 0000')
+    await field('Ciudad').setValue('San Fernando')
+    await field('País').setValue('Chile')
+    await field('Profesión').setValue('Técnica en refrigeración')
+    await field('Área de interés').setValue('Operaciones y producción')
+    await field('Habilidades').setValue(' Soldadura, , Lectura de planos,soldadura, ')
+    await submit()
+
+    expect(saveOwnProfile).toHaveBeenCalledExactlyOnceWith({
+      firstName: 'Rocío',
+      lastName: 'Paredes',
+      phone: '+56 9 0000 0000',
+      city: 'San Fernando',
+      region: null,
+      country: 'Chile',
+      profession: 'Técnica en refrigeración',
+      areaOfInterest: 'Operaciones y producción',
+      skills: ['Soldadura', 'Lectura de planos'],
+      bio: null,
+    })
+    expect(main.find('form').exists()).toBe(false)
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+    expect(main.text()).toContain('Aún no agregas experiencia.')
+    expect(main.text()).toContain('Aún no agregas formación.')
+    expect(toasts.value).toMatchObject([{ kind: 'success', message: 'Guardamos tu perfil.' }])
+    expect(document.activeElement).toBe(button('Editar perfil')!.element)
+  })
+
+  it('con datos inválidos no llama a la API y lleva el foco al primer error', async () => {
+    const { field, description, submit } = await mountProfile()
+
+    await field('Apellido *').setValue('Paredes')
+    await field('Teléfono').setValue('123')
+    await submit()
+
+    expect(saveOwnProfile).not.toHaveBeenCalled()
+    expect(description('Nombre *')).toBe('Este campo es obligatorio.')
+    expect(description('Teléfono')).toContain('Escribe un teléfono válido')
+    expect(document.activeElement).toBe(field('Nombre *').element)
+  })
+
+  it.each([
+    ['una demasiado larga', `Soldadura, ${'a'.repeat(41)}`, 'Usa hasta 40 caracteres.'],
+    [
+      'más de veinte',
+      Array.from({ length: 21 }, (_, i) => `h${i}`).join(','),
+      'Agrega hasta 20 habilidades.',
+    ],
+  ])('el error de las habilidades se ve en su campo: %s', async (_case, skills, message) => {
+    const { field, description, submit } = await mountProfile()
+
+    await field('Nombre *').setValue('Rocío')
+    await field('Apellido *').setValue('Paredes')
+    await field('Habilidades').setValue(skills)
+    await submit()
+
+    expect(saveOwnProfile).not.toHaveBeenCalled()
+    expect(description('Habilidades')).toContain(message)
+    expect(document.activeElement).toBe(field('Habilidades').element)
+  })
+
+  it('si la API falla, muestra el mensaje, conserva lo escrito y deja reintentar', async () => {
+    vi.mocked(saveOwnProfile).mockRejectedValueOnce(OFFLINE).mockResolvedValueOnce(PROFILE)
+    const { main, button, field, submit } = await mountProfile()
+
+    await field('Nombre *').setValue('Rocío')
+    await field('Apellido *').setValue('Paredes')
+    await field('Sobre ti').setValue('Reparo cámaras de frío.')
+    await submit()
+
+    expect(main.get('[role="alert"]').text()).toBe('No pudimos conectar con el servidor.')
+    expect(field('Sobre ti').element.value).toBe('Reparo cámaras de frío.')
+    expect(document.activeElement).toBe(button('Guardar perfil')!.element)
+    expect(toasts.value).toEqual([])
+
+    await submit()
+    expect(main.find('[role="alert"]').exists()).toBe(false)
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+  })
+
+  it('enviar dos veces seguidas guarda una sola vez', async () => {
+    vi.mocked(saveOwnProfile).mockReturnValue(deferred<CandidateProfile>().promise)
+    const { main, field } = await mountProfile()
+    await field('Nombre *').setValue('Rocío')
+    await field('Apellido *').setValue('Paredes')
+
+    const form = main.get('form')
+    await Promise.all([form.trigger('submit'), form.trigger('submit')])
+
+    expect(saveOwnProfile).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('editar el perfil', () => {
+  it('parte de lo guardado, toma el foco y manda también lo que no cambió', async () => {
+    vi.mocked(saveOwnProfile).mockResolvedValue({ ...PROFILE, city: 'Rancagua' })
+    const { main, button, click, field, value, submit } = await mountProfile()
+
+    await click('Editar perfil')
+    expect(main.find('dl').exists()).toBe(false)
+    expect(document.activeElement).toBe(field('Nombre *').element)
+    expect(field('Habilidades').element.value).toBe('Soldadura, Lectura de planos')
+    await field('Ciudad').setValue('Rancagua')
+    await submit()
+
+    expect(saveOwnProfile).toHaveBeenCalledExactlyOnceWith({
+      firstName: 'Rocío',
+      lastName: 'Paredes',
+      phone: '+56 9 0000 0000',
+      city: 'Rancagua',
+      region: "O'Higgins",
+      country: 'Chile',
+      profession: 'Técnica en refrigeración',
+      areaOfInterest: 'Operaciones y producción',
+      skills: ['Soldadura', 'Lectura de planos'],
+      bio: 'Reparo cámaras de frío desde 2019.',
+    })
+    expect(value('Ubicación')).toBe("Rancagua, O'Higgins, Chile")
+    expect(document.activeElement).toBe(button('Editar perfil')!.element)
+  })
+
+  it('Cancelar vuelve a la ficha y descarta los cambios', async () => {
+    const { main, button, click, field } = await mountProfile()
+
+    await click('Editar perfil')
+    await field('Nombre *').setValue('Otra')
+    await click('Cancelar')
+
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+    expect(document.activeElement).toBe(button('Editar perfil')!.element)
+    expect(saveOwnProfile).not.toHaveBeenCalled()
+    await click('Editar perfil')
+    expect(field('Nombre *').element.value).toBe('Rocío')
+  })
+
+  it('ofrece las categorías de la lista y deja quitar la elegida', async () => {
+    vi.mocked(saveOwnProfile).mockResolvedValue(PROFILE)
+    const { click, field, submit } = await mountProfile()
+
+    await click('Editar perfil')
+    const options = field('Área de interés').findAll('option:not([disabled])')
+    expect(options.map((option) => option.text())).toEqual(['Sin especificar', ...JOB_CATEGORIES])
+    await field('Área de interés').setValue('')
+    await submit()
+
+    expect(vi.mocked(saveOwnProfile).mock.calls[0]![0].areaOfInterest).toBeNull()
+  })
+
+  it('un área que ya no está en la lista se avisa y no impide guardar', async () => {
+    vi.mocked(getOwnProfile).mockResolvedValue({ ...PROFILE, areaOfInterest: 'Tecnología' })
+    vi.mocked(saveOwnProfile).mockResolvedValue(PROFILE)
+    const { click, field, description, value, submit } = await mountProfile()
+    expect(value('Área de interés')).toBe('Tecnología')
+
+    await click('Editar perfil')
+    expect(field('Área de interés').element.value).toBe('')
+    expect(description('Área de interés')).toBe(
+      'Tenías «Tecnología», que ya no está en la lista. Elige otra.',
+    )
+    await submit()
+
+    expect(saveOwnProfile).toHaveBeenCalledTimes(1)
+  })
+})
