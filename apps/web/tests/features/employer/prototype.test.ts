@@ -8,6 +8,7 @@ import {
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useToast } from '../../../src/composables/useToast'
+import { describeJob } from '../../../src/features/employer/format'
 import {
   SAMPLE_APPLICANTS,
   SAMPLE_COMPANY,
@@ -26,6 +27,8 @@ const applicantsPath = `/empresa/ofertas/${jobWithPending.id}/postulantes`
 function fullName(application: (typeof SAMPLE_APPLICANTS)[number]) {
   return `${application.candidate.firstName} ${application.candidate.lastName}`
 }
+
+type Wrapper = Awaited<ReturnType<typeof mountEmployer>>['wrapper']
 
 const { toasts, dismiss } = useToast()
 
@@ -77,9 +80,8 @@ describe('pantallas de la empresa', () => {
     ['/empresa', 'Ofertas'],
     ['/empresa/ofertas/nueva', 'Nueva oferta'],
     [applicantsPath, 'Postulantes'],
-    [`/empresa/postulaciones/${firstPending.id}`, 'Detalle de postulación'],
+    [`/empresa/postulaciones/${firstPending.id}`, fullName(firstPending)],
     ['/empresa/matches', 'Matches'],
-    ['/empresa/perfil', 'Perfil de empresa'],
   ])('%s muestra su título y el aviso de datos de ejemplo', async (path, title) => {
     const { wrapper } = await mountEmployer(path)
 
@@ -98,6 +100,18 @@ describe('pantallas de la empresa', () => {
     ).toEqual(['Ofertas', 'Matches', 'Perfil'])
   })
 
+  it.each([
+    ['/empresa', 'page'],
+    ['/empresa/ofertas/nueva', 'true'],
+    [applicantsPath, 'true'],
+    [`/empresa/postulaciones/${firstPending.id}`, 'true'],
+  ])('en %s el menú tiene encendida "Ofertas"', async (path, current) => {
+    const { wrapper } = await mountEmployer(path)
+
+    const lit = wrapper.get('nav').findAll('[aria-current]')
+    expect(lit.map((a) => [a.text(), a.attributes('aria-current')])).toEqual([['Ofertas', current]])
+  })
+
   it.each([`/empresa/ofertas/${UNKNOWN_ID}/postulantes`, `/empresa/postulaciones/${UNKNOWN_ID}`])(
     '%s muestra el estado vacío con un enlace para volver',
     async (path) => {
@@ -110,30 +124,20 @@ describe('pantallas de la empresa', () => {
 })
 
 describe('panel de ofertas', () => {
-  it('muestra el estado, los conteos y el enlace a los postulantes de cada oferta', async () => {
+  it('separa las que tienen postulantes por revisar y resume todas en una frase', async () => {
     const { wrapper } = await mountEmployer('/empresa')
 
     const cards = wrapper.findAll('main li')
     expect(cards).toHaveLength(SAMPLE_JOBS.length)
-    const index = SAMPLE_JOBS.findIndex((job) => job.id === jobWithPending.id)
-    const card = cards[index]!
-    expect(card.text()).toContain('Activa')
-    expect(card.findAll('dt').map((dt) => dt.text())).toEqual([
-      'Pendientes',
-      'Aceptadas',
-      'Rechazadas',
-      'Retiradas',
-      'Matches',
-    ])
-    const { PENDING, ACCEPTED, REJECTED, WITHDRAWN, MATCH } = SAMPLE_JOBS[index]!.counts
-    expect(card.findAll('dd').map((dd) => Number(dd.text()))).toEqual([
-      PENDING,
-      ACCEPTED,
-      REJECTED,
-      WITHDRAWN,
-      MATCH,
-    ])
-    expect(card.get('a').attributes('href')).toBe(applicantsPath)
+    for (const job of SAMPLE_JOBS) {
+      const card = cards.find((item) => item.text().includes(job.title))!
+      expect(card.text()).toContain(describeJob(job))
+      expect(card.get('a').attributes('href')).toBe(`/empresa/ofertas/${job.id}/postulantes`)
+
+      const { PENDING } = job.counts
+      if (PENDING > 0) expect(card.text()).toContain(`${PENDING} por revisar`)
+      else expect(card.get('h2 a').text()).toBe(job.title)
+    }
     expect(wrapper.find('main a[href="/empresa/ofertas/nueva"]').exists()).toBe(true)
   })
 })
@@ -198,19 +202,45 @@ describe('contacto del candidato', () => {
 })
 
 describe('detalle de postulación', () => {
-  it('muestra perfil, respuestas, carta y estado, y avisa que el CV llega después', async () => {
+  const button = (wrapper: Wrapper, text: string) =>
+    wrapper.findAll('main button').find((item) => item.text() === text)
+
+  it('muestra perfil, respuestas y carta, y avisa que el CV llega después', async () => {
     const { wrapper } = await mountEmployer(`/empresa/postulaciones/${firstPending.id}`)
 
     const text = wrapper.get('main').text()
     expect(text).toContain(fullName(firstPending))
-    expect(text).toContain('Pendiente')
+    expect(text).toContain(firstPending.jobOffer.title)
     expect(text).toContain(firstPending.coverLetter)
     expect(text).toContain(firstPending.candidate.experiences[0]!.position)
     expect(text).toContain(firstPending.candidate.educations[0]!.degree)
     for (const { questionText } of firstPending.answers) expect(text).toContain(questionText)
+    expect(wrapper.get('main a').attributes('href')).toBe(applicantsPath)
 
-    await wrapper.get('main button').trigger('click')
+    await button(wrapper, 'Ver su CV')!.trigger('click')
     expect(toasts.value.map((t) => t.message)).toEqual(['Disponible pronto'])
+  })
+
+  it.each(['Rechazar', 'Aceptar'])('una pendiente se puede %s', async (action) => {
+    const { wrapper } = await mountEmployer(`/empresa/postulaciones/${firstPending.id}`)
+
+    await button(wrapper, action)!.trigger('click')
+
+    expect(toasts.value.map((t) => t.message)).toEqual(['Disponible pronto'])
+  })
+
+  it.each([
+    ['ACCEPTED', (name: string) => `Falta que ${name} confirme`],
+    ['MATCH', (name: string) => `Hiciste Match con ${name}`],
+    ['REJECTED', () => 'Rechazaste esta postulación'],
+    ['WITHDRAWN', (name: string) => `${name} se retiró`],
+  ] as const)('con estado %s ya no se decide: dice en qué va', async (status, phrase) => {
+    const application = SAMPLE_APPLICANTS.find((a) => a.status === status)!
+    const { wrapper } = await mountEmployer(`/empresa/postulaciones/${application.id}`)
+
+    expect(wrapper.get('main').text()).toContain(phrase(fullName(application)))
+    expect(button(wrapper, 'Rechazar')).toBeUndefined()
+    expect(button(wrapper, 'Aceptar')).toBeUndefined()
   })
 
   it.each(APPLICATION_STATUSES)(
@@ -220,19 +250,7 @@ describe('detalle de postulación', () => {
       const { wrapper } = await mountEmployer(`/empresa/postulaciones/${application.id}`)
 
       const visible = s !== 'REJECTED' && s !== 'WITHDRAWN'
-      expect(wrapper.get('main').find('button').exists()).toBe(visible)
+      expect(button(wrapper, 'Ver su CV') !== undefined).toBe(visible)
     },
   )
-})
-
-describe('perfil de empresa', () => {
-  it('muestra los datos y el contacto propio en solo lectura', async () => {
-    const { wrapper } = await mountEmployer('/empresa/perfil')
-
-    const text = wrapper.get('main').text()
-    expect(text).toContain(SAMPLE_COMPANY.companyName)
-    expect(text).toContain(SAMPLE_COMPANY.contactEmail)
-    expect(text).toContain(SAMPLE_COMPANY.phone)
-    expect(wrapper.find('main input, main textarea').exists()).toBe(false)
-  })
 })

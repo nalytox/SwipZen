@@ -41,7 +41,7 @@ describe('ficha del candidato', () => {
   it('muestra los datos guardados y el correo de la cuenta, sin aviso de ejemplo', async () => {
     const { main, value } = await mountProfile()
 
-    expect(main.get('h1').text()).toBe('Mi perfil')
+    expect(main.get('h1').text()).toBe('Tu perfil')
     expect(main.get('h2').text()).toBe('Rocío Paredes')
     expect(main.text()).toContain('Técnica en refrigeración')
     expect(main.text()).toContain('Reparo cámaras de frío desde 2019.')
@@ -92,6 +92,37 @@ describe('ficha del candidato', () => {
     await click('Reintentar')
     expect(main.find('[role="alert"]').exists()).toBe(false)
     expect(main.get('h2').text()).toBe('Rocío Paredes')
+  })
+})
+
+describe('Cerrar sesión', () => {
+  it('está junto al título mientras carga, con error, en la ficha y al editar', async () => {
+    const answer = deferred<CandidateProfile>()
+    vi.mocked(getOwnProfile).mockReturnValueOnce(answer.promise)
+    const { main, click } = await mountProfile()
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+
+    answer.reject(OFFLINE)
+    await flushPromises()
+    expect(main.find('[role="alert"]').exists()).toBe(true)
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+
+    await click('Reintentar')
+    expect(main.get('h2').text()).toBe('Rocío Paredes')
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+
+    await click('Editar perfil')
+    expect(main.find('form').exists()).toBe(true)
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+  })
+
+  it('está junto al título de quien todavía no tiene perfil', async () => {
+    vi.mocked(getOwnProfile).mockRejectedValue(NOT_FOUND)
+
+    const { main } = await mountProfile()
+
+    expect(main.find('form').exists()).toBe(true)
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
   })
 })
 

@@ -2,11 +2,11 @@
 import { LoginInputSchema } from '@swipzen/shared/common'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppButton from '../../components/ui/AppButton.vue'
 import AppInput from '../../components/ui/AppInput.vue'
 import { homeRoute, LOGIN_PATH, safeRedirect } from '../../router/guards'
 import { useAuthStore } from '../../stores/auth'
-import FormAlert from './FormAlert.vue'
+import AuthForm from './AuthForm.vue'
+import AuthScreen from './AuthScreen.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from './formErrors'
 
 const auth = useAuthStore()
@@ -46,14 +46,8 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1">
-      <h1 class="text-2xl font-bold text-ink">Ingresar</h1>
-      <p class="text-sm text-ink-muted">Qué bueno verte de nuevo.</p>
-    </div>
-
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-      <FormAlert v-if="apiError" :message="apiError" />
+  <AuthScreen title="Encuentra tu match laboral con un gesto">
+    <AuthForm action="Ingresar" :submitting="submitting" :error="apiError" @submit="submit">
       <AppInput
         v-model="form.email"
         label="Correo"
@@ -69,23 +63,12 @@ async function submit() {
         autocomplete="current-password"
         :error="errors.password"
       />
-      <RouterLink
-        :to="{ name: 'auth.recover' }"
-        class="self-end text-sm font-semibold text-brand-700 hover:underline"
+    </AuthForm>
+    <template #links>
+      <RouterLink :to="{ name: 'auth.register' }" class="link">Crear cuenta</RouterLink>
+      <RouterLink :to="{ name: 'auth.recover' }" class="link-quiet"
+        >Olvidé mi contraseña</RouterLink
       >
-        ¿Olvidaste tu contraseña?
-      </RouterLink>
-      <AppButton type="submit" :loading="submitting" class="w-full">Ingresar</AppButton>
-    </form>
-
-    <p class="text-center text-sm text-ink-muted">
-      ¿No tienes cuenta?
-      <RouterLink
-        :to="{ name: 'auth.register' }"
-        class="font-semibold text-brand-700 hover:underline"
-      >
-        Crear cuenta
-      </RouterLink>
-    </p>
-  </div>
+    </template>
+  </AuthScreen>
 </template>

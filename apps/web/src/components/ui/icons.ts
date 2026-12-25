@@ -20,11 +20,6 @@ export const ICONS = {
   profile: {
     solid: ['M12 2a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8z', 'M4 21a8 8 0 0 1 16 0z'],
   },
-
-  // Not in the design: they go away with the last screen that shows them.
-  user: { solid: ['M12 2.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z', 'M3 21.5 7 10h10l4 11.5z'] },
-  briefcase: { solid: ['M2 8h20v13H2z', 'M7 3h10v10H7z'] },
-  alert: { solid: [], outline: 'M12 3.5v11M12 18v3' },
 } as const satisfies Record<string, IconShape>
 
 export type IconName = keyof typeof ICONS

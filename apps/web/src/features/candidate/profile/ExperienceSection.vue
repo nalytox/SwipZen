@@ -57,21 +57,21 @@ function onDeleted({ id }: Experience) {
 
 <template>
   <AppCard as="section">
-    <div ref="header" class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-semibold text-ink">Experiencia</h2>
-      <AppButton variant="secondary" @click="openForm($event, 'new')"
-        >Agregar experiencia</AppButton
-      >
+    <div ref="header" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3.5">
+      <h2 class="text-lg font-semibold">Experiencia</h2>
+      <AppButton variant="ghost" @click="openForm($event, 'new')">Agregar experiencia</AppButton>
     </div>
-    <ul v-if="experiences.length > 0" class="mt-2 divide-y divide-line text-sm">
-      <li v-for="item in experiences" :key="item.id" class="pt-4 pb-2">
-        <h3 class="font-medium wrap-anywhere text-ink">{{ item.position }}</h3>
-        <p class="wrap-anywhere text-ink-muted">{{ item.company }}</p>
-        <p class="text-xs text-ink-muted">{{ formatPeriod(item.startDate, item.endDate) }}</p>
-        <p v-if="item.description" class="mt-1 wrap-anywhere whitespace-pre-line text-ink">
+    <ul v-if="experiences.length > 0" class="mt-5 flex flex-col gap-6.5">
+      <li v-for="item in experiences" :key="item.id">
+        <h3 class="text-[1.0625rem]/[1.2] font-semibold tracking-[-0.01em] wrap-anywhere">
+          {{ item.position }}
+        </h3>
+        <p class="mt-0.75 wrap-anywhere">{{ item.company }}</p>
+        <p class="text-sm text-ink-muted">{{ formatPeriod(item.startDate, item.endDate) }}</p>
+        <p v-if="item.description" class="mt-2 wrap-anywhere whitespace-pre-line">
           {{ item.description }}
         </p>
-        <div class="-ml-5 flex">
+        <div class="mt-3 flex gap-6">
           <AppButton
             variant="ghost"
             :aria-label="`Editar ${nameOf(item)}`"
@@ -89,7 +89,7 @@ function onDeleted({ id }: Experience) {
         </div>
       </li>
     </ul>
-    <p v-else class="mt-2 text-sm text-ink-muted">Aún no agregas experiencia.</p>
+    <p v-else class="mt-3 text-ink-muted">Aún no agregas experiencia.</p>
 
     <ExperienceModal
       v-if="editing"

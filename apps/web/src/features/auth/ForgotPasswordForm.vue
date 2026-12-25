@@ -2,9 +2,9 @@
 import { ForgotPasswordInputSchema } from '@swipzen/shared/common'
 import { ref } from 'vue'
 import { forgotPassword } from '../../api/auth'
-import AppButton from '../../components/ui/AppButton.vue'
 import AppInput from '../../components/ui/AppInput.vue'
-import FormAlert from './FormAlert.vue'
+import AuthForm from './AuthForm.vue'
+import AuthScreen from './AuthScreen.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from './formErrors'
 
 const email = ref('')
@@ -35,36 +35,31 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1">
-      <h1 class="text-2xl font-bold text-ink">Recuperar contraseña</h1>
-      <p class="text-sm text-ink-muted">Te enviaremos un enlace para crear una nueva.</p>
-    </div>
-
+  <AuthScreen title="Recupera tu contraseña">
     <!-- Same text whether the account exists or not, so the form does not reveal registered emails. -->
-    <p v-if="sent" role="status" class="bg-brand-100 px-3.5 py-3 text-sm text-ink">
+    <p v-if="sent" role="status" class="rounded-b-block bg-lilac-50 px-6 py-5.5 lg:px-10">
       Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu contraseña.
       Revisa también la carpeta de spam.
     </p>
-
-    <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-      <FormAlert v-if="apiError" :message="apiError" />
+    <AuthForm
+      v-else
+      action="Enviar enlace"
+      :submitting="submitting"
+      :error="apiError"
+      @submit="submit"
+    >
       <AppInput
         v-model="email"
         label="Correo"
         type="email"
         autocomplete="email"
         inputmode="email"
+        hint="Te enviaremos un enlace para crear una nueva"
         :error="errors.email"
       />
-      <AppButton type="submit" :loading="submitting" class="w-full">Enviar enlace</AppButton>
-    </form>
-
-    <RouterLink
-      :to="{ name: 'auth.login' }"
-      class="self-center text-sm font-semibold text-brand-700 hover:underline"
-    >
-      Volver a ingresar
-    </RouterLink>
-  </div>
+    </AuthForm>
+    <template #links>
+      <RouterLink :to="{ name: 'auth.login' }" class="link">Volver a ingresar</RouterLink>
+    </template>
+  </AuthScreen>
 </template>
