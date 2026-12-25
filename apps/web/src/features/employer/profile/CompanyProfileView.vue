@@ -54,8 +54,8 @@ void load()
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-    <header ref="header" class="flex min-h-12 items-center justify-between gap-2">
-      <h1 class="text-2xl font-bold text-ink">Perfil de empresa</h1>
+    <header ref="header" class="flex min-h-12 flex-wrap items-center justify-between gap-2">
+      <h1 class="flex-1 basis-40 text-2xl font-bold text-ink">Perfil de empresa</h1>
       <AppButton
         v-if="profile && !editing"
         variant="secondary"
@@ -124,6 +124,12 @@ void load()
         <h2 class="text-lg font-bold text-ink">Contacto</h2>
         <p class="mt-1 text-sm text-ink-muted">
           El correo y el teléfono solo los ven las personas con las que haces Match.
+        </p>
+        <p
+          v-if="!profile.contactEmail && !profile.phone"
+          class="mt-3 bg-warning-soft px-3 py-2 text-sm text-warning"
+        >
+          Completa al menos uno. Sin ellos, quien haga Match contigo no tendrá cómo contactarte.
         </p>
         <dl class="mt-4 flex flex-col gap-3">
           <div v-for="{ label, value } in contact" :key="label">

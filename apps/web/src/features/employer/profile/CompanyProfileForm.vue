@@ -106,7 +106,8 @@ async function submit() {
         <div>
           <h2 class="text-lg font-bold text-ink">Contacto</h2>
           <p class="mt-1 text-sm text-ink-muted">
-            El correo y el teléfono solo los ven las personas con las que haces Match.
+            El correo y el teléfono solo los ven las personas con las que haces Match. Completa al
+            menos uno, para que puedan contactarte.
           </p>
         </div>
         <AppInput
@@ -128,7 +129,7 @@ async function submit() {
 
     <!-- Next to the button and not on top, which on a phone is off screen when saving. -->
     <FormAlert v-if="apiError" :message="apiError" />
-    <div class="flex gap-3 *:flex-1 sm:justify-end sm:*:flex-none">
+    <div class="flex flex-wrap gap-3 *:flex-1 sm:justify-end sm:*:flex-none">
       <AppButton v-if="profile" variant="secondary" :disabled="submitting" @click="emit('cancel')">
         Cancelar
       </AppButton>

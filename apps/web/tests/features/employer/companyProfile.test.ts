@@ -127,6 +127,18 @@ describe('ficha de la empresa', () => {
     expect(value('Sitio web')).toBe('https://treshornos.example')
   })
 
+  it.each([
+    ['sin correo ni teléfono avisa', { contactEmail: null, phone: null }, true],
+    ['con solo el correo no avisa', { phone: null }, false],
+    ['con solo el teléfono no avisa', { contactEmail: null }, false],
+  ])('%s que un Match no podría contactarla', async (_case, missing, warns) => {
+    vi.mocked(getOwnProfile).mockResolvedValue({ ...PROFILE, ...missing })
+
+    const { main } = await mountProfile()
+
+    expect(main.text().includes('no tendrá cómo contactarte')).toBe(warns)
+  })
+
   it('con solo el nombre, dice qué falta y no deja un enlace vacío', async () => {
     vi.mocked(getOwnProfile).mockResolvedValue({
       ...PROFILE,
