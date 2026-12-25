@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { JOB_CATEGORIES, JobCategorySchema } from '../src/common'
+import { JobCategorySchema } from '../src/common'
 
 describe('JobCategorySchema (D-025)', () => {
-  it.each(JOB_CATEGORIES)('acepta "%s"', (category) => {
-    expect(JobCategorySchema.parse(category)).toBe(category)
+  // Escrita a mano: cambiar un nombre deja sin categoría a las filas que ya lo guardaron.
+  it('acepta exactamente la lista acordada', () => {
+    expect(JobCategorySchema.options).toEqual([
+      'Administración y finanzas',
+      'Agricultura y agroindustria',
+      'Atención al cliente',
+      'Comercio y ventas',
+      'Construcción',
+      'Diseño y marketing',
+      'Educación',
+      'Gastronomía y turismo',
+      'Logística y transporte',
+      'Operaciones y producción',
+      'Salud',
+      'Tecnología y datos',
+      'Otra',
+    ])
   })
 
   it.each(['Tecnología', 'tecnología y datos', 'Atención a clientes', '', undefined])(
@@ -15,8 +30,4 @@ describe('JobCategorySchema (D-025)', () => {
       ])
     },
   )
-
-  it('no repite categorías', () => {
-    expect(new Set(JOB_CATEGORIES).size).toBe(JOB_CATEGORIES.length)
-  })
 })
