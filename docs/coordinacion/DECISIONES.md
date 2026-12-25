@@ -174,3 +174,18 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Los botones del mazo llevan su texto además de ✓ y ✗, y en el celular quedan fijos sobre el menú.
   - El verde y el rojo dejan de significar aceptar y rechazar. El rojo queda para errores y para borrar.
 - **Motivo:** la base de E1.2 funcionaba, pero se veía genérica: fondo crema con verde, tarjetas redondeadas con sombra, encabezados en degradado e iniciales en cuadritos.
+
+### D-028 · Datos para los filtros y la imagen de la empresa
+- **Fecha:** 2026-12-25 · **Origen:** pedido de Arnaldo al aprobar el diseño. La forma de guardarlo es propuesta de Claude.
+- **Decisión:**
+  - Una oferta guarda su jornada, la experiencia y los estudios que pide, otro idioma, si está abierta a inclusión laboral y su comuna. El tipo de contrato pasa de texto libre a una lista.
+  - Las listas se guardan en español, igual que las categorías (D-025). La de contrato suma "Por obra o faena" a las cuatro opciones del diseño: es un contrato común en construcción y agricultura, y sin ella esas ofertas tendrían que mentir.
+  - La distancia se mide en línea recta entre comunas. `COMUNAS` trae las 346 con su código oficial y un punto aproximado. No se pide ninguna dirección.
+  - La imagen es de la empresa y aparece en todas sus ofertas. Se guarda junto con su forma, `WIDE` o `SQUARE`, para que la tarjeta reserve el espacio antes de cargarla.
+- **Motivo:** con texto libre cada forma de escribir un contrato o una ciudad queda como una distinta y no se puede filtrar, lo mismo que pasaba con las categorías. Para un radio de 5 a 100 km basta la comuna: no hace falta un servicio de mapas ni una extensión de Postgres, y la app no sabe dónde vive nadie.
+- **Límites:**
+  - Dos lugares de una misma comuna quedan a 0 km, aunque en una comuna grande estén lejos.
+  - Solo cubre Chile. Una oferta presencial en otro país no se puede crear mientras la comuna sea obligatoria.
+  - La imagen por oferta de la propuesta (`job_offers.image_file_id`, `JOB_IMAGE`) sigue en el schema, sin uso y sin forma. Si algún día se muestra, necesita la suya.
+  - Una base local creada antes conserva los contratos antiguos y las ofertas sin comuna, hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
+  - De dónde sale cada punto: 250 son la ciudad principal en GeoNames (CC BY 4.0); 53, la de una lista abierta (`comunas-chile-mjt`, MIT); 32, el centro de una comuna de menos de 60 km²; y 11 se corrigieron a mano. Todos se compararon con los límites de la Biblioteca del Congreso Nacional, y ninguno queda a más de 2 km del suyo.
