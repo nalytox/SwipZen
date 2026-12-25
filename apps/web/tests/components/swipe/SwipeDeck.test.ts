@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
 import SwipeDeck from '../../../src/components/swipe/SwipeDeck.vue'
@@ -306,5 +306,100 @@ describe('SwipeDeck', () => {
       await accept()
       expect(decisions).toEqual(['a', 'a'])
     })
+  })
+
+  it('la tarjeta tiene un nombre accesible basado en el del mazo', () => {
+    const wrapper = mountDeck()
+
+    expect(topCard(wrapper).attributes('role')).toBe('group')
+    expect(topCard(wrapper).attributes('aria-label')).toBe('Ofertas: tarjeta actual')
+  })
+
+  describe('flechas con el foco en cualquier parte del mazo', () => {
+    function mountWithContent() {
+      return mount(SwipeDeck, {
+        attachTo: document.body,
+        props: { items, label: 'Ofertas' },
+        slots: {
+          card: `<template #card="{ item }">
+            <p class="card-title">{{ item.title }}</p>
+            <div class="scroll" tabindex="0">Descripción</div>
+            <a href="#detalle"><span class="link-text">Ver</span></a>
+            <button class="inner">Guardar</button>
+            <input class="text" /><textarea /><select /><input type="radio" />
+            <div contenteditable="true"><span class="editable">Nota</span></div>
+          </template>`,
+        },
+      })
+    }
+
+    function press(wrapper: VueWrapper, selector: string, init: KeyboardEventInit = {}) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      })
+      wrapper.get(selector).element.dispatchEvent(event)
+      return event
+    }
+
+    it.each([
+      ['✓', 'button[aria-label="Me interesa"]'],
+      ['✗', 'button[aria-label="No me interesa"]'],
+      ['contenido sin controles', '[data-swipe-card] .scroll'],
+    ])('desde %s decide la dirección de la flecha, una sola vez', (_case, selector) => {
+      const wrapper = mountWithContent()
+
+      const event = press(wrapper, selector)
+
+      expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
+      expect(wrapper.emitted('swipe-left')).toBeUndefined()
+      expect(event.defaultPrevented).toBe(true)
+    })
+
+    it('desde la tarjeta decide una sola vez por evento', () => {
+      const wrapper = mountWithContent()
+
+      press(wrapper, '[data-swipe-card]')
+
+      expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
+    })
+
+    it('desde un botón conserva el foco para seguir decidiendo', async () => {
+      const wrapper = mountWithContent()
+      const accept = wrapper.get('button[aria-label="Me interesa"]').element as HTMLElement
+      accept.focus()
+
+      press(wrapper, 'button[aria-label="Me interesa"]', { key: 'ArrowLeft' })
+      await nextTick()
+      await nextTick()
+
+      expect(wrapper.emitted('swipe-left')).toEqual([[items[0]]])
+      expect(document.activeElement).toBe(accept)
+    })
+
+    it.each(['.link-text', '.inner', '.text', 'textarea', 'select', '[type="radio"]', '.editable'])(
+      'desde %s dentro de la tarjeta no decide ni bloquea la flecha',
+      (selector) => {
+        const wrapper = mountWithContent()
+
+        const event = press(wrapper, `[data-swipe-card] ${selector}`)
+
+        expect(wrapper.emitted('swipe-right')).toBeUndefined()
+        expect(event.defaultPrevented).toBe(false)
+      },
+    )
+
+    it.each([{ repeat: true }, { ctrlKey: true }, { key: 'ArrowUp' }])(
+      'desde un botón ignora %o',
+      (init) => {
+        const wrapper = mountWithContent()
+
+        press(wrapper, 'button[aria-label="Me interesa"]', init)
+
+        expect(wrapper.emitted('swipe-right')).toBeUndefined()
+      },
+    )
   })
 })

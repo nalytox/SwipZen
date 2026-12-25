@@ -10,7 +10,7 @@ const TONES: Record<BadgeTone, string> = {
   warning: 'bg-warning-soft text-warning',
   accept: 'bg-accept-soft text-accept',
   reject: 'bg-reject-soft text-reject',
-  brand: 'bg-brand-500 text-white',
+  brand: 'bg-brand-600 text-white',
 }
 </script>
 

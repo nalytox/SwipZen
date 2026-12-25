@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends { id: string }">
 import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
-import type { SwipeDirection } from '../../composables/useSwipe'
+import { takeArrowKey, type SwipeDirection } from '../../composables/useSwipe'
 import AppIcon from '../ui/AppIcon.vue'
 import SwipeCard from './SwipeCard.vue'
 
@@ -83,6 +83,18 @@ watch(
   },
 )
 
+const USES_ARROWS =
+  'input, textarea, select, [role="radio"], [contenteditable]:not([contenteditable="false"])'
+const CARD_CONTROLS = '[data-swipe-card] a[href], [data-swipe-card] button'
+
+// Arrows work from anywhere in the deck. The card handles its own, and those arrive here prevented.
+function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || !card.value || !(event.target instanceof Element)) return
+  if (event.target.closest(`${USES_ARROWS}, ${CARD_CONTROLS}`)) return
+  const dir = takeArrowKey(event)
+  if (dir) card.value.swipe(dir)
+}
+
 // A held Enter clicks a button over and over, and each click would decide another card.
 function ignoreRepeat(event: KeyboardEvent) {
   if (event.repeat) event.preventDefault()
@@ -98,7 +110,12 @@ defineExpose({
 </script>
 
 <template>
-  <section ref="root" :aria-label="label" class="flex w-full flex-col items-center gap-6">
+  <section
+    ref="root"
+    :aria-label="label"
+    class="flex w-full flex-col items-center gap-6"
+    @keydown="onKeydown"
+  >
     <template v-if="current">
       <div ref="stage" class="grid w-full">
         <div
@@ -117,6 +134,7 @@ defineExpose({
           :accept-label="acceptLabel"
           :reject-label="rejectLabel"
           :threshold="threshold"
+          :aria-label="`${label}: tarjeta actual`"
           :aria-describedby="hintId"
           @swipe="onCardSwipe"
           @gone="onCardGone"

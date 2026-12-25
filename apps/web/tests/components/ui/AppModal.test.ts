@@ -1,5 +1,7 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, ref } from 'vue'
+import AppButton from '../../../src/components/ui/AppButton.vue'
 import AppModal from '../../../src/components/ui/AppModal.vue'
 
 afterEach(() => {
@@ -43,5 +45,82 @@ describe('AppModal', () => {
     const wrapper = mountModal(false)
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
     wrapper.unmount()
+  })
+
+  describe('con el puntero', () => {
+    function pointerAt(selector: string, type: string) {
+      const target = document.body.querySelector(selector)
+      target?.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    }
+    const BACKDROP = '[data-modal-backdrop]'
+    const PANEL = '[role="dialog"]'
+
+    // The browser sends the click to the closest common ancestor: here, always the backdrop.
+    it.each([
+      ['bajar y subir en el fondo cierra', BACKDROP, BACKDROP, [[false]]],
+      ['soltar en el fondo una selección de texto no cierra', PANEL, BACKDROP, undefined],
+      ['bajar en el fondo y soltar en el panel no cierra', BACKDROP, PANEL, undefined],
+    ])('%s', (_case, down, up, expected) => {
+      const wrapper = mountModal()
+
+      pointerAt(down, 'pointerdown')
+      pointerAt(up, 'pointerup')
+      pointerAt(BACKDROP, 'click')
+
+      expect(wrapper.emitted('update:open')).toEqual(expected)
+      wrapper.unmount()
+    })
+  })
+
+  describe('el foco no sale del diálogo', () => {
+    const Confirm = defineComponent({
+      components: { AppModal, AppButton },
+      setup: () => ({ open: ref(true), loading: ref(false), done: ref(false) }),
+      template: `
+        <button id="outside">Detrás</button>
+        <AppModal v-model:open="open" title="Confirmar">
+          <p v-if="done">Listo</p>
+          <AppButton v-else id="confirm" :loading="loading">Aceptar</AppButton>
+        </AppModal>`,
+    })
+
+    async function mountFocused() {
+      const wrapper = mount(Confirm, { attachTo: document.body })
+      await flushPromises()
+      document.body.querySelector<HTMLElement>('#confirm')?.focus()
+      return wrapper
+    }
+
+    it('cuando el botón enfocado pasa a loading', async () => {
+      const wrapper = await mountFocused()
+
+      wrapper.vm.loading = true
+      await flushPromises()
+
+      expect(document.activeElement?.getAttribute('role')).toBe('dialog')
+      wrapper.unmount()
+    })
+
+    it('cuando el elemento enfocado desaparece', async () => {
+      const wrapper = await mountFocused()
+
+      wrapper.vm.done = true
+      await flushPromises()
+
+      expect(document.activeElement?.getAttribute('role')).toBe('dialog')
+      wrapper.unmount()
+    })
+
+    it('Tab desde fuera del panel vuelve a entrar', async () => {
+      const wrapper = await mountFocused()
+      document.querySelector<HTMLElement>('#outside')?.focus()
+
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+      )
+
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Cerrar')
+      wrapper.unmount()
+    })
   })
 })

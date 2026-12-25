@@ -14,13 +14,20 @@ export async function mouseDrag(page: Page, card: Locator, deltaX: number) {
   await page.mouse.up()
 }
 
-// Synthetic pointer events, because Playwright has no API for a touch drag.
+// Real touches through CDP, because Playwright has no API for a touch drag. Synthetic pointer events
+// would pass even without touch-action, when on a phone the browser takes the gesture as a scroll.
 export async function touchDrag(card: Locator, deltaX: number) {
   const { x, y } = await centerOf(card)
-  const base = { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, clientY: y }
-  await card.dispatchEvent('pointerdown', { ...base, clientX: x })
-  for (let step = 1; step <= 5; step++) {
-    await card.dispatchEvent('pointermove', { ...base, clientX: x + (deltaX * step) / 5 })
-  }
-  await card.dispatchEvent('pointerup', { ...base, clientX: x + deltaX })
+  const page = card.page()
+  const client = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchX?: number) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: touchX === undefined ? [] : [{ x: touchX, y }],
+    })
+
+  await touch('touchStart', x)
+  for (let step = 1; step <= 10; step++) await touch('touchMove', x + (deltaX * step) / 10)
+  await touch('touchEnd')
+  await client.detach()
 }

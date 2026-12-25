@@ -152,3 +152,39 @@ for (const key of ['ArrowRight', 'Enter']) {
     await expect(likedCounter(page)).toHaveText('Te interesan: 1')
   })
 }
+
+test('la tarjeta que sale no agrega desplazamiento horizontal', async ({ page }) => {
+  await page.goto('/demo/mazo')
+  await expectTopCard(page, TITLES[0]!)
+
+  // Sampled in the page, frame by frame: the exit lasts 250 ms and a round trip could miss it.
+  const { overflow, cardRight } = await page.evaluate(async () => {
+    const root = document.documentElement
+    const card = document.querySelector('[data-swipe-card]')
+    document.querySelector<HTMLElement>('button[aria-label="Me interesa"]')?.click()
+    let overflow = 0
+    let cardRight = 0
+    while (card?.isConnected) {
+      overflow = Math.max(overflow, root.scrollWidth - root.clientWidth)
+      cardRight = Math.max(cardRight, card.getBoundingClientRect().right - root.clientWidth)
+      await new Promise(requestAnimationFrame)
+    }
+    return { overflow, cardRight }
+  })
+
+  expect(cardRight).toBeGreaterThan(0)
+  expect(overflow).toBe(0)
+})
+
+test('las flechas siguen decidiendo con el foco en un botón del mazo', async ({ page }) => {
+  await page.goto('/demo/mazo')
+  await expectTopCard(page, TITLES[0]!)
+  await page.getByRole('button', { name: 'No me interesa', exact: true }).focus()
+
+  await page.keyboard.press('ArrowRight')
+  await expectTopCard(page, TITLES[1]!)
+  await page.keyboard.press('ArrowRight')
+  await expectTopCard(page, TITLES[2]!)
+
+  await expect(likedCounter(page)).toHaveText('Te interesan: 2')
+})

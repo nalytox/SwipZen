@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../components/ui/AppIcon.vue'
 import { useNav } from '../composables/useNav'
+import { useToast } from '../composables/useToast'
 import { LOGIN_PATH } from '../router/guards'
 import { useAuthStore } from '../stores/auth'
 
@@ -11,13 +12,20 @@ const props = defineProps<{ role: Role; areaLabel: string }>()
 
 const auth = useAuthStore()
 const router = useRouter()
+const toast = useToast()
 const items = useNav(props.role)
 const loggingOut = ref(false)
 
 async function logout() {
   loggingOut.value = true
-  await auth.logout()
-  loggingOut.value = false
+  try {
+    await auth.logout()
+  } catch {
+    toast.show('No pudimos cerrar tu sesión. Inténtalo de nuevo.', 'error')
+    return
+  } finally {
+    loggingOut.value = false
+  }
   await router.replace(LOGIN_PATH)
 }
 </script>
@@ -79,7 +87,7 @@ async function logout() {
         <li v-for="item in items" :key="item.name" class="flex-1">
           <RouterLink
             :to="{ name: item.name }"
-            class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-muted"
+            class="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-medium whitespace-nowrap text-ink-muted"
             exact-active-class="!text-brand-700"
           >
             <AppIcon :name="item.icon" :size="22" />
