@@ -12,6 +12,18 @@ El producto y el repo se llaman **SwipeZen**, con e. Los paquetes siguen siendo 
 
 Dos mitades: arriba va la otra parte y abajo vas tú. Cada bloque se arma igual. En la mitad de arriba, lila, está lo que la otra parte te dice. En la de abajo, tinta, lo que haces tú. Las separa un corte blanco de 4 px y nada se encima. Cuando las mitades se alinean forman un círculo, y eso es un Match.
 
+## Logo
+
+Las dos mitades con el nombre adentro: "Swipe" arriba y "Zen" abajo. La versión principal es blanco y tinta sobre lila. Está en `comun/05-logo`.
+
+| Dónde | Qué va | Archivos | En el código |
+|---|---|---|---|
+| Ingresar, crear cuenta y cualquier lugar donde se vea grande | El logo con el nombre, desde 40 px de alto | `logo/logo*.svg` | `BrandLogo` |
+| Barra de escritorio | El símbolo, con "SwipeZen" escrito al lado | `logo/simbolo*.svg` | `BrandMark` |
+| Ícono de la app y del navegador | El símbolo solo | `logo/icono-app.svg` | `public/favicon.svg` |
+
+En el teléfono mide 104 × 72 y en escritorio, 150 × 104. Sus letras son dibujo, así que no dependen de ninguna fuente. No se gira, no cambia de colores y nada lo toca.
+
 ## Colores
 
 | Nombre | Valor | Uso |
@@ -177,4 +189,4 @@ Los montos van con punto y sin decimales: "USD 1.800 a 2.400". El signo $ solo e
 | Postulantes y postulación | `empresa/03` y `04` | B4.1 y B4.2 |
 | Matches | `empresa/05` | B4.4 |
 | Perfil e imagen de la empresa | `empresa/06` a `08` | B2.1 |
-| Ingresar, crear cuenta, menú y piezas | `comun/` | COMÚN |
+| Ingresar, crear cuenta, menú, piezas y logo | `comun/` | COMÚN |

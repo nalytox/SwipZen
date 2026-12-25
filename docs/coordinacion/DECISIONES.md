@@ -185,5 +185,6 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - El estado de una postulación es un dibujo y una frase, en vez de una etiqueta.
 - **Motivo:** en D-026 los papeles se encimaban y cargaban la pantalla. Arnaldo pidió algo minimalista, sin figuras solapadas y propio. Con dos mitades, el logo, el gesto, el menú y los estados cuentan el Match con la misma forma.
 - **Límites:**
-  - El logo todavía puede cambiar: hay seis propuestas en estudio. El actual no tiene igual entre las marcas registradas en Chile que se revisaron, pero falta la búsqueda formal en INAPI, y la del nombre.
+  - El logo lleva el nombre adentro de las dos mitades. Lo eligió Arnaldo entre seis propuestas. Su figura no tiene igual entre las marcas registradas en Chile que se revisaron.
+  - El nombre está libre en INAPI y en las tiendas de apps de Chile, revisado el 25 de diciembre de 2026. Las marcas más parecidas son "Swipe" (clases 36 y 42), "SWIPE IT" (35) y "SWIPE NIGHT" (9, 41, 42 y 45). Afuera ya existe Swipezen, un sitio de series cortas. Antes de pedir el registro conviene que lo mire un abogado.
   - Decir que sí toma 1,1 segundos hasta ver la tarjeta siguiente. Descartar, 0,6.
