@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { env } from '../../src/config/env'
@@ -13,6 +13,7 @@ import { loginWithoutProfile, raceOnProfiles, type AuthHeaders } from './helpers
 const MB = 1024 * 1024
 const app = testApp()
 const png = sampleFile('png')
+let before: string[]
 
 function postLogo(headers: AuthHeaders) {
   return request(app).post('/api/v1/employers/me/logo').set(headers)
@@ -26,18 +27,22 @@ function getFile(id: string) {
   return request(app).get(`/api/v1/files/${id}`)
 }
 
+// Los tests anteriores también dejan logos en esta carpeta.
+async function newFiles() {
+  return (await readdir(env.storageDir)).filter((key) => !before.includes(key))
+}
+
 async function expectOnlyCurrentLogo(userId: string) {
   const { logoFile } = await testPrisma.employerProfile.findUniqueOrThrow({
     where: { userId },
     select: { logoFile: true },
   })
   expect(await testPrisma.file.findMany({ where: { ownerUserId: userId } })).toEqual([logoFile])
-  expect(await readdir(env.storageDir)).toEqual([logoFile!.storageKey])
+  expect(await newFiles()).toEqual([logoFile!.storageKey])
 }
 
 beforeEach(async () => {
-  await rm(env.storageDir, { recursive: true, force: true })
-  await mkdir(env.storageDir)
+  before = await readdir(env.storageDir)
 })
 
 afterEach(() => {
@@ -103,7 +108,7 @@ describe('POST /employers/me/logo', () => {
     expect(res.status).toBe(404)
     expect(res.body.error.code).toBe('NOT_FOUND')
     expect(await testPrisma.file.count({ where: { ownerUserId: userId } })).toBe(0)
-    expect(await readdir(env.storageDir)).toEqual([])
+    expect(await newFiles()).toEqual([])
   })
 
   it.each([

@@ -141,7 +141,7 @@ describe('PUT /employers/me', () => {
   })
 
   it.each([
-    ['sin nombre', 'companyName', { companyName: undefined }],
+    ['el nombre ausente', 'companyName', { companyName: undefined }],
     ['un nombre de espacios', 'companyName', { companyName: '   ' }],
     ['una descripción de 2001 caracteres', 'description', { description: 'a'.repeat(2001) }],
     ['un email de contacto inválido', 'contactEmail', { contactEmail: 'personas@' }],
