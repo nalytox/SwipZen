@@ -24,3 +24,8 @@ export async function changeJobStatus(
   const { status }: JobStatusInput = req.body
   res.json(await jobsService.changeJobStatus(currentUser(req).id, req.params.id, status))
 }
+
+export async function deleteJob(req: Request<{ id: string }>, res: Response) {
+  await jobsService.deleteJob(currentUser(req).id, req.params.id)
+  res.sendStatus(204)
+}

@@ -20,3 +20,4 @@ jobsRouter.patch(
   validate({ params: idParams, body: JobStatusInputSchema }),
   controller.changeJobStatus,
 )
+jobsRouter.delete('/:id', validate({ params: idParams }), controller.deleteJob)

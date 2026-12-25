@@ -87,6 +87,7 @@ const endpointsWithId: Endpoint[] = [
     'PATCH /employer/jobs/:id/status',
     (id) => request(app).patch(`${JOBS}/${id}/status`).send({ status: 'PAUSED' }),
   ],
+  ['DELETE /employer/jobs/:id', (id) => request(app).delete(`${JOBS}/${id}`)],
 ]
 
 describe.each<Endpoint>([['POST /employer/jobs', () => create(full)], ...endpointsWithId])(

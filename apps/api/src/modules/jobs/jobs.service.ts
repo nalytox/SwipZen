@@ -37,8 +37,8 @@ function toJobOffer({ publishedAt, ...job }: JobRow): JobOfferForEmployer {
 }
 
 // Una oferta ajena o borrada queda igual que una que no existe.
-function ownJob(userId: string, id: string) {
-  return { id, deletedAt: null, employer: { userId } } satisfies Prisma.JobOfferWhereInput
+function ownJob(userId: string, id: string): Prisma.JobOfferWhereInput {
+  return { id, deletedAt: null, employer: { userId } }
 }
 
 async function findEmployer(userId: string) {
@@ -112,4 +112,22 @@ export async function changeJobStatus(
   })
   if (!job) throw new AppError('INVALID_JOB_STATUS')
   return toJobOffer(job)
+}
+
+export async function deleteJob(userId: string, id: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    // Espera a quien esté postulando: sin el bloqueo no lo cuenta, y la clave foránea da un 500.
+    const [job] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM job_offers
+      WHERE id = ${id} AND deleted_at IS NULL
+        AND employer_id = (SELECT id FROM employer_profiles WHERE user_id = ${userId})
+      FOR UPDATE`
+    if (!job) throw new AppError('NOT_FOUND')
+    const applications = await tx.application.count({ where: { jobOfferId: id } })
+    if (applications === 0) {
+      await tx.jobOffer.delete({ where: { id } })
+    } else {
+      await tx.jobOffer.update({ where: { id }, data: { status: 'CLOSED', deletedAt: new Date() } })
+    }
+  })
 }
