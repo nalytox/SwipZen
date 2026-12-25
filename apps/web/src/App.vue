@@ -24,7 +24,7 @@ function reload() {
 
 <template>
   <RouterView v-if="hasRoute" />
-  <main v-else class="flex min-h-dvh items-center justify-center text-brand-700">
+  <main v-else class="flex min-h-dvh items-center justify-center px-6 text-brand-700">
     <ErrorState
       v-if="loadFailed"
       title="No pudimos cargar la página"

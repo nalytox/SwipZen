@@ -51,7 +51,7 @@ describe('RoleLayout', () => {
     const menus = wrapper.findAll('nav')
     expect(menus).toHaveLength(2)
     for (const menu of menus) {
-      const highlighted = menu.findAll('a').filter((a) => a.classes('!text-brand-700'))
+      const highlighted = menu.findAll('a[aria-current="page"]')
       expect(highlighted.map((a) => a.text())).toEqual([label])
     }
   })
