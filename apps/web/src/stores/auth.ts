@@ -101,7 +101,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function handleAuthFailure(): Promise<void> {
-    clearSession()
+    changeSession(null)
     // Imported lazily because the router's guards depend on this store.
     const { router } = await import('../router')
     // A failure that arrives once on the login page must not nest another redirect.

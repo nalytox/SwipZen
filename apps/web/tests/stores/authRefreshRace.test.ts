@@ -114,3 +114,29 @@ it('si otra pestaña cambió de cuenta, cierra esta sesión y no repite la petic
   expect(store.isAuthenticated).toBe(false)
   await vi.waitFor(() => expect(push).toHaveBeenCalledOnce())
 })
+
+it('cuando la sesión se vence, sus peticiones pendientes no se repiten con otra cuenta', async () => {
+  const late = deferred<Response>()
+  const refreshAnswers = [json(401, {}), json(200, { accessToken: 'eva-1', user })]
+  const lateTokens: (string | null)[] = []
+  fetchMock.mockImplementation(async (url, init) => {
+    const path = String(url)
+    if (path.endsWith('/auth/login')) return json(200, { accessToken: 'ana-1', user })
+    if (path.endsWith('/auth/refresh')) return refreshAnswers.shift() ?? json(500, {})
+    if (!path.endsWith('/late')) return json(401, {})
+    lateTokens.push(new Headers(init?.headers).get('Authorization'))
+    return lateTokens.length === 1 ? late.promise : json(200, { ok: true })
+  })
+  const store = useAuthStore()
+  await store.login({ email: 'ana@example.com', password: 'secreta123' })
+
+  const lateRequest = apiFetch('/late', { method: 'POST' }).then(
+    () => 'enviada',
+    () => 'rechazada',
+  )
+  await expect(apiFetch('/first')).rejects.toMatchObject({ status: 401 })
+  late.resolve(json(401, {}))
+
+  await expect(lateRequest).resolves.toBe('rechazada')
+  expect(lateTokens).toEqual(['Bearer ana-1'])
+})
