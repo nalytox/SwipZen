@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import EmptyState from '../../../components/ui/EmptyState.vue'
+import LinkButton from '../LinkButton.vue'
+</script>
+
+<template>
+  <EmptyState
+    title="No encontramos esta oferta"
+    description="Puede que ya no esté publicada o que el enlace esté incompleto."
+  >
+    <LinkButton :to="{ name: 'candidate.home' }">Volver al mazo</LinkButton>
+  </EmptyState>
+</template>
