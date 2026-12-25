@@ -56,7 +56,7 @@ void load()
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-    <header ref="header" class="flex min-h-12 items-center justify-between gap-3">
+    <header ref="header" class="flex min-h-12 items-center justify-between gap-2">
       <h1 class="text-2xl font-bold text-ink">Perfil de empresa</h1>
       <AppButton
         v-if="profile && !editing"
@@ -64,7 +64,7 @@ void load()
         class="shrink-0"
         @click="editing = true"
       >
-        <!-- One text node: the button puts a gap between its children. -->
+        <!-- In one span, because the button leaves a gap between its children. -->
         <span>Editar<span class="max-[26rem]:sr-only"> perfil</span></span>
       </AppButton>
     </header>
@@ -118,7 +118,7 @@ void load()
               >{{ profile.website }}</a
             >
           </dd>
-          <dd v-else class="text-ink-muted">Sin completar</dd>
+          <dd v-else class="text-ink">Sin completar</dd>
         </dl>
       </section>
 
@@ -130,7 +130,7 @@ void load()
         <dl class="mt-4 flex flex-col gap-3">
           <div v-for="{ label, value } in contact" :key="label">
             <dt class="text-sm text-ink-muted">{{ label }}</dt>
-            <dd class="wrap-anywhere" :class="value ? 'font-semibold text-ink' : 'text-ink-muted'">
+            <dd class="wrap-anywhere text-ink" :class="{ 'font-semibold': value }">
               {{ value ?? 'Sin completar' }}
             </dd>
           </div>

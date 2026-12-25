@@ -132,7 +132,9 @@ async function submit() {
       <AppButton v-if="profile" variant="secondary" :disabled="submitting" @click="emit('cancel')">
         Cancelar
       </AppButton>
-      <AppButton type="submit" :loading="submitting">Guardar perfil</AppButton>
+      <AppButton type="submit" :loading="submitting" class="whitespace-nowrap">
+        Guardar perfil
+      </AppButton>
     </div>
     <p v-if="!profile" class="text-sm text-ink-muted sm:text-right">
       Al guardar podrás subir el logo.
