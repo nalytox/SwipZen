@@ -4,6 +4,23 @@ Rutas bajo `/api/v1/employers`. `EmployerProfileInput` y `EmployerProfile` está
 
 El contacto de la empresa (`contactEmail` y `phone`) solo sale en las respuestas de `/employers/me` y `/employers/me/logo`. Es el que ella escribió en su perfil: si lo deja vacío va en null, nunca con el email de su cuenta (D-020).
 
+## Perfil
+
+`EmployerProfileInput` es el body del `PUT`:
+
+| Campo | Obligatorio | Regla |
+|---|---|---|
+| `companyName` | Sí | Hasta 120 caracteres |
+| `description` | No | Hasta 2000 caracteres |
+| `city`, `country` | No | Hasta 100 caracteres cada uno |
+| `contactEmail` | No | Un email |
+| `phone` | No | De 8 a 20 caracteres entre dígitos, espacios, guiones y paréntesis, con al menos 8 dígitos y un `+` opcional al inicio |
+| `website` | No | Dirección completa, con `http://` o `https://`, hasta 300 caracteres |
+
+Una cuenta que aún no llena su perfil recibe 404 con el mensaje "Completa el perfil de tu empresa.", tanto al pedirlo como al subir el logo.
+
+## Endpoints
+
 ### GET /employers/me
 - Rol: EMPLOYER
 - 200: `EmployerProfile`
@@ -33,7 +50,7 @@ HTTP/1.1 200 OK
 
 ### PUT /employers/me
 - Rol: EMPLOYER
-- Body: `EmployerProfileInput`. Solo `companyName` es obligatorio
+- Body: `EmployerProfileInput`
 - 200: `EmployerProfile`, también la primera vez, que es cuando nace el perfil (D-022)
 - Errores: 400 VALIDATION_ERROR · 401 UNAUTHENTICATED · 403 FORBIDDEN
 - Reemplaza el perfil completo: un campo que no llega, o que llega vacío, queda en null.
