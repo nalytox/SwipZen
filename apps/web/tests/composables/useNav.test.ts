@@ -26,10 +26,10 @@ const routes: RouteRecordRaw[] = [
       },
       { path: 'oculta', name: 'candidate.hidden', component: Empty },
       {
-        path: 'mazo',
+        path: 'explorar',
         name: 'candidate.feed',
         component: Empty,
-        meta: { nav: { label: 'Mazo', icon: 'explore', order: 2 } },
+        meta: { nav: { label: 'Explorar', icon: 'explore', order: 2 } },
       },
     ],
   },
@@ -67,7 +67,7 @@ describe('useNav', () => {
   it('devuelve las rutas del rol con nav, ordenadas por order', () => {
     expect(navFor('CANDIDATE')).toEqual([
       { name: 'candidate.home', label: 'Inicio', icon: 'jobs' },
-      { name: 'candidate.feed', label: 'Mazo', icon: 'explore' },
+      { name: 'candidate.feed', label: 'Explorar', icon: 'explore' },
       { name: 'candidate.profile', label: 'Perfil', icon: 'profile' },
     ])
   })

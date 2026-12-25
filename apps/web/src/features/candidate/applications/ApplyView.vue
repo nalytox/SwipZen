@@ -13,7 +13,7 @@ const offer = computed(() => findSampleOffer(props.id))
 <template>
   <CandidatePage
     title="Postular"
-    :description="offer ? `${offer.title} · ${offer.companyName}` : undefined"
+    :description="offer ? `${offer.title}, en ${offer.companyName}` : undefined"
   >
     <!-- The key drops the answers of the previous offer if only the id in the URL changes. -->
     <ApplyWizard v-if="offer" :key="offer.id" :offer="offer" />

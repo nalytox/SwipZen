@@ -47,7 +47,7 @@ const pending = computed(() =>
     </EmptyState>
     <!-- Without height, so it takes none from the card. On a short phone it is further down. -->
     <div class="h-0">
-      <SampleNotice class="max-lg:pb-menu" />
+      <SampleNotice class="pt-3 max-lg:pb-menu" />
     </div>
   </div>
 </template>

@@ -8,22 +8,20 @@ export const MODALITY_LABELS: Record<Modality, string> = {
   REMOTE: 'Remoto',
 }
 
+// Latin American Spanish groups with commas, and in Chile "1,800" reads as one point eight.
+const amount = new Intl.NumberFormat('es-CL')
+
 export function formatSalary({
   salaryMin,
   salaryMax,
   salaryCurrency,
 }: Pick<JobOfferCard, 'salaryMin' | 'salaryMax' | 'salaryCurrency'>): string {
   if (!salaryCurrency || (salaryMin === null && salaryMax === null)) return 'Sueldo a convenir'
-  const money = new Intl.NumberFormat(LOCALE, {
-    style: 'currency',
-    currency: salaryCurrency,
-    maximumFractionDigits: 0,
-  })
-  if (salaryMin !== null && salaryMax !== null) {
-    return `${money.format(salaryMin)} – ${money.format(salaryMax)}`
-  }
-  if (salaryMin !== null) return `Desde ${money.format(salaryMin)}`
-  return `Hasta ${money.format(salaryMax ?? 0)}`
+  const symbol = salaryCurrency === 'CLP' ? '$' : `${salaryCurrency}\u00a0`
+  if (salaryMin === null) return `Hasta ${symbol}${amount.format(salaryMax ?? 0)}`
+  const from = `${symbol}${amount.format(salaryMin)}`
+  if (salaryMax === null) return `Desde ${from}`
+  return salaryMax === salaryMin ? from : `${from} a ${amount.format(salaryMax)}`
 }
 
 export function formatDate(datetime: string): string {
