@@ -110,12 +110,7 @@ defineExpose({
 </script>
 
 <template>
-  <section
-    ref="root"
-    :aria-label="label"
-    class="flex w-full flex-col items-center gap-6"
-    @keydown="onKeydown"
-  >
+  <section ref="root" :aria-label="label" class="flex w-full flex-col gap-5" @keydown="onKeydown">
     <template v-if="current">
       <div ref="stage" class="grid w-full">
         <div
@@ -123,9 +118,13 @@ defineExpose({
           :key="next.id"
           aria-hidden="true"
           inert
-          class="pointer-events-none col-start-1 row-start-1 translate-y-3 scale-[0.95] opacity-70"
+          class="pointer-events-none relative col-start-1 row-start-1 translate-y-2.5"
         >
           <slot name="card" :item="next" />
+          <span
+            class="absolute inset-0 bg-brand-200/90 transition-opacity duration-250 motion-reduce:transition-none"
+            :class="{ 'opacity-0': leaving }"
+          />
         </div>
         <SwipeCard
           ref="card"
@@ -149,26 +148,29 @@ defineExpose({
         }}».
       </p>
 
-      <div class="flex items-center justify-center gap-10">
+      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. -->
+      <div
+        class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mt-1 grid grid-cols-2 md:static"
+      >
         <button
           type="button"
-          :aria-label="rejectLabel"
-          :title="rejectLabel"
-          class="grid size-16 place-items-center rounded-full border border-line bg-surface-raised text-reject shadow-card transition hover:bg-reject-soft active:scale-95 motion-reduce:transition-none"
+          data-decision="reject"
+          class="flex min-h-14 items-center justify-center gap-1.5 bg-surface-raised px-2 text-base font-semibold text-ink hover:bg-brand-50"
           @keydown.enter="ignoreRepeat"
           @click="card?.swipe('left')"
         >
-          <AppIcon name="close" :size="30" />
+          <AppIcon name="close" :size="18" />
+          {{ rejectLabel }}
         </button>
         <button
           type="button"
-          :aria-label="acceptLabel"
-          :title="acceptLabel"
-          class="grid size-16 place-items-center rounded-full bg-accept text-white shadow-card transition hover:brightness-95 active:scale-95 motion-reduce:transition-none"
+          data-decision="accept"
+          class="relative flex min-h-14 items-center justify-center gap-1.5 bg-brand-700 px-2 text-base font-semibold text-white before:absolute before:inset-y-0 before:-left-1.5 before:w-3 before:bg-brand-300 before:mix-blend-multiply hover:bg-brand-800"
           @keydown.enter="ignoreRepeat"
           @click="card?.swipe('right')"
         >
-          <AppIcon name="check" :size="30" />
+          <AppIcon name="check" :size="18" />
+          {{ acceptLabel }}
         </button>
       </div>
     </template>

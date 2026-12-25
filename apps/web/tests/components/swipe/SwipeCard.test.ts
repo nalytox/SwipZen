@@ -31,13 +31,13 @@ describe('SwipeCard', () => {
     expect(wrapper.text()).toContain('Contenido')
   })
 
-  it('al arrastrar a la derecha mueve, rota y muestra la pista "Me interesa"', async () => {
+  it('al arrastrar a la derecha se mueve sin girar y muestra la pista "Me interesa"', async () => {
     const wrapper = mountCard()
 
     await drag(wrapper, 80)
 
     expect(wrapper.attributes('style')).toContain('translateX(80px)')
-    expect(wrapper.attributes('style')).toContain('rotate(')
+    expect(wrapper.attributes('style')).not.toContain('rotate(')
     expect(wrapper.get('[data-hint="accept"]').attributes('style')).not.toContain('opacity: 0;')
     expect(wrapper.get('[data-hint="reject"]').attributes('style')).toContain('opacity: 0;')
   })

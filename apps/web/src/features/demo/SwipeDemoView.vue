@@ -2,7 +2,6 @@
 import { nextTick, ref, useTemplateRef } from 'vue'
 import SwipeDeck from '../../components/swipe/SwipeDeck.vue'
 import AppButton from '../../components/ui/AppButton.vue'
-import AppIcon from '../../components/ui/AppIcon.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
 import OfferCard from '../candidate/deck/OfferCard.vue'
 import { DEMO_OFFERS } from './demoOffers'
@@ -23,15 +22,8 @@ async function restart() {
 <template>
   <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 bg-surface px-4 pt-6 pb-10">
     <header class="flex items-end justify-between gap-4">
-      <div>
-        <p class="text-xs font-semibold tracking-wider text-brand-600 uppercase">Demo del mazo</p>
-        <h1 class="text-2xl font-bold text-ink">Ofertas para ti</h1>
-      </div>
-      <p
-        class="flex shrink-0 items-center gap-1.5 rounded-full bg-accept-soft px-3 py-1.5 text-sm font-semibold text-accept"
-        aria-live="polite"
-      >
-        <AppIcon name="heart" :size="16" />
+      <h1 class="text-2xl font-bold text-ink">Demo del mazo</h1>
+      <p class="shrink-0 text-sm font-semibold text-ink" aria-live="polite">
         Te interesan: {{ liked }}
       </p>
     </header>
@@ -50,13 +42,6 @@ async function restart() {
           title="No quedan ofertas"
           description="Ya revisaste todo el mazo de demostración. Puedes empezar de nuevo."
         >
-          <template #icon>
-            <span
-              class="mb-2 grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600"
-            >
-              <AppIcon name="cards" :size="28" />
-            </span>
-          </template>
           <AppButton @click="restart">Reiniciar</AppButton>
         </EmptyState>
       </template>

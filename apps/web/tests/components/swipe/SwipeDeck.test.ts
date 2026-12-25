@@ -61,7 +61,7 @@ describe('SwipeDeck', () => {
   it('el botón ✓ emite swipe-right con el primer ítem y muestra el segundo', async () => {
     const wrapper = mountDeck()
 
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
 
     expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
     expect(topCard(wrapper).text()).toContain('Segunda')
@@ -70,7 +70,7 @@ describe('SwipeDeck', () => {
   it('el botón ✗ emite swipe-left con el ítem de arriba', async () => {
     const wrapper = mountDeck()
 
-    await wrapper.get('button[aria-label="No me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
 
     expect(wrapper.emitted('swipe-left')).toEqual([[items[0]]])
     expect(wrapper.emitted('swipe-right')).toBeUndefined()
@@ -79,8 +79,8 @@ describe('SwipeDeck', () => {
   it('al acabarse emite empty y muestra el estado vacío', async () => {
     const wrapper = mountDeck()
 
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
-    await wrapper.get('button[aria-label="No me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
 
     expect(wrapper.emitted('empty')).toHaveLength(1)
     expect(wrapper.find('[data-swipe-card]').exists()).toBe(false)
@@ -97,10 +97,10 @@ describe('SwipeDeck', () => {
   it('permite cambiar las etiquetas de los botones', async () => {
     const wrapper = mountDeck({ acceptLabel: 'Aceptar', rejectLabel: 'Rechazar' })
 
-    await wrapper.get('button[aria-label="Rechazar"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
 
     expect(wrapper.emitted('swipe-left')).toEqual([[items[0]]])
-    expect(wrapper.find('button[aria-label="Aceptar"]').exists()).toBe(true)
+    expect(wrapper.get('[data-decision="accept"]').text()).toBe('Aceptar')
   })
 
   it('con el teclado deja el foco en la nueva tarjeta de arriba', async () => {
@@ -126,7 +126,7 @@ describe('SwipeDeck', () => {
 
   it('no repite una tarjeta ya decidida cuando llega un arreglo nuevo con los mismos ítems', async () => {
     const wrapper = mountDeck()
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
 
     await wrapper.setProps({ items: [...items] })
 
@@ -135,7 +135,7 @@ describe('SwipeDeck', () => {
 
   it('conserva la posición cuando se agregan ítems al final', async () => {
     const wrapper = mountDeck()
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
 
     await wrapper.setProps({ items: [...items, { id: 'c', title: 'Tercera' }] })
 
@@ -144,8 +144,8 @@ describe('SwipeDeck', () => {
 
   it('al agotarse, mostrar ítems agregados al final sigue desde el primero nuevo', async () => {
     const wrapper = mountDeck()
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
 
     await wrapper.setProps({ items: [...items, { id: 'c', title: 'Tercera' }] })
 
@@ -154,7 +154,7 @@ describe('SwipeDeck', () => {
 
   it('vuelve al inicio cuando la lista se reemplaza por otra distinta', async () => {
     const wrapper = mountDeck()
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
 
     const other: Item[] = [
       { id: 'x', title: 'Otra' },
@@ -170,7 +170,7 @@ describe('SwipeDeck', () => {
     vi.useFakeTimers()
     const wrapper = mountDeck()
 
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
     expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
     expect(topCard(wrapper).text()).toContain('Primera')
     expect(topCard(wrapper).attributes('style')).toContain('opacity: 0')
@@ -187,7 +187,7 @@ describe('SwipeDeck', () => {
     const onSwipeRight = vi.fn()
     const wrapper = mountDeck({ onSwipeRight })
 
-    await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
     wrapper.unmount()
     await vi.runAllTimersAsync()
 
@@ -196,7 +196,7 @@ describe('SwipeDeck', () => {
 
   it('mantener Enter apretado en un botón decide una sola vez', async () => {
     const wrapper = mountDeck()
-    const accept = wrapper.get('button[aria-label="Me interesa"]').element
+    const accept = wrapper.get('[data-decision="accept"]').element
 
     const press = (repeat: boolean) => {
       const event = new KeyboardEvent('keydown', { key: 'Enter', repeat, cancelable: true })
@@ -222,7 +222,7 @@ describe('SwipeDeck', () => {
           onDecision(list, item)
         },
       })
-      const accept = () => wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+      const accept = () => wrapper.get('[data-decision="accept"]').trigger('click')
       return { wrapper, list, decisions, accept }
     }
 
@@ -345,8 +345,8 @@ describe('SwipeDeck', () => {
     }
 
     it.each([
-      ['✓', 'button[aria-label="Me interesa"]'],
-      ['✗', 'button[aria-label="No me interesa"]'],
+      ['✓', '[data-decision="accept"]'],
+      ['✗', '[data-decision="reject"]'],
       ['contenido sin controles', '[data-swipe-card] .scroll'],
     ])('desde %s decide la dirección de la flecha, una sola vez', (_case, selector) => {
       const wrapper = mountWithContent()
@@ -368,10 +368,10 @@ describe('SwipeDeck', () => {
 
     it('desde un botón conserva el foco para seguir decidiendo', async () => {
       const wrapper = mountWithContent()
-      const accept = wrapper.get('button[aria-label="Me interesa"]').element as HTMLElement
+      const accept = wrapper.get('[data-decision="accept"]').element as HTMLElement
       accept.focus()
 
-      press(wrapper, 'button[aria-label="Me interesa"]', { key: 'ArrowLeft' })
+      press(wrapper, '[data-decision="accept"]', { key: 'ArrowLeft' })
       await nextTick()
       await nextTick()
 
@@ -396,7 +396,7 @@ describe('SwipeDeck', () => {
       (init) => {
         const wrapper = mountWithContent()
 
-        press(wrapper, 'button[aria-label="Me interesa"]', init)
+        press(wrapper, '[data-decision="accept"]', init)
 
         expect(wrapper.emitted('swipe-right')).toBeUndefined()
       },
