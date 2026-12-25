@@ -6,7 +6,7 @@ Dueño: Arnaldo González (@nalytox). Solo el orquestador de B edita este archiv
 
 ## Etapa actual
 
-Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un PR cada una; sus pantallas esperan a E1.3 y van en otro. Sigue la API de B2.3, que depende de B2.2.
+Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un PR cada una, y la pantalla en otro. La de B2.1 está lista. Sigue el formulario de B2.2 y después B2.3.
 
 ## Tarjetas
 
@@ -15,7 +15,7 @@ Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un 
 | E1.0 | Fusionada | feat/e1.0-monorepo | [#1](https://github.com/nalytox/SwipZen/pull/1) |
 | E1.1 | Fusionada | feat/e1.1-api-base | [#4](https://github.com/nalytox/SwipZen/pull/4) |
 | D-024, refresh token repetido (`chore(shared)`) | Fusionada | chore/shared-deteccion-refresh | [#6](https://github.com/nalytox/SwipZen/pull/6) |
-| B2.1 | API en revisión (PR abierto). Pantalla en curso: terminada, falta abrir su PR | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8) |
+| B2.1 | En revisión (PR abierto): la API y, después, la pantalla | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#12](https://github.com/nalytox/SwipZen/pull/12) |
 | B2.2 | API en revisión (PR abierto). Formulario bloqueado por E1.3 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
 | B2.3 | Bloqueada por B2.2 (API) y E1.3 (panel) | | |
 
@@ -47,12 +47,13 @@ Los seis quedaron como los pediste. Están en C-05, C-06 y `docs/api/auth.md`. L
 
 ## Decisiones pendientes
 
-- **Categorías de las ofertas.** `category` es texto libre, y A2.3 filtra el mazo por ese campo: "Tecnología", "tecnología" y "Tecnologia" quedan como tres categorías distintas. Propuesta: una lista fija en `common`, con un `chore(shared)`. Hay que decidirla antes de A2.3 y del formulario de B2.2.
+Ninguna. Las categorías de las ofertas quedan con la lista fija del [#10](https://github.com/nalytox/SwipZen/pull/10).
 
 ## Notas
 
 - Para B2.3: al eliminar una oferta hay que borrar también su imagen, porque `JOB_IMAGE` es pública. El logo de B2.1 ya borra el anterior al reemplazarlo.
 - Propuesta de `chore(shared)`, de lo que apareció en B2.1: un nombre de archivo con un carácter nulo da 500 en cualquier subida; un email inválido responde "Inválido dirección de correo electrónico" (texto de Zod); las subidas no tienen límite por cuenta; y las imágenes públicas conservan sus metadatos (una foto de celular puede traer la ubicación) y no tienen tope de píxeles.
+- Propuesta de `chore(shared)`: al rechazar un archivo, `useUpload` dice lo mismo para el CV y para el logo, y el aviso por tamaño llega recién cuando terminó de subir. Con los límites de cada tipo en `common`, la web puede avisar antes y con el texto que corresponde.
 - Propuesta de `chore(shared)`: índice único en `token_hash` de `password_reset_tokens` y borrar las filas vencidas de las dos tablas de tokens. Con pocos usuarios no se nota. El refresh ya busca por clave primaria (D-024).
 - Pendiente de E1.1: un login con la contraseña antigua que se cruza con restablecerla deja una sesión abierta, y D-023 promete cerrarlas todas. Hay que crear la sesión solo si la contraseña no cambió entre medio.
 - Cada worktree puede tener su base de test con `DATABASE_URL_TEST` en su `.env`: si no existe, se crea sola. Los tests de la API se corren desde `apps/api` o con `npm test`.
