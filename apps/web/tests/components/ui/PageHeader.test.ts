@@ -22,6 +22,15 @@ describe('PageHeader', () => {
     ).toBe(false)
   })
 
+  it.each([
+    ['crece en escritorio', false, true],
+    ['con compact queda igual', true, false],
+  ])('el título %s', (_case, compact, grows) => {
+    const title = mount(PageHeader, { props: { title: 'Ofertas', compact } }).get('h1')
+
+    expect(title.classes().some((name) => name.startsWith('lg:text-'))).toBe(grows)
+  })
+
   it('una pantalla puede llevar el foco al título', () => {
     const wrapper = mount(PageHeader, { props: { title: 'Matches' }, attachTo: document.body })
     const title = wrapper.get('h1').element

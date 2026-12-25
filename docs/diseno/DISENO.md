@@ -36,6 +36,7 @@ Stack Sans Headline en títulos y Stack Sans Text en lo demás (`@fontsource-var
 |---|---|---|---|
 | Cargo en la tarjeta | Headline 600 | 46 / 0.98 | -0.027em |
 | Título de pantalla | Headline 600 | 32 / 1.05 | -0.023em |
+| Título de pantalla en escritorio, salvo donde va la tarjeta | Headline 600 | 58 / 1 | -0.028em |
 | Título de bloque | Headline 600 | 28 / 1.06 | -0.02em |
 | Título de sección, sueldo | Headline 550 | 19 / 1.2 | -0.012em |
 | Texto y botones | Text 400, y 550 para destacar | 16 / 1.45 | |
