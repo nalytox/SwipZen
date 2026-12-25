@@ -62,7 +62,7 @@ async function submit() {
 
     <RouterLink
       :to="{ name: 'auth.login' }"
-      class="self-center rounded text-sm font-semibold text-brand-700 hover:underline"
+      class="self-center text-sm font-semibold text-brand-700 hover:underline"
     >
       Volver a ingresar
     </RouterLink>

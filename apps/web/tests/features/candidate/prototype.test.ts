@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { useToast } from '../../../src/composables/useToast'
+import { formatSalary } from '../../../src/features/candidate/format'
 import {
   SAMPLE_APPLICATIONS,
   SAMPLE_DECK,
@@ -108,6 +109,15 @@ describe('pantallas del candidato', () => {
 
 describe('mazo', () => {
   const detailLink = (wrapper: Wrapper) => wrapper.get('[data-swipe-card] a').attributes('href')
+
+  it('la tarjeta dice el cargo, la empresa y el sueldo', async () => {
+    const { wrapper } = await open('/candidato')
+    const offer = SAMPLE_DECK[0]!
+
+    for (const text of [offer.title, offer.companyName, formatSalary(offer)]) {
+      expect(wrapper.get('[data-swipe-card]').text()).toContain(text)
+    }
+  })
 
   it('"Ver detalle" sigue a la oferta que está arriba', async () => {
     const { wrapper } = await open('/candidato')

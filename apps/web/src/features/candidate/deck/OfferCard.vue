@@ -8,7 +8,7 @@ defineProps<{ offer: JobOfferCard }>()
 
 <template>
   <article class="sheet h-full">
-    <PaperEmblem :seed="offer.companyName" class="h-[clamp(9rem,25dvh,14rem)] w-full" />
+    <PaperEmblem :seed="offer.companyName" class="h-[clamp(9rem,25svh,14rem)] w-full" />
 
     <div class="px-5 pt-5 pb-6">
       <h2 class="text-xl font-bold text-ink">{{ offer.title }}</h2>

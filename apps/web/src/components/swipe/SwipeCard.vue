@@ -70,7 +70,7 @@ defineExpose({
     data-swipe-card
     role="group"
     tabindex="0"
-    class="group relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
+    class="relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
     :class="{
       'transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none':
         !isDragging,
@@ -79,9 +79,8 @@ defineExpose({
     @dragstart.prevent
   >
     <slot />
-    <!-- Saying yes slides your sheet over the card: the more you drag, the more they overlap.
-         Saying no takes the color away. Both grow from nothing, so at rest they add no width to the
-         page. The label travels on the edge that moves. -->
+    <!-- Yes: your sheet slides over the card. No: the card loses its color. Both start with no width,
+         so at rest they do not widen the page. -->
     <span
       data-hint="accept"
       aria-hidden="true"

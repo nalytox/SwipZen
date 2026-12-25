@@ -33,6 +33,21 @@ describe('StatusBadge', () => {
     expect(new Set(drawings).size).toBe(APPLICATION_STATUSES.length)
   })
 
+  it.each(['CANDIDATE', 'EMPLOYER'] as const)(
+    '%s: aceptada junta los papeles y solo el Match los cruza',
+    (audience) => {
+      const overlap = (status: ApplicationStatus) => {
+        const sheets = mount(StatusBadge, { props: { status, audience } }).findAll('rect')
+        expect(sheets).toHaveLength(2)
+        const [yours, theirs] = sheets.map((sheet) => Number(sheet.attributes('x')))
+        return yours! + Number(sheets[0]!.attributes('width')) - theirs!
+      }
+      expect(overlap('PENDING')).toBeLessThan(0)
+      expect(overlap('ACCEPTED')).toBe(0)
+      expect(overlap('MATCH')).toBeGreaterThan(0)
+    },
+  )
+
   it('en una pendiente, cada parte ve puesto el papel de quien postuló', () => {
     const drawing = (audience: 'CANDIDATE' | 'EMPLOYER') =>
       mount(StatusBadge, { props: { status: 'PENDING', audience } })

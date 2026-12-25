@@ -78,7 +78,7 @@ async function submit() {
         class="flex flex-col gap-2"
         :aria-describedby="errors.role ? 'register-role-error' : undefined"
       >
-        <legend class="mb-1.5 text-sm font-medium text-ink">¿Qué buscas?</legend>
+        <legend class="mb-1.5 text-sm font-semibold text-ink">¿Qué buscas?</legend>
         <div class="grid grid-cols-2 gap-3">
           <label
             v-for="option in ROLE_OPTIONS"
@@ -124,10 +124,7 @@ async function submit() {
 
     <p class="text-center text-sm text-ink-muted">
       ¿Ya tienes cuenta?
-      <RouterLink
-        :to="{ name: 'auth.login' }"
-        class="rounded font-semibold text-brand-700 hover:underline"
-      >
+      <RouterLink :to="{ name: 'auth.login' }" class="font-semibold text-brand-700 hover:underline">
         Ingresar
       </RouterLink>
     </p>
