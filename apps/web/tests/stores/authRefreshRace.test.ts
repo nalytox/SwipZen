@@ -20,6 +20,7 @@ const fetchMock = vi.fn<typeof fetch>()
 
 beforeEach(() => {
   setActivePinia(createPinia())
+  fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -53,3 +54,37 @@ it('un 401 de la sesión nueva pide su propio refresh aunque el anterior siga en
   await oldRequest
   expect(store.accessToken).toBe('new-2')
 })
+
+it.each(['antes', 'después'])(
+  'no repite con la cuenta nueva una petición de la sesión anterior (401 %s del ingreso)',
+  async (moment) => {
+    const oldAnswer = deferred<Response>()
+    const oldRefresh = deferred<Response>()
+    const sentTokens: (string | null)[] = []
+    fetchMock.mockImplementation(async (url, init) => {
+      const path = String(url)
+      if (path.endsWith('/auth/login')) return json(200, { accessToken: 'new-1', user })
+      if (path.endsWith('/auth/refresh')) return oldRefresh.promise
+      sentTokens.push(new Headers(init?.headers).get('Authorization'))
+      return sentTokens.length === 1 ? oldAnswer.promise : json(200, { ok: true })
+    })
+    const store = useAuthStore()
+    store.accessToken = 'old'
+
+    const oldRequest = apiFetch('/things', { method: 'POST' }).then(
+      () => 'enviada',
+      () => 'rechazada',
+    )
+    if (moment === 'antes') {
+      oldAnswer.resolve(json(401, {}))
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    }
+    await store.login({ email: 'ana@example.com', password: 'secreta123' })
+    oldAnswer.resolve(json(401, {}))
+    oldRefresh.resolve(json(401, {}))
+
+    await expect(oldRequest).resolves.toBe('rechazada')
+    expect(sentTokens).toEqual(['Bearer old'])
+    expect(store.accessToken).toBe('new-1')
+  },
+)

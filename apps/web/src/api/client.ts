@@ -35,6 +35,7 @@ export interface ApiFetchOptions<T> {
 
 let authHandlers: AuthHandlers | null = null
 let refreshInFlight: Promise<boolean> | null = null
+let sessionCount = 0
 
 export function configureAuth(handlers: AuthHandlers): void {
   authHandlers = handlers
@@ -49,12 +50,16 @@ export function fileUrl(id: string): string {
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions<T> = {}): Promise<T> {
+  const session = sessionCount
   let response = await send(path, options)
 
   // /auth/* answers 401 for bad credentials or a dead refresh token: refreshing there would loop.
   if (response.status === 401 && authHandlers && !path.startsWith('/auth/')) {
     const handlers = authHandlers
+    // Sending it again now would run it on the account that signed in meanwhile.
+    if (session !== sessionCount) throw await toApiError(response)
     const refreshed = await sharedRefresh(handlers)
+    if (session !== sessionCount) throw await toApiError(response)
     if (!refreshed) {
       handlers.onAuthFailure()
       throw await toApiError(response)
@@ -74,7 +79,9 @@ export function getAuthToken(): string | null {
 export async function recoverFromUnauthorized(): Promise<boolean> {
   if (!authHandlers) return false
   const handlers = authHandlers
+  const session = sessionCount
   const refreshed = await sharedRefresh(handlers)
+  if (session !== sessionCount) return false
   if (!refreshed) handlers.onAuthFailure()
   return refreshed
 }
@@ -89,8 +96,9 @@ function sharedRefresh(handlers: AuthHandlers): Promise<boolean> {
   return attempt
 }
 
-// For when the session changes: a 401 of the new session must not wait for the old one's refresh.
-export function forgetRefresh(): void {
+// Call it on login, register and logout: what was running belongs to the previous session.
+export function startNewSession(): void {
+  sessionCount++
   refreshInFlight = null
 }
 

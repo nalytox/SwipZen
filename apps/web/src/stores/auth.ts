@@ -8,7 +8,7 @@ import type {
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authApi from '../api/auth'
-import { ApiRequestError, configureAuth, forgetRefresh } from '../api/client'
+import { ApiRequestError, configureAuth, startNewSession } from '../api/client'
 import { LOGIN_PATH } from '../router/guards'
 
 function isUnauthorized(error: unknown): boolean {
@@ -41,7 +41,7 @@ export const useAuthStore = defineStore('auth', () => {
   function changeSession(session: AuthResponse | null): void {
     sessionEpoch++
     refreshInFlight = null
-    forgetRefresh()
+    startNewSession()
     if (session) setSession(session)
     else clearSession()
   }
