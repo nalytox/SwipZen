@@ -89,10 +89,10 @@
 - `AppModal` — mismo comportamiento, foco incluido. Panel blanco, redondo arriba en el teléfono y entero desde `sm`; el botón de cerrar es el texto "Cerrar".
 - `ToastHost` — bloque en tinta, o en rojo si es error; "Cerrar" en texto, con nombre "Cerrar aviso".
 
-- [ ] **Step 1:** los tests de cada pieza, primero los que fallan: qué rinde cada `tone` y `variant`, las diez frases de `StatusLine`, radios y error de `ChoiceGroup`, botones dentro y fuera de `SplitCard`, campo con error. `contrast.test.ts` mide los pares nuevos: `ink` sobre `lilac`, `lilac-50`, `lilac-100` y `white`; `ink-muted` sobre `white` y `lilac-50`; `white` sobre `ink` y `danger`; `danger` sobre `lilac-50` y `white`; los cuatro botones en cada estado; y `dim` contra `lilac-50` a 3:1, que es la línea del campo.
-- [ ] **Step 2:** código, hasta que pasen. En este punto las pantallas todavía no calzan: eso es del Task 3.
-- [ ] **Step 3:** compara cada pieza con `docs/diseno/comun/04-sistema.webp` en un navegador, con una página temporal que no se commitea.
-- [ ] **Step 4:** commits `chore(shared): tokens y letra del diseño dos mitades [D-027]` y `chore(shared): piezas del kit en dos mitades [D-027]`.
+- [x] **Step 1:** los tests de cada pieza, primero los que fallan: qué rinde cada `tone` y `variant`, las diez frases de `StatusLine`, radios y error de `ChoiceGroup`, botones dentro y fuera de `SplitCard`, campo con error. `contrast.test.ts` mide los pares nuevos: `ink` sobre `lilac`, `lilac-50`, `lilac-100` y `white`; `ink-muted` sobre `white` y `lilac-50`; `white` sobre `ink` y `danger`; `danger` sobre `lilac-50` y `white`; los cuatro botones en cada estado; y `dim` contra `lilac-50` a 3:1, que es la línea del campo.
+- [x] **Step 2:** código, hasta que pasen. En este punto las pantallas todavía no calzan: eso es del Task 3.
+- [x] **Step 3:** compara cada pieza con `docs/diseno/comun/04-sistema.webp` en un navegador, con una página temporal que no se commitea.
+- [x] **Step 4:** commits `chore(shared): tokens y letra del diseño dos mitades [D-027]` y `chore(shared): piezas del kit en dos mitades [D-027]`.
 
 ### Task 2: la tarjeta y el gesto
 
@@ -113,9 +113,9 @@
 - `OfferCard` y `ApplicantCard` siguen las láminas `candidato/01` y `empresa/03`: empresa u oficio, título, datos y resumen, con "Ver detalle" abajo a la derecha. `OfferCard` no lleva imagen todavía. Los datos se leen como frase: "Híbrido en Rancagua", "Contrato indefinido".
 - La demo pasa a `/demo/explorar`, con "Volver a empezar" al final.
 
-- [ ] **Step 1: tests que fallan.** `titleSize` en sus bordes (12, 13, 15 y 16 letras; 40, 41, 70 y 71 en total). Con relojes falsos: al soltar pasado el umbral, `swipe` sale al tiro y `gone` a los 840 ms a la derecha y 280 a la izquierda; una segunda flecha en medio no decide otra vez; a los 92 px la tarjeta queda en el calce y no en 92; con movimiento reducido, todo inmediato. En `swipe-demo.spec.ts`, los escenarios que ya están, con los textos nuevos, más: en 375 × 812 la tarjeta mide 343 × 536 y las mitades 152 × 76; en 375 × 667, 360 × 640 y 320 × 568 los dos botones quedan enteros sobre el borde de abajo sin bajar la página; al llegar al calce, los centros de las dos mitades coinciden con 1 px de tolerancia.
-- [ ] **Step 2:** código hasta que pasen, sin tocar lo que esos archivos ya cuidan: foco que sigue a la tarjeta, flechas desde cualquier parte del mazo, Enter sostenido, captura del puntero, enlace dentro de la tarjeta.
-- [ ] **Step 3:** commit `chore(shared): tarjeta y gesto en dos mitades [D-027]`.
+- [x] **Step 1: tests que fallan.** `titleSize` en sus bordes (12, 13, 15 y 16 letras; 40, 41, 70 y 71 en total). Con relojes falsos: al soltar pasado el umbral, `swipe` sale al tiro y `gone` a los 840 ms a la derecha y 280 a la izquierda; una segunda flecha en medio no decide otra vez; a los 92 px la tarjeta queda en el calce y no en 92; con movimiento reducido, todo inmediato. En `swipe-demo.spec.ts`, los escenarios que ya están, con los textos nuevos, más: en 375 × 812 la tarjeta mide 343 × 536 y las mitades 152 × 76; en 375 × 667, 360 × 640 y 320 × 568 los dos botones quedan enteros sobre el borde de abajo sin bajar la página; al llegar al calce, los centros de las dos mitades coinciden con 1 px de tolerancia.
+- [x] **Step 2:** código hasta que pasen, sin tocar lo que esos archivos ya cuidan: foco que sigue a la tarjeta, flechas desde cualquier parte del mazo, Enter sostenido, captura del puntero, enlace dentro de la tarjeta.
+- [x] **Step 3:** commit `chore(shared): tarjeta y gesto en dos mitades [D-027]`.
 
 ### Task 3: menú, acceso y pantallas
 
@@ -132,6 +132,6 @@
 - **Nombre.** "SwipeZen" en todo texto visible: título de la página, menú, acceso, asunto del correo de recuperación y `MAIL_FROM` de ejemplo.
 - Al terminar no queda en `src/` ninguna clase con los colores anteriores (`brand-*`, `surface*`, `line`, `match`, `accept*`, `reject*`, `warning*`), ni `rounded-xl`, ni las piezas del Task 1 que se van.
 
-- [ ] **Step 1: tests que fallan** para lo que cambia de comportamiento: `LogoutButton` (los dos casos que hoy están en `RoleLayout.test.ts`), dónde aparece en cada tamaño, frase de cuentas de una oferta, nombre nuevo en la página y en el correo. Los E2E pasan a cerrar sesión como lo haría una persona en cada tamaño.
-- [ ] **Step 2:** pantallas, una por una contra su lámina en 375 × 812 y en 1280 × 800.
-- [ ] **Step 3:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e` completos. Commits por zona: `chore(shared): menú y acceso…`, `chore(shared): pantallas de empresa…`, `chore(shared): pantallas de candidato al estilo nuevo…`, todos con `[D-027]`.
+- [x] **Step 1: tests que fallan** para lo que cambia de comportamiento: `LogoutButton` (los dos casos que hoy están en `RoleLayout.test.ts`), dónde aparece en cada tamaño, frase de cuentas de una oferta, nombre nuevo en la página y en el correo. Los E2E pasan a cerrar sesión como lo haría una persona en cada tamaño.
+- [x] **Step 2:** pantallas, una por una contra su lámina en 375 × 812 y en 1280 × 800.
+- [x] **Step 3:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e` completos. Commits por zona: `chore(shared): menú y acceso…`, `chore(shared): pantallas de empresa…`, `chore(shared): pantallas de candidato al estilo nuevo…`, todos con `[D-027]`.

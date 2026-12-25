@@ -46,7 +46,7 @@ Stack Sans Headline en títulos y Stack Sans Text en lo demás (`@fontsource-var
 
 Los títulos llevan `word-spacing: 0.05em` y `text-wrap: balance`. En el código los tamaños van en `rem`, para que la pantalla crezca con quien agranda la letra del teléfono.
 
-El mockup usa cargos cortos y los reales no lo son. A 46 px caben palabras de hasta 12 letras. Si el cargo trae una más larga ("Administrativa", "Electromecánico") o pasa de 40 letras en total, baja a 38 px; si trae una de más de 15 o pasa de 70, a 30. Una palabra nunca se corta.
+El mockup usa cargos cortos y los reales no lo son. A 46 px caben palabras de hasta 12 letras. Si el cargo trae una más larga ("Administrativa", "Electromecánico") o pasa de 40 letras en total, baja a 38 px; si trae una de más de 15 o pasa de 70, a 30. Si en un teléfono chico todavía no cabe, sale el resumen y el cargo puede llegar a 24. Una palabra nunca se corta.
 
 ## Medidas
 
@@ -99,11 +99,11 @@ Los colores y tamaños son los tokens de `apps/web/src/styles/main.css`. No hay 
 | Campo | `AppInput`, `AppSelect`, `AppTextarea`, pegados dentro de `SplitCard tone="fields"` |
 | Botón suelto | `AppButton`, `LinkButton` |
 | Enlace | clases `link` y `link-quiet` |
-| Título de pantalla con su enlace | `PageHeader` |
+| Título de pantalla con su enlace | `PageHeader`; con `compact`, donde va la tarjeta |
 | Estado de una postulación | `StatusLine` |
 | Las dos mitades dibujadas | `HalvesFigure` |
 | Nada que mostrar, algo falló | `EmptyState`, `ErrorState` |
-| Tarjeta y gesto | `SwipeDeck` |
+| Tarjeta y gesto | `SwipeDeck`, con un `CardFace` adentro |
 
 ## La tarjeta y el gesto
 
@@ -149,6 +149,8 @@ Está en C-09 (`docs/coordinacion/CONTRATOS.md`), que llega con el #18 junto con
 ## Palabras
 
 "Explorar" en vez de "Mazo", en el menú y en los textos. El candidato dice "Descartar" y "Me interesa"; la empresa, "Rechazar" y "Aceptar". Se tutea, con frases cortas. Los botones dicen lo que hacen: "Confirmar Match", "Quitar de la lista".
+
+Los montos van con punto y sin decimales: "USD 1.800 a 2.400". El signo $ solo es para pesos chilenos: "$900.000 a 1.200.000".
 
 ## Accesibilidad
 

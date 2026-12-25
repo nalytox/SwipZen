@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSalary } from '../../../src/features/candidate/format'
+import { describePlace, formatSalary } from '../../../src/features/candidate/format'
 
 describe('formatSalary', () => {
   it.each([
@@ -11,5 +11,16 @@ describe('formatSalary', () => {
     ['ninguno', null, null, null, 'Sueldo a convenir'],
   ])('%s', (_case, salaryMin, salaryMax, salaryCurrency, expected) => {
     expect(formatSalary({ salaryMin, salaryMax, salaryCurrency })).toBe(expected)
+  })
+})
+
+describe('describePlace', () => {
+  it.each([
+    ['HYBRID', 'Rancagua', 'Híbrido en Rancagua'],
+    ['REMOTE', 'Chile', 'Remoto en Chile'],
+    ['REMOTE', 'Remoto (Latinoamérica)', 'Remoto (Latinoamérica)'],
+    ['REMOTE', 'remoto', 'remoto'],
+  ] as const)('%s en «%s»', (modality, location, expected) => {
+    expect(describePlace({ modality, location })).toBe(expected)
   })
 })

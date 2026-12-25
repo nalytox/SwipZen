@@ -24,6 +24,16 @@ export function formatSalary({
   return salaryMax === salaryMin ? from : `${from} a ${amount.format(salaryMax)}`
 }
 
+// The place is free text, and a remote offer may already say so.
+export function describePlace({
+  location,
+  modality,
+}: Pick<JobOfferCard, 'location' | 'modality'>): string {
+  const label = MODALITY_LABELS[modality]
+  const saysIt = location.toLowerCase().startsWith(label.toLowerCase())
+  return saysIt ? location : `${label} en ${location}`
+}
+
 export function formatDate(datetime: string): string {
   return new Date(datetime).toLocaleDateString(LOCALE, { dateStyle: 'long' })
 }

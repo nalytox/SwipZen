@@ -3,7 +3,7 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import LinkButton from '../../../components/ui/LinkButton.vue'
 import SplitCard from '../../../components/ui/SplitCard.vue'
 import CandidatePage from '../CandidatePage.vue'
-import { MODALITY_LABELS } from '../format'
+import { describePlace } from '../format'
 import { SAMPLE_PENDING } from '../sample'
 import { useComingSoon } from '../useComingSoon'
 
@@ -19,7 +19,7 @@ const comingSoon = useComingSoon()
             {{ offer.title }}
           </h2>
           <p class="mt-3">{{ offer.companyName }}</p>
-          <p>{{ MODALITY_LABELS[offer.modality] }} en {{ offer.location }}</p>
+          <p>{{ describePlace(offer) }}</p>
           <template #actions>
             <AppButton
               variant="secondary"

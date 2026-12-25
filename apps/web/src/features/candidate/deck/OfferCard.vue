@@ -3,16 +3,11 @@ import type { JobOfferCard } from '@swipzen/shared/common'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import CardFace from '../../../components/swipe/CardFace.vue'
-import { formatSalary, MODALITY_LABELS } from '../format'
+import { describePlace, formatSalary } from '../format'
 
 const props = defineProps<{ offer: JobOfferCard; to?: RouteLocationRaw }>()
 
-// Both are free text: a place may already say "Remoto", and only an adjective needs its noun.
-const place = computed(() => {
-  const { location, modality } = props.offer
-  const label = MODALITY_LABELS[modality]
-  return location.startsWith(label) ? location : `${label} en ${location}`
-})
+// It is free text, and only an adjective needs its noun.
 const contract = computed(() => {
   const { contractType } = props.offer
   const isAdjective = /^(indefinido|temporal|fijo)$/i.test(contractType)
@@ -28,7 +23,7 @@ const contract = computed(() => {
     >
       {{ formatSalary(offer) }}
     </p>
-    <p class="mt-1.5">{{ place }}</p>
+    <p class="mt-1.5">{{ describePlace(offer) }}</p>
     <p>{{ contract }}</p>
   </CardFace>
 </template>
