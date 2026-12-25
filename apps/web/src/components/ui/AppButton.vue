@@ -17,7 +17,7 @@ const props = withDefaults(
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-500 text-white shadow-sm hover:bg-brand-600 active:bg-brand-700',
+  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800',
   secondary: 'border border-line bg-surface-raised text-ink hover:bg-brand-50 active:bg-brand-100',
   ghost: 'text-brand-700 hover:bg-brand-50 active:bg-brand-100',
   danger: 'bg-reject text-white shadow-sm hover:brightness-95 active:brightness-90',

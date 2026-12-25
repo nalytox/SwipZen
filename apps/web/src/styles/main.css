@@ -15,12 +15,13 @@
   --color-brand-500: #2f8f78;
   --color-brand-600: #237562;
   --color-brand-700: #1b5c4d;
+  --color-brand-800: #144539;
 
-  --color-accept: #1f9d63;
+  --color-accept: #167548;
   --color-accept-soft: #e3f5ec;
-  --color-reject: #d64550;
+  --color-reject: #c0333f;
   --color-reject-soft: #fbe7e8;
-  --color-warning: #b7791f;
+  --color-warning: #8f5c12;
   --color-warning-soft: #fdf3e1;
 
   --radius-card: 1.25rem;
@@ -32,6 +33,12 @@
     background-color: var(--color-surface);
     color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A card leaving the deck flies past the edge and would add a horizontal scrollbar. Not on body:
+     its overflow applies to the viewport, where clip turns into hidden and the page still widens. */
+  #app {
+    overflow-x: clip;
   }
 
   :focus-visible {
