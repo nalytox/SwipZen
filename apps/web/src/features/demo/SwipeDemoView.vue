@@ -4,7 +4,7 @@ import SwipeDeck from '../../components/swipe/SwipeDeck.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import AppIcon from '../../components/ui/AppIcon.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
-import DemoOfferCard from './DemoOfferCard.vue'
+import OfferCard from '../candidate/deck/OfferCard.vue'
 import { DEMO_OFFERS } from './demoOffers'
 
 const offers = [...DEMO_OFFERS]
@@ -43,7 +43,7 @@ async function restart() {
       @swipe-right="liked++"
     >
       <template #card="{ item }">
-        <DemoOfferCard :offer="item" />
+        <OfferCard :offer="item" />
       </template>
       <template #empty>
         <EmptyState

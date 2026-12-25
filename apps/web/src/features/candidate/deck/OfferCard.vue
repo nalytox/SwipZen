@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { JobOfferCard, Modality } from '@swipzen/shared/common'
 import { computed } from 'vue'
-import AppIcon from '../../components/ui/AppIcon.vue'
+import AppIcon from '../../../components/ui/AppIcon.vue'
 
 const props = defineProps<{ offer: JobOfferCard }>()
 
