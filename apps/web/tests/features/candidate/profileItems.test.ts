@@ -1,0 +1,362 @@
+import type { Education, Experience } from '@swipzen/shared/candidate'
+import { DOMWrapper, enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  createEducation,
+  createExperience,
+  deleteEducation,
+  deleteExperience,
+  getOwnProfile,
+  updateEducation,
+  updateExperience,
+} from '../../../src/api/candidate/profile'
+import { useToast } from '../../../src/composables/useToast'
+import { deferred } from '../../deferred'
+import { mountProfile, NOT_FOUND, OFFLINE, PROFILE } from './mountProfile'
+
+vi.mock('../../../src/api/candidate/profile')
+
+const [CURRENT, FIRST] = PROFILE.experiences as [Experience, Experience]
+const [SCHOOL] = PROFILE.educations as [Education]
+const EDIT_CURRENT = 'Editar Jefa de mantención en Frigorífico Sur'
+const DELETE_CURRENT = 'Borrar Jefa de mantención en Frigorífico Sur'
+const EDIT_FIRST = 'Editar Ayudante técnica en Hielos Andes'
+const EDIT_SCHOOL = 'Editar Técnica de nivel medio en Liceo Industrial'
+const DELETE_SCHOOL = 'Borrar Técnica de nivel medio en Liceo Industrial'
+
+const { toasts, dismiss } = useToast()
+
+async function mountItems() {
+  const mounted = await mountProfile()
+  return { ...mounted, titles: () => mounted.main.findAll('h3').map((h3) => h3.text()) }
+}
+
+const pressEscape = () => new DOMWrapper(document.body).trigger('keydown', { key: 'Escape' })
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  // The view updates its lists in place, so each test needs its own copy.
+  vi.mocked(getOwnProfile).mockResolvedValue(structuredClone(PROFILE))
+})
+
+enableAutoUnmount(afterEach)
+
+afterEach(() => {
+  for (const { id } of [...toasts.value]) dismiss(id)
+})
+
+describe('experiencia', () => {
+  it('muestra cada una con su periodo, y sin término dice actualidad', async () => {
+    const { main, titles } = await mountItems()
+
+    expect(titles()).toEqual(['Jefa de mantención', 'Ayudante técnica', 'Técnica de nivel medio'])
+    expect(main.text()).toMatch(/ene\.? (de )?2023 – actualidad/)
+    // The first day of the month: read in the local zone it would show February.
+    expect(main.text()).toMatch(/mar\.? (de )?2019 – dic\.? (de )?2022/)
+  })
+
+  it('agrega una, la ordena por fecha y devuelve el foco', async () => {
+    const created = {
+      ...FIRST,
+      id: '44444444-4444-4444-8444-444444444444',
+      position: 'Instaladora',
+      company: 'Clima Norte',
+      startDate: '2021-05-01',
+    }
+    vi.mocked(createExperience).mockResolvedValue(created)
+    const { dialog, button, click, field, submit, titles } = await mountItems()
+
+    await click('Agregar experiencia')
+    expect(dialog().get('h2').text()).toBe('Agregar experiencia')
+    await field('Cargo *').setValue('Instaladora')
+    await field('Empresa *').setValue('Clima Norte')
+    await field('Inicio *').setValue('2021-05-01')
+    await submit()
+
+    expect(createExperience).toHaveBeenCalledExactlyOnceWith({
+      position: 'Instaladora',
+      company: 'Clima Norte',
+      startDate: '2021-05-01',
+      endDate: null,
+      description: null,
+    })
+    expect(dialog().exists()).toBe(false)
+    expect(titles().slice(0, 3)).toEqual(['Jefa de mantención', 'Instaladora', 'Ayudante técnica'])
+    expect(toasts.value).toMatchObject([{ kind: 'success', message: 'Agregamos tu experiencia.' }])
+    expect(document.activeElement).toBe(button('Agregar experiencia')!.element)
+  })
+
+  it('con la misma fecha de inicio, la recién agregada va primero, como en la API', async () => {
+    vi.mocked(createExperience).mockResolvedValue({
+      ...CURRENT,
+      id: '44444444-4444-4444-8444-444444444444',
+      position: 'Instaladora',
+    })
+    const { click, field, submit, titles } = await mountItems()
+
+    await click('Agregar experiencia')
+    await field('Cargo *').setValue('Instaladora')
+    await field('Empresa *').setValue('Frigorífico Sur')
+    await field('Inicio *').setValue('2023-01-01')
+    await submit()
+
+    expect(titles().slice(0, 2)).toEqual(['Instaladora', 'Jefa de mantención'])
+  })
+
+  it('edita desde lo guardado, reordena y deja el foco en el mismo ítem', async () => {
+    vi.mocked(updateExperience).mockResolvedValue({
+      ...FIRST,
+      startDate: '2024-01-01',
+      endDate: null,
+    })
+    const { button, click, field, submit, titles } = await mountItems()
+
+    await click(EDIT_FIRST)
+    expect(field('Cargo *').element.value).toBe('Ayudante técnica')
+    expect(field('Empresa *').element.value).toBe('Hielos Andes')
+    expect(field('Término').element.value).toBe('2022-12-31')
+    await field('Inicio *').setValue('2024-01-01')
+    await field('Término').setValue('')
+    await submit()
+
+    expect(updateExperience).toHaveBeenCalledExactlyOnceWith(FIRST.id, {
+      position: 'Ayudante técnica',
+      company: 'Hielos Andes',
+      startDate: '2024-01-01',
+      endDate: null,
+      description: null,
+    })
+    expect(titles().slice(0, 2)).toEqual(['Ayudante técnica', 'Jefa de mantención'])
+    expect(document.activeElement).toBe(button(EDIT_FIRST)!.element)
+  })
+
+  it('con datos inválidos no llama a la API y lleva el foco al primer error', async () => {
+    const { click, field, description, submit } = await mountItems()
+
+    await click('Agregar experiencia')
+    await submit()
+    expect(description('Cargo *')).toBe('Este campo es obligatorio.')
+    expect(description('Inicio *')).toBe('Escribe una fecha válida.')
+    expect(document.activeElement).toBe(field('Cargo *').element)
+
+    await field('Cargo *').setValue('Instaladora')
+    await field('Empresa *').setValue('Clima Norte')
+    await field('Inicio *').setValue('2021-05-01')
+    await field('Término').setValue('2021-04-30')
+    await submit()
+    expect(description('Término')).toContain('El término no puede ser anterior al inicio.')
+    expect(document.activeElement).toBe(field('Término').element)
+    expect(createExperience).not.toHaveBeenCalled()
+  })
+
+  it('un término a medio escribir no se guarda como actualidad', async () => {
+    const { click, field, description, submit } = await mountItems()
+
+    await click(EDIT_CURRENT)
+    // The browser gives an empty value for an incomplete date, and only `badInput` tells.
+    Object.defineProperty(field('Término').element, 'validity', { value: { badInput: true } })
+    await submit()
+
+    expect(updateExperience).not.toHaveBeenCalled()
+    expect(description('Término')).toContain('Escribe una fecha válida.')
+  })
+
+  it('si falla el guardado, el error se ve en el modal y no se pierde lo escrito', async () => {
+    vi.mocked(updateExperience).mockRejectedValueOnce(OFFLINE)
+    const { dialog, button, click, field, submit } = await mountItems()
+
+    await click(EDIT_CURRENT)
+    await field('Descripción').setValue('Diez cámaras a cargo.')
+    await submit()
+
+    expect(dialog().get('[role="alert"]').text()).toBe('No pudimos conectar con el servidor.')
+    expect(field('Descripción').element.value).toBe('Diez cámaras a cargo.')
+    expect(document.activeElement).toBe(button('Guardar')!.element)
+  })
+
+  it('mientras guarda, el modal no se cierra ni envía dos veces', async () => {
+    const answer = deferred<Experience>()
+    vi.mocked(updateExperience).mockReturnValue(answer.promise)
+    const { dialog, button, click } = await mountItems()
+
+    await click(EDIT_CURRENT)
+    const form = dialog().get('form')
+    await Promise.all([form.trigger('submit'), form.trigger('submit')])
+    await pressEscape()
+    expect(updateExperience).toHaveBeenCalledTimes(1)
+    expect(dialog().exists()).toBe(true)
+    expect(button('Cancelar')!.attributes('disabled')).toBeDefined()
+
+    answer.reject(OFFLINE)
+    await flushPromises()
+    await pressEscape()
+    await flushPromises()
+    expect(dialog().exists()).toBe(false)
+    expect(document.activeElement).toBe(button(EDIT_CURRENT)!.element)
+  })
+
+  it('borrar pide confirmación, y cancelar no borra', async () => {
+    const { dialog, button, click, titles } = await mountItems()
+
+    await click(DELETE_CURRENT)
+    expect(dialog().text()).toContain('Jefa de mantención en Frigorífico Sur')
+    await click('Cancelar')
+
+    expect(deleteExperience).not.toHaveBeenCalled()
+    expect(titles()).toContain('Jefa de mantención')
+    expect(document.activeElement).toBe(button(DELETE_CURRENT)!.element)
+  })
+
+  it('al borrar, sale de la lista y el foco pasa a Agregar', async () => {
+    vi.mocked(deleteExperience).mockResolvedValue()
+    const { dialog, button, click, titles } = await mountItems()
+
+    await click(DELETE_CURRENT)
+    await click('Borrar')
+
+    expect(deleteExperience).toHaveBeenCalledExactlyOnceWith(CURRENT.id)
+    expect(dialog().exists()).toBe(false)
+    expect(titles()).not.toContain('Jefa de mantención')
+    expect(toasts.value).toMatchObject([{ kind: 'success', message: 'Borramos tu experiencia.' }])
+    expect(document.activeElement).toBe(button('Agregar experiencia')!.element)
+  })
+
+  it('si falla el borrado, lo dice en el modal y la deja en la lista', async () => {
+    vi.mocked(deleteExperience).mockRejectedValue(OFFLINE)
+    const { dialog, click, titles } = await mountItems()
+
+    await click(DELETE_CURRENT)
+    await click('Borrar')
+
+    expect(dialog().get('[role="alert"]').text()).toBe('No pudimos conectar con el servidor.')
+    expect(titles()).toContain('Jefa de mantención')
+  })
+
+  it.each(['editar', 'borrar'])(
+    'si ya no existe al %s, avisa y vuelve a cargar',
+    async (action) => {
+      vi.mocked(updateExperience).mockRejectedValue(NOT_FOUND)
+      vi.mocked(deleteExperience).mockRejectedValue(NOT_FOUND)
+      const { main, dialog, click, submit, titles } = await mountItems()
+      vi.mocked(getOwnProfile).mockResolvedValue({ ...PROFILE, experiences: [FIRST] })
+
+      if (action === 'editar') {
+        await click(EDIT_CURRENT)
+        await submit()
+      } else {
+        await click(DELETE_CURRENT)
+        await click('Borrar')
+      }
+
+      expect(dialog().exists()).toBe(false)
+      expect(getOwnProfile).toHaveBeenCalledTimes(2)
+      expect(titles()).toEqual(['Ayudante técnica', 'Técnica de nivel medio'])
+      expect(toasts.value).toMatchObject([
+        { kind: 'error', message: 'Eso ya no existe. Actualizamos tu perfil.' },
+      ])
+      expect(document.activeElement).toBe(main.get('h1').element)
+    },
+  )
+
+  it('si al agregar la API responde 404, conserva lo escrito', async () => {
+    vi.mocked(createExperience).mockRejectedValue(NOT_FOUND)
+    const { dialog, click, field, submit } = await mountItems()
+
+    await click('Agregar experiencia')
+    await field('Cargo *').setValue('Instaladora')
+    await field('Empresa *').setValue('Clima Norte')
+    await field('Inicio *').setValue('2021-05-01')
+    await submit()
+
+    expect(dialog().get('[role="alert"]').text()).toBe('No encontramos lo que buscas.')
+    expect(field('Cargo *').element.value).toBe('Instaladora')
+  })
+})
+
+describe('formación', () => {
+  it('agrega una y la muestra primero', async () => {
+    const created = {
+      ...SCHOOL,
+      id: '55555555-5555-4555-8555-555555555555',
+      degree: 'Curso de gases',
+      field: null,
+      startDate: '2020-01-01',
+      endDate: null,
+    }
+    vi.mocked(createEducation).mockResolvedValue(created)
+    const { button, click, field, submit, titles } = await mountItems()
+
+    await click('Agregar formación')
+    await field('Título o curso *').setValue('Curso de gases')
+    await field('Institución *').setValue('Liceo Industrial')
+    await field('Inicio *').setValue('2020-01-01')
+    await submit()
+
+    expect(createEducation).toHaveBeenCalledExactlyOnceWith({
+      degree: 'Curso de gases',
+      institution: 'Liceo Industrial',
+      field: null,
+      startDate: '2020-01-01',
+      endDate: null,
+    })
+    expect(titles().slice(2)).toEqual(['Curso de gases', 'Técnica de nivel medio'])
+    expect(document.activeElement).toBe(button('Agregar formación')!.element)
+  })
+
+  it('edita desde lo guardado', async () => {
+    vi.mocked(updateEducation).mockResolvedValue({ ...SCHOOL, field: 'Climatización' })
+    const { main, button, click, field, submit } = await mountItems()
+
+    await click(EDIT_SCHOOL)
+    expect(field('Área de estudio').element.value).toBe('Refrigeración')
+    await field('Área de estudio').setValue('Climatización')
+    await submit()
+
+    const { id, ...saved } = SCHOOL
+    expect(updateEducation).toHaveBeenCalledExactlyOnceWith(id, {
+      ...saved,
+      field: 'Climatización',
+    })
+    expect(main.text()).toContain('Liceo Industrial · Climatización')
+    expect(document.activeElement).toBe(button(EDIT_SCHOOL)!.element)
+  })
+
+  it('con datos inválidos o si falla, el modal sigue abierto', async () => {
+    vi.mocked(updateEducation).mockRejectedValue(OFFLINE)
+    const { dialog, button, click, field, description, submit } = await mountItems()
+
+    await click(EDIT_SCHOOL)
+    await field('Término').setValue('2010-01-01')
+    await submit()
+    expect(description('Término')).toContain('El término no puede ser anterior al inicio.')
+    expect(updateEducation).not.toHaveBeenCalled()
+
+    await field('Término').setValue('2018-12-01')
+    await submit()
+    expect(dialog().get('[role="alert"]').text()).toBe('No pudimos conectar con el servidor.')
+    expect(document.activeElement).toBe(button('Guardar')!.element)
+  })
+
+  it('borra con confirmación y deja la lista vacía', async () => {
+    vi.mocked(deleteEducation).mockResolvedValue()
+    const { main, button, click } = await mountItems()
+
+    await click(DELETE_SCHOOL)
+    await click('Borrar')
+
+    expect(deleteEducation).toHaveBeenCalledExactlyOnceWith(SCHOOL.id)
+    expect(main.text()).toContain('Aún no agregas formación.')
+    expect(document.activeElement).toBe(button('Agregar formación')!.element)
+  })
+
+  it('si ya no existe, avisa y vuelve a cargar', async () => {
+    vi.mocked(updateEducation).mockRejectedValue(NOT_FOUND)
+    const { dialog, click, submit } = await mountItems()
+
+    await click(EDIT_SCHOOL)
+    await submit()
+
+    expect(dialog().exists()).toBe(false)
+    expect(getOwnProfile).toHaveBeenCalledTimes(2)
+  })
+})

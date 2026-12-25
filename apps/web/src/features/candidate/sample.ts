@@ -1,6 +1,5 @@
 import type {
   ApplicationForCandidate,
-  CandidateForEmployer,
   EmployerPublic,
   JobOfferCard,
   JobOfferPublic,
@@ -11,13 +10,6 @@ import type {
 
 // Local until A2.4 defines the response of GET /feed/pending.
 type PendingOffer = { offer: JobOfferCard; isOpen: boolean }
-
-// Local until A2.1 and A2.2 define the candidate's own profile.
-type CandidateProfile = CandidateForEmployer & {
-  email: string
-  phone: string | null
-  resume: { originalName: string; uploadedAt: string } | null
-}
 
 function employer(
   id: string,
@@ -318,47 +310,7 @@ export const SAMPLE_MATCHES: MatchDetail[] = [
   },
 ]
 
-export const SAMPLE_PROFILE: CandidateProfile = {
-  id: '39c9a906-1d6b-40a6-91ee-2a86d615416f',
-  firstName: 'Ana',
-  lastName: 'Ejemplo',
-  email: 'ana@example.com',
-  phone: '+1 202 555 0119',
-  city: 'Ciudad Arcilla',
-  region: null,
-  country: 'País de ejemplo',
-  profession: 'Desarrolladora frontend',
-  areaOfInterest: 'Tecnología',
-  skills: ['Vue', 'TypeScript', 'Accesibilidad', 'Pruebas automatizadas'],
-  bio: 'Construyo interfaces claras y me gusta trabajar cerca de quienes las usan.',
-  photoFileId: null,
-  experiences: [
-    {
-      id: '4ced81e9-2093-4e78-b429-c9386b82fc91',
-      company: 'Taller Pixel Norte',
-      position: 'Desarrolladora web',
-      startDate: '2024-03-01',
-      endDate: null,
-      description: 'Sitios y tiendas en línea para comercios locales.',
-    },
-    {
-      id: '66c1ba43-df08-4d27-a8fb-1b3e8d21c870',
-      company: 'Agencia Medialuna',
-      position: 'Practicante de desarrollo',
-      startDate: '2023-06-01',
-      endDate: '2024-02-01',
-      description: null,
-    },
-  ],
-  educations: [
-    {
-      id: '4288946d-7ffb-4821-af81-969c513cc582',
-      institution: 'Instituto Técnico Colina Azul',
-      degree: 'Técnica en programación',
-      field: 'Desarrollo web',
-      startDate: '2021-03-01',
-      endDate: '2023-12-01',
-    },
-  ],
-  resume: { originalName: 'cv-ana-ejemplo.pdf', uploadedAt: '2026-12-02T12:00:00.000Z' },
+// Local until A2.2 defines the current resume.
+export const SAMPLE_PROFILE: { resume: { originalName: string } | null } = {
+  resume: { originalName: 'cv-ana-ejemplo.pdf' },
 }

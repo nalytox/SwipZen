@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import { ExperienceInputSchema, type Experience } from '@swipzen/shared/candidate'
+import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { createExperience, updateExperience } from '../../../api/candidate/profile'
+import AppButton from '../../../components/ui/AppButton.vue'
+import AppInput from '../../../components/ui/AppInput.vue'
+import AppModal from '../../../components/ui/AppModal.vue'
+import AppTextarea from '../../../components/ui/AppTextarea.vue'
+import { useToast } from '../../../composables/useToast'
+import FormAlert from '../../auth/FormAlert.vue'
+import { apiErrorMessage, fieldErrors, type FieldErrors } from '../../auth/formErrors'
+import { isNotFound } from './profileItems'
+
+const props = defineProps<{ experience: Experience | null }>()
+const emit = defineEmits<{ saved: [experience: Experience]; gone: []; close: [] }>()
+
+const toast = useToast()
+
+const form = reactive({
+  position: props.experience?.position ?? '',
+  company: props.experience?.company ?? '',
+  startDate: props.experience?.startDate ?? '',
+  endDate: props.experience?.endDate ?? '',
+  description: props.experience?.description ?? '',
+})
+const errors = ref<FieldErrors>({})
+const apiError = ref<string | null>(null)
+const submitting = ref(false)
+
+const root = useTemplateRef<HTMLFormElement>('root')
+
+// Closing while it saves would lose what was written if the API then fails.
+function close() {
+  if (!submitting.value) emit('close')
+}
+
+async function submit() {
+  if (submitting.value) return
+  apiError.value = null
+  const parsed = ExperienceInputSchema.safeParse(form)
+  errors.value = parsed.success ? {} : fieldErrors(parsed.error)
+  // A half-written date has an empty value, which here would mean "until today".
+  if (root.value?.querySelector<HTMLInputElement>('[name="endDate"]')?.validity.badInput) {
+    errors.value.endDate = 'Escribe una fecha válida.'
+  }
+  if (!parsed.success || errors.value.endDate) {
+    await nextTick()
+    root.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    return
+  }
+
+  submitting.value = true
+  try {
+    const saved = props.experience
+      ? await updateExperience(props.experience.id, parsed.data)
+      : await createExperience(parsed.data)
+    toast.show(props.experience ? 'Guardamos los cambios.' : 'Agregamos tu experiencia.', 'success')
+    emit('saved', saved)
+  } catch (error) {
+    if (props.experience && isNotFound(error)) emit('gone')
+    else apiError.value = apiErrorMessage(error)
+  } finally {
+    submitting.value = false
+  }
+  if (apiError.value) {
+    // The button lost the focus while it was disabled.
+    await nextTick()
+    root.value?.querySelector<HTMLElement>('[type="submit"]')?.focus()
+  }
+}
+</script>
+
+<template>
+  <AppModal
+    :open="true"
+    :title="experience ? 'Editar experiencia' : 'Agregar experiencia'"
+    @update:open="close"
+  >
+    <form ref="root" class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+      <p class="text-sm text-ink-muted">Los campos con * son obligatorios.</p>
+      <AppInput
+        v-model="form.position"
+        label="Cargo *"
+        maxlength="120"
+        required
+        :error="errors.position"
+      />
+      <AppInput
+        v-model="form.company"
+        label="Empresa *"
+        maxlength="120"
+        required
+        :error="errors.company"
+      />
+      <AppInput
+        v-model="form.startDate"
+        label="Inicio *"
+        type="date"
+        required
+        :error="errors.startDate"
+      />
+      <AppInput
+        v-model="form.endDate"
+        label="Término"
+        name="endDate"
+        type="date"
+        hint="Déjalo vacío si sigues ahí."
+        :error="errors.endDate"
+      />
+      <AppTextarea
+        v-model="form.description"
+        label="Descripción"
+        maxlength="2000"
+        :error="errors.description"
+      />
+      <FormAlert v-if="apiError" :message="apiError" />
+      <div class="flex flex-wrap gap-3 *:flex-1">
+        <AppButton variant="secondary" :disabled="submitting" @click="close">Cancelar</AppButton>
+        <AppButton type="submit" :loading="submitting">Guardar</AppButton>
+      </div>
+    </form>
+  </AppModal>
+</template>
