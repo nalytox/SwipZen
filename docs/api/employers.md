@@ -13,7 +13,7 @@ El contacto de la empresa (`contactEmail` y `phone`) solo sale en las respuestas
 | `companyName` | Sí | Hasta 120 caracteres |
 | `description` | No | Hasta 2000 caracteres |
 | `city`, `country` | No | Hasta 100 caracteres cada uno |
-| `contactEmail` | No | Un email |
+| `contactEmail` | No | Un email de hasta 254 caracteres. Se guarda en minúsculas |
 | `phone` | No | De 8 a 20 caracteres entre dígitos, espacios, guiones y paréntesis, con al menos 8 dígitos y un `+` opcional al inicio |
 | `website` | No | Dirección completa, con `http://` o `https://`, hasta 300 caracteres |
 
