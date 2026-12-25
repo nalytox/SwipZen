@@ -125,7 +125,7 @@ void load()
     <template v-else>
       <AppCard as="section">
         <div class="flex items-center gap-3">
-          <NameAvatar :name="fullName" />
+          <NameAvatar :name="fullName" kind="person" own />
           <div class="min-w-0">
             <h2 class="text-lg font-semibold wrap-anywhere text-ink">{{ fullName }}</h2>
             <p v-if="profile.profession" class="text-sm wrap-anywhere text-ink-muted">
@@ -159,7 +159,7 @@ void load()
           <li
             v-for="skill in profile.skills"
             :key="skill"
-            class="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium wrap-anywhere text-brand-700"
+            class="bg-brand-50 px-2 py-0.5 text-xs font-semibold wrap-anywhere text-ink-muted"
           >
             {{ skill }}
           </li>

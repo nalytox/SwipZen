@@ -31,14 +31,16 @@ describe('SwipeCard', () => {
     expect(wrapper.text()).toContain('Contenido')
   })
 
-  it('al arrastrar a la derecha mueve, rota y muestra la pista "Me interesa"', async () => {
+  it('al arrastrar a la derecha se mueve sin girar y muestra la pista "Me interesa"', async () => {
     const wrapper = mountCard()
 
     await drag(wrapper, 80)
 
     expect(wrapper.attributes('style')).toContain('translateX(80px)')
-    expect(wrapper.attributes('style')).toContain('rotate(')
+    expect(wrapper.attributes('style')).not.toContain('rotate(')
     expect(wrapper.get('[data-hint="accept"]').attributes('style')).not.toContain('opacity: 0;')
+    // How far the sheet has crossed the card: 80 of the 100 px that decide.
+    expect(wrapper.get('[data-hint="accept"]').attributes('style')).toContain('--reach: 0.8')
     expect(wrapper.get('[data-hint="reject"]').attributes('style')).toContain('opacity: 0;')
   })
 
@@ -49,6 +51,7 @@ describe('SwipeCard', () => {
 
     expect(wrapper.get('[data-hint="reject"]').text()).toBe('No me interesa')
     expect(wrapper.get('[data-hint="reject"]').attributes('style')).not.toContain('opacity: 0;')
+    expect(wrapper.get('[data-hint="reject"]').attributes('style')).toContain('--reach: 0.8')
     expect(wrapper.get('[data-hint="accept"]').attributes('style')).toContain('opacity: 0;')
   })
 })

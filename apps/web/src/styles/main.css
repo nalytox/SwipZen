@@ -1,38 +1,127 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/encode-sans/standard.css';
+
+/* A window with room for the fixed bars. Without it (a phone on its side, a lot of zoom) they would
+   leave nowhere to read. */
+@custom-variant tall (@media (min-height: 30rem));
 
 @theme {
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Encode Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-surface: #faf8f5;
-  --color-surface-raised: #ffffff;
-  --color-ink: #1f2421;
-  --color-ink-muted: #5d6661;
-  --color-line: #e4e0d9;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 1.8125rem;
+  --text-2xl--line-height: 1.12;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.05;
 
-  --color-brand-50: #eef7f4;
-  --color-brand-100: #d5ebe4;
-  --color-brand-500: #2f8f78;
-  --color-brand-600: #237562;
-  --color-brand-700: #1b5c4d;
-  --color-brand-800: #144539;
+  /* One purple paper, stacked: each step is the first one (surface) multiplied by itself again. */
+  --color-brand-50: #f0e8f7;
+  --color-brand-100: #e0d2ef;
+  --color-brand-200: #c5ade0;
+  --color-brand-300: #ad8ed2;
+  --color-brand-400: #9875c5;
+  --color-brand-500: #8560b8;
+  --color-brand-600: #754fad;
+  --color-brand-700: #5a3698;
+  --color-brand-800: #462485;
 
-  --color-accept: #167548;
-  --color-accept-soft: #e3f5ec;
-  --color-reject: #c0333f;
-  --color-reject-soft: #fbe7e8;
-  --color-warning: #8f5c12;
-  --color-warning-soft: #fdf3e1;
+  --color-surface: #e0d2ef;
+  --color-surface-raised: #fbf9fe;
+  --color-ink: #24143a;
+  --color-ink-muted: #5b4a72;
+  --color-line: #d8cbe6;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(31 36 33 / 0.06), 0 8px 24px rgb(31 36 33 / 0.08);
+  /* Yellow is the other party's paper: a company for a candidate, a candidate for a company. */
+  --color-match: #f3cd62;
+  --color-accept: #5a3698;
+  --color-accept-soft: #fbefc9;
+  --color-reject: #b3243b;
+  --color-reject-soft: #fbe3e6;
+  --color-warning: #785000;
+  --color-warning-soft: #fbefc9;
+
+  /* Height of the mobile menu, which is always on screen. */
+  --spacing-menu: calc(4rem + env(safe-area-inset-bottom));
+
+  /* Cut paper: straight corners, and depth comes from layers instead of shadows. */
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --animate-cross-right: cross-right 1.1s ease-in-out infinite alternate;
+  --animate-cross-left: cross-left 1.1s ease-in-out infinite alternate;
+
+  @keyframes cross-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes cross-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+/* A sheet with its edges folded in: one more layer along each side and two at the corners. Inset
+   shadows and not gradients, because over an image axe cannot measure the contrast of the text. */
+@utility sheet {
+  --fold: 6px;
+  --fold-ink: rgb(117 79 173 / 0.13);
+  background-color: var(--color-surface-raised);
+  box-shadow:
+    inset 0 var(--fold) var(--fold-ink),
+    inset 0 calc(-1 * var(--fold)) var(--fold-ink),
+    inset var(--fold) 0 var(--fold-ink),
+    inset calc(-1 * var(--fold)) 0 var(--fold-ink);
 }
 
 @layer base {
   html {
     background-color: var(--color-surface);
     color: var(--color-ink);
+    /* Encode Sans is a little thin at 400 on small, low-density screens. */
+    font-weight: 430;
+    /* A long surname, or a large text size, breaks instead of running off the screen. */
+    overflow-wrap: break-word;
+    caret-color: var(--color-brand-700);
+    accent-color: var(--color-brand-700);
+    scrollbar-color: var(--color-brand-400) transparent;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.25em;
+  }
+
+  /* What gets the focus scrolls to a place that no fixed bar covers. Not with scroll-padding on html,
+     because the page would also move when the focus reaches the bars themselves. */
+  main :is(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin: 4rem 0 calc(var(--spacing-menu) + 4rem);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-700);
+    color: white;
   }
 
   /* A card leaving the deck flies past the edge and would add a horizontal scrollbar. Not on body:
@@ -42,7 +131,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
 }

@@ -11,7 +11,6 @@ const emit = defineEmits<{ swipe: [dir: SwipeDirection]; gone: [] }>()
 
 // Matches the duration-250 class used for the exit transition.
 const LEAVE_MS = 250
-const MAX_ROTATION_DEG = 15
 
 const el = useTemplateRef<HTMLElement>('card')
 const exitX = ref<number | null>(null)
@@ -47,22 +46,17 @@ function leave(dir: SwipeDirection) {
 onBeforeUnmount(() => clearTimeout(leaveTimer))
 
 const x = computed(() => exitX.value ?? offsetX.value)
-const rotation = computed(() =>
-  Math.max(-MAX_ROTATION_DEG, Math.min(MAX_ROTATION_DEG, x.value / 15)),
-)
 
 const cardStyle = computed(() => ({
-  transform: `translateX(${x.value}px) rotate(${rotation.value}deg)`,
+  transform: `translateX(${x.value}px)`,
   opacity: exitX.value === null ? 1 : 0,
 }))
 
-function hintOpacity(direction: 1 | -1) {
-  const progress = (x.value * direction) / props.threshold
-  return Math.max(0, Math.min(1, progress))
+// From 0 at rest to 1 when letting go already decides.
+function hintStyle(direction: 1 | -1) {
+  const progress = Math.max(0, Math.min(1, (x.value * direction) / props.threshold))
+  return { opacity: progress, '--reach': progress }
 }
-
-const acceptHintOpacity = computed(() => hintOpacity(1))
-const rejectHintOpacity = computed(() => hintOpacity(-1))
 
 defineExpose({
   swipe,
@@ -76,7 +70,7 @@ defineExpose({
     data-swipe-card
     role="group"
     tabindex="0"
-    class="relative cursor-grab touch-pan-y rounded-card select-none active:cursor-grabbing"
+    class="relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
     :class="{
       'transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none':
         !isDragging,
@@ -85,19 +79,21 @@ defineExpose({
     @dragstart.prevent
   >
     <slot />
+    <!-- Yes: your sheet slides over the card. No: the card loses its color. Both start with no width,
+         so at rest they do not widen the page. -->
     <span
       data-hint="accept"
       aria-hidden="true"
-      class="pointer-events-none absolute top-6 left-5 -rotate-12 rounded-lg border-2 border-accept bg-accept-soft/95 px-3 py-1 text-sm font-extrabold tracking-wide text-accept uppercase shadow-sm"
-      :style="{ opacity: acceptHintOpacity }"
-      >{{ acceptLabel }}</span
+      class="pointer-events-none absolute inset-y-0 left-[calc(-8.5rem*var(--reach))] flex w-[calc((8.5rem+48%)*var(--reach))] justify-end overflow-hidden bg-brand-300 pt-5 pr-4 text-xl font-bold text-ink mix-blend-multiply"
+      :style="hintStyle(1)"
+      ><span class="w-28 shrink-0">{{ acceptLabel }}</span></span
     >
     <span
       data-hint="reject"
       aria-hidden="true"
-      class="pointer-events-none absolute top-6 right-5 rotate-12 rounded-lg border-2 border-reject bg-reject-soft/95 px-3 py-1 text-sm font-extrabold tracking-wide text-reject uppercase shadow-sm"
-      :style="{ opacity: rejectHintOpacity }"
-      >{{ rejectLabel }}</span
+      class="pointer-events-none absolute inset-y-0 right-[calc(-8.5rem*var(--reach))] w-[calc((8.5rem+48%)*var(--reach))] overflow-hidden bg-surface/90 pt-5 text-xl font-bold text-ink-muted"
+      :style="hintStyle(-1)"
+      ><span class="ml-4 block w-28">{{ rejectLabel }}</span></span
     >
   </div>
 </template>

@@ -39,7 +39,7 @@ const pending = computed(() =>
         >
           <RouterLink
             :to="{ name: 'employer.home' }"
-            class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline"
+            class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
           >
             Volver a mis ofertas
           </RouterLink>
@@ -54,7 +54,7 @@ const pending = computed(() =>
     >
       <RouterLink
         :to="{ name: 'employer.home' }"
-        class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline"
+        class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
       >
         Volver a mis ofertas
       </RouterLink>

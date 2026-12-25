@@ -47,7 +47,7 @@ const questions = ref<DraftQuestion[]>([])
       <p class="text-sm text-ink-muted">Los campos con * son obligatorios.</p>
 
       <AppCard as="section" class="flex flex-col gap-4">
-        <h2 class="text-lg font-semibold text-ink">Datos de la oferta</h2>
+        <h2 class="text-lg font-bold text-ink">Datos de la oferta</h2>
         <AppInput v-model="form.title" label="Título *" required />
         <AppInput v-model="form.companyName" label="Empresa *" required />
         <div class="grid gap-4 sm:grid-cols-2">
@@ -75,7 +75,7 @@ const questions = ref<DraftQuestion[]>([])
       </AppCard>
 
       <AppCard as="section" class="flex flex-col gap-4">
-        <h2 class="text-lg font-semibold text-ink">Descripción</h2>
+        <h2 class="text-lg font-bold text-ink">Descripción</h2>
         <AppTextarea v-model="form.sectionExperience" label="Experiencia *" required />
         <AppTextarea v-model="form.sectionProfile" label="Perfil *" required />
         <AppTextarea v-model="form.sectionResponsibilities" label="Funciones *" required />
@@ -84,7 +84,7 @@ const questions = ref<DraftQuestion[]>([])
 
       <AppCard as="section" class="flex flex-col gap-4">
         <div>
-          <h2 class="text-lg font-semibold text-ink">Preguntas Sí/No</h2>
+          <h2 class="text-lg font-bold text-ink">Preguntas Sí/No</h2>
           <p class="mt-1 text-sm text-ink-muted">
             Quien postule las responderá antes de enviar. Puedes agregar hasta 10.
           </p>

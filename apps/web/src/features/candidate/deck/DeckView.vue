@@ -15,7 +15,7 @@ import OfferCard from './OfferCard.vue'
           <RouterLink
             :to="{ name: 'candidate.offer', params: { id: item.id } }"
             :aria-label="`Ver detalle de ${item.title}`"
-            class="absolute top-3 right-3 inline-flex min-h-11 items-center rounded-full bg-surface-raised px-4 text-sm font-semibold text-brand-700 shadow-card hover:bg-brand-50"
+            class="absolute top-0 right-0 inline-flex min-h-11 items-center bg-surface-raised px-4 text-sm font-semibold text-ink hover:bg-brand-100"
           >
             Ver detalle
           </RouterLink>

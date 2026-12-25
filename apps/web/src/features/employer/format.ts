@@ -1,11 +1,3 @@
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-}
-
 export function formatPlace(...parts: (string | null)[]): string {
   return parts.filter(Boolean).join(', ')
 }

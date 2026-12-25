@@ -161,7 +161,7 @@ test('la tarjeta que sale no agrega desplazamiento horizontal', async ({ page })
   const { overflow, cardRight } = await page.evaluate(async () => {
     const root = document.documentElement
     const card = document.querySelector('[data-swipe-card]')
-    document.querySelector<HTMLElement>('button[aria-label="Me interesa"]')?.click()
+    document.querySelector<HTMLElement>('[data-decision="accept"]')?.click()
     let overflow = 0
     let cardRight = 0
     while (card?.isConnected) {

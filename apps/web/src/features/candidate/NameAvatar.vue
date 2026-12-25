@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { initials } from './format'
+import PaperEmblem from '../../components/ui/PaperEmblem.vue'
+import type { EmblemKind } from '../../components/ui/emblem'
 
-defineProps<{ name: string }>()
+withDefaults(defineProps<{ name: string; kind?: EmblemKind; own?: boolean }>(), {
+  kind: 'company',
+})
 </script>
 
 <template>
-  <span
-    class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-base font-bold text-brand-700"
-    aria-hidden="true"
-    >{{ initials(name) }}</span
-  >
+  <PaperEmblem :seed="name" :kind="kind" :own="own" class="size-14" />
 </template>

@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { useToast } from '../../../src/composables/useToast'
+import { formatSalary } from '../../../src/features/candidate/format'
 import {
   SAMPLE_APPLICATIONS,
   SAMPLE_DECK,
@@ -107,11 +108,20 @@ describe('pantallas del candidato', () => {
 describe('mazo', () => {
   const detailLink = (wrapper: Wrapper) => wrapper.get('[data-swipe-card] a').attributes('href')
 
+  it('la tarjeta dice el cargo, la empresa y el sueldo', async () => {
+    const { wrapper } = await open('/candidato')
+    const offer = SAMPLE_DECK[0]!
+
+    for (const text of [offer.title, offer.companyName, formatSalary(offer)]) {
+      expect(wrapper.get('[data-swipe-card]').text()).toContain(text)
+    }
+  })
+
   it('"Ver detalle" sigue a la oferta que está arriba', async () => {
     const { wrapper } = await open('/candidato')
     expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[0]!.id}`)
 
-    await wrapper.get('button[aria-label="No me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
 
     expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[1]!.id}`)
   })
@@ -120,7 +130,7 @@ describe('mazo', () => {
     const { wrapper } = await open('/candidato')
 
     for (let decided = 0; decided < SAMPLE_DECK.length; decided++) {
-      await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+      await wrapper.get('[data-decision="accept"]').trigger('click')
     }
 
     expect(wrapper.text()).toContain('No quedan ofertas')

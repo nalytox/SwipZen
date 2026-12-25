@@ -6,9 +6,9 @@ import type { IconName } from './icons'
 const { toasts, dismiss } = useToast()
 
 const KIND_STYLES: Record<ToastKind, { icon: IconName; classes: string }> = {
-  info: { icon: 'alert', classes: 'border-line text-ink' },
-  success: { icon: 'check', classes: 'border-accept/30 text-accept' },
-  error: { icon: 'alert', classes: 'border-reject/30 text-reject' },
+  info: { icon: 'alert', classes: 'bg-ink' },
+  success: { icon: 'check', classes: 'bg-ink' },
+  error: { icon: 'alert', classes: 'bg-reject' },
 }
 </script>
 
@@ -20,14 +20,14 @@ const KIND_STYLES: Record<ToastKind, { icon: IconName; classes: string }> = {
     <div
       v-for="toast in toasts"
       :key="toast.id"
-      class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border bg-surface-raised px-4 py-3 shadow-card"
+      class="pointer-events-auto flex w-full max-w-sm items-start gap-3 px-4 py-3 text-white"
       :class="KIND_STYLES[toast.kind].classes"
     >
       <AppIcon :name="KIND_STYLES[toast.kind].icon" :size="20" class="mt-0.5 shrink-0" />
-      <p class="flex-1 text-sm font-medium text-ink">{{ toast.message }}</p>
+      <p class="flex-1 text-sm font-semibold">{{ toast.message }}</p>
       <button
         type="button"
-        class="-m-1 rounded-full p-1 text-ink-muted hover:text-ink"
+        class="-m-2 p-2 outline-white hover:bg-white/15"
         aria-label="Cerrar aviso"
         @click="dismiss(toast.id)"
       >

@@ -42,11 +42,7 @@ async function submit() {
     </div>
 
     <!-- Same text whether the account exists or not, so the form does not reveal registered emails. -->
-    <p
-      v-if="sent"
-      role="status"
-      class="rounded-xl border border-accept/30 bg-accept-soft px-3.5 py-3 text-sm text-ink"
-    >
+    <p v-if="sent" role="status" class="bg-brand-100 px-3.5 py-3 text-sm text-ink">
       Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu contraseña.
       Revisa también la carpeta de spam.
     </p>
@@ -66,7 +62,7 @@ async function submit() {
 
     <RouterLink
       :to="{ name: 'auth.login' }"
-      class="self-center rounded text-sm font-semibold text-brand-700 hover:underline"
+      class="self-center text-sm font-semibold text-brand-700 hover:underline"
     >
       Volver a ingresar
     </RouterLink>

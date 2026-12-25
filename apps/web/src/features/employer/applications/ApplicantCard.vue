@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { ApplicationForEmployer } from '@swipzen/shared/common'
 import { computed } from 'vue'
-import { formatPlace, initials } from '../format'
+import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
+import { formatPlace } from '../format'
 
 const props = defineProps<{ application: ApplicationForEmployer }>()
 
@@ -11,43 +12,25 @@ const place = computed(() => formatPlace(candidate.value.city, candidate.value.c
 </script>
 
 <template>
-  <article
-    class="flex h-full flex-col overflow-hidden rounded-card border border-line/60 bg-surface-raised shadow-card"
-  >
-    <div class="relative h-24 shrink-0 bg-linear-to-br from-brand-500 to-brand-700 sm:h-32">
-      <span
-        class="absolute -bottom-7 left-5 grid size-14 place-items-center rounded-2xl border-4 border-surface-raised bg-surface-raised text-lg font-bold text-brand-700 shadow-card"
-        aria-hidden="true"
-        >{{ initials(name) }}</span
-      >
+  <article class="sheet flex h-full flex-col">
+    <div class="flex flex-wrap items-end bg-brand-200">
+      <PaperEmblem :seed="name" kind="person" class="size-32" />
+      <div class="max-w-full flex-1 basis-32 px-5 py-4">
+        <h2 class="text-xl font-bold text-ink">{{ name }}</h2>
+        <p v-if="candidate.profession" class="mt-1 text-sm text-ink">{{ candidate.profession }}</p>
+      </div>
     </div>
 
-    <div class="flex flex-1 flex-col gap-3 px-5 pt-10 pb-3">
-      <div>
-        <h2 class="text-xl leading-tight font-bold text-ink">{{ name }}</h2>
-        <p v-if="candidate.profession" class="mt-1 text-sm font-medium text-ink-muted">
-          {{ candidate.profession }}
-        </p>
-        <p v-if="place" class="text-sm text-ink-muted">{{ place }}</p>
-      </div>
-
-      <ul class="flex flex-wrap gap-2 text-xs font-medium text-brand-700">
-        <li
-          v-for="skill in candidate.skills"
-          :key="skill"
-          class="rounded-full bg-brand-50 px-2.5 py-1"
-        >
-          {{ skill }}
-        </li>
-      </ul>
-
-      <p v-if="candidate.bio" class="line-clamp-3 text-sm leading-relaxed text-ink-muted">
-        {{ candidate.bio }}
+    <div class="flex flex-1 flex-col gap-3 px-5 pt-5 pb-3">
+      <p v-if="place" class="text-sm text-ink-muted">{{ place }}</p>
+      <p v-if="candidate.bio" class="line-clamp-4 text-base text-ink">{{ candidate.bio }}</p>
+      <p v-if="candidate.skills.length > 0" class="text-sm text-ink">
+        <span class="text-ink-muted">Maneja</span> {{ candidate.skills.join(', ') }}.
       </p>
 
       <RouterLink
         :to="{ name: 'employer.application', params: { id: application.id } }"
-        class="mt-auto inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand-700 hover:underline"
+        class="mt-auto inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
       >
         Ver detalle
       </RouterLink>

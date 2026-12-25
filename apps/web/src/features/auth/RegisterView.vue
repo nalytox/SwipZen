@@ -78,13 +78,13 @@ async function submit() {
         class="flex flex-col gap-2"
         :aria-describedby="errors.role ? 'register-role-error' : undefined"
       >
-        <legend class="mb-1.5 text-sm font-medium text-ink">¿Qué buscas?</legend>
+        <legend class="mb-1.5 text-sm font-semibold text-ink">¿Qué buscas?</legend>
         <div class="grid grid-cols-2 gap-3">
           <label
             v-for="option in ROLE_OPTIONS"
             :key="option.value"
-            class="flex cursor-pointer flex-col gap-1.5 rounded-xl border bg-surface-raised p-3 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-500"
-            :class="errors.role ? 'border-reject' : 'border-line'"
+            class="flex cursor-pointer flex-col gap-1.5 border-[1.5px] p-3 transition-colors has-checked:border-ink has-checked:bg-brand-200 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+            :class="errors.role ? 'border-reject' : 'border-brand-400'"
           >
             <input
               v-model="form.role"
@@ -95,7 +95,7 @@ async function submit() {
             />
             <AppIcon :name="option.icon" :size="22" class="text-brand-700" />
             <span class="text-sm font-semibold text-ink">{{ option.label }}</span>
-            <span class="text-xs text-ink-muted">{{ option.description }}</span>
+            <span class="text-xs text-ink">{{ option.description }}</span>
           </label>
         </div>
         <p v-if="errors.role" id="register-role-error" class="text-sm text-reject">
@@ -124,10 +124,7 @@ async function submit() {
 
     <p class="text-center text-sm text-ink-muted">
       ¿Ya tienes cuenta?
-      <RouterLink
-        :to="{ name: 'auth.login' }"
-        class="rounded font-semibold text-brand-700 hover:underline"
-      >
+      <RouterLink :to="{ name: 'auth.login' }" class="font-semibold text-brand-700 hover:underline">
         Ingresar
       </RouterLink>
     </p>

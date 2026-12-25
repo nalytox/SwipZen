@@ -71,7 +71,7 @@ async function submit() {
       />
       <RouterLink
         :to="{ name: 'auth.recover' }"
-        class="self-end rounded text-sm font-medium text-brand-700 hover:underline"
+        class="self-end text-sm font-semibold text-brand-700 hover:underline"
       >
         ¿Olvidaste tu contraseña?
       </RouterLink>
@@ -82,7 +82,7 @@ async function submit() {
       ¿No tienes cuenta?
       <RouterLink
         :to="{ name: 'auth.register' }"
-        class="rounded font-semibold text-brand-700 hover:underline"
+        class="font-semibold text-brand-700 hover:underline"
       >
         Crear cuenta
       </RouterLink>

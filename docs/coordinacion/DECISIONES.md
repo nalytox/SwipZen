@@ -165,3 +165,12 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 - **Decisión:** la categoría de una oferta y el área de interés de un candidato se eligen de una misma lista, `JOB_CATEGORIES`: Administración y finanzas, Agricultura y agroindustria, Atención al cliente, Comercio y ventas, Construcción, Diseño y marketing, Educación, Gastronomía y turismo, Logística y transporte, Operaciones y producción, Salud, Tecnología y datos, y Otra. Se guarda el texto en español y no un código, porque las pantallas lo muestran tal cual y así nadie mantiene una tabla de nombres. Va en las columnas que ya existen, sin migración.
 - **Motivo:** el mazo filtra por categoría (A2.3) y con texto libre cada forma de escribirla queda como una distinta. Ya pasaba entre los dos carriles: "Atención a clientes" en el seed y "Atención al cliente" en los datos de ejemplo de la web.
 - **Límites:** agregar una categoría es sumar una línea. Cambiarle el nombre a una exige actualizar también las filas guardadas, y desde la Etapa 4b una app sin actualizar seguiría enviando el nombre antiguo. El seed no pisa lo que ya existe: una base local creada antes conserva las categorías antiguas hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
+
+### D-026 · Identidad visual
+- **Fecha:** 2026-12-25 · **Origen:** pedido de Arnaldo: morado suave como color principal, original y profesional, sin los patrones típicos del diseño hecho con IA. La dirección es propuesta de Claude.
+- **Decisión:** la web se ve como papel volantín en capas. Las reglas, los colores y las piezas están en `docs/IDENTIDAD.md`, y las siguen los dos carriles.
+- **Qué cambia en el uso:**
+  - La tarjeta del mazo ya no gira. Al arrastrar, el papel de quien decide cruza la tarjeta.
+  - Los botones del mazo llevan su texto además de ✓ y ✗, y en el celular quedan fijos sobre el menú.
+  - El verde y el rojo dejan de significar aceptar y rechazar. El rojo queda para errores y para borrar.
+- **Motivo:** la base de E1.2 funcionaba, pero se veía genérica: fondo crema con verde, tarjetas redondeadas con sombra, encabezados en degradado e iniciales en cuadritos.
