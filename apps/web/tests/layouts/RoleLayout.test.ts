@@ -60,6 +60,9 @@ describe('RoleLayout', () => {
     for (const menu of menus) {
       const lit = menu.findAll('a[aria-current]')
       expect(lit.map((a) => [a.text(), a.attributes('aria-current')])).toEqual([[label, current]])
+      // Its color depends on that attribute, so both always tell the same.
+      for (const link of menu.findAll('a'))
+        expect(link.classes()).toContain('aria-[current]:text-ink')
     }
   })
 
