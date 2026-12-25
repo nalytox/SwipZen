@@ -46,7 +46,7 @@ describe('upload de CV', () => {
   })
 })
 
-describe.each<FileKind>(['PHOTO', 'LOGO', 'JOB_IMAGE'])('upload de %s', (kind) => {
+describe.each<FileKind>(['PHOTO', 'LOGO', 'COMPANY_IMAGE', 'JOB_IMAGE'])('upload de %s', (kind) => {
   it.each([
     ['jpeg', 'image/jpeg'],
     ['png', 'image/png'],

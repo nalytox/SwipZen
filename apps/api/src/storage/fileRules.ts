@@ -8,6 +8,7 @@ export const FILE_RULES: Record<FileKind, { mimes: readonly string[]; maxBytes: 
   CV: { mimes: ['application/pdf'], maxBytes: 5 * MB },
   PHOTO: IMAGE,
   LOGO: IMAGE,
+  COMPANY_IMAGE: IMAGE,
   JOB_IMAGE: IMAGE,
 }
 

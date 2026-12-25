@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { EmployerPublicSchema } from '@swipzen/shared/common'
+import { EmployerPublicSchema, type ImageShape } from '@swipzen/shared/common'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { testApp } from '../helpers/app'
 import { loginAs } from '../helpers/auth'
 import { testPrisma } from '../helpers/db'
-import { createEmployer } from '../helpers/factories'
+import { createEmployer, createFile } from '../helpers/factories'
 import { loginWithoutProfile, raceOnProfiles, type AuthHeaders } from './helpers'
 
 const app = testApp()
@@ -19,6 +19,7 @@ const publicData = {
 }
 const contact = { contactEmail: 'personas@treshornos.example', phone: '+56 9 0000 0000' }
 const form = { ...publicData, ...contact }
+const withoutFiles = { logoFileId: null, imageFileId: null, imageShape: null }
 
 function getMe(headers: AuthHeaders) {
   return request(app).get('/api/v1/employers/me').set(headers)
@@ -36,21 +37,13 @@ function fillProfile(id: string) {
   return testPrisma.employerProfile.update({ where: { id }, data: form })
 }
 
-async function loginWithLogo() {
+async function loginWithFiles(imageShape: ImageShape) {
   const session = await loginAs('EMPLOYER')
-  const logo = {
-    ownerUserId: session.userId,
-    kind: 'LOGO',
-    storageKey: randomUUID(),
-    mime: 'image/png',
-    size: 64,
-    originalName: 'logo.png',
-  } as const
-  const { logoFileId } = await testPrisma.employerProfile.update({
-    where: { id: session.profileId },
-    data: { logoFile: { create: logo } },
-  })
-  return { ...session, logoFileId }
+  const logo = await createFile(session.userId, 'LOGO')
+  const image = await createFile(session.userId, 'COMPANY_IMAGE')
+  const files = { logoFileId: logo.id, imageFileId: image.id, imageShape }
+  await testPrisma.employerProfile.update({ where: { id: session.profileId }, data: files })
+  return { ...session, files }
 }
 
 describe.each([
@@ -79,7 +72,12 @@ describe('GET /employers/me', () => {
     await fillProfile(profileId)
     const res = await getMe(headers)
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ id: profileId, ...form, logoFileId: null })
+    expect(res.body).toEqual({ id: profileId, ...form, ...withoutFiles })
+  })
+
+  it('trae el logo y la imagen de la empresa con su forma (D-028)', async () => {
+    const { headers, files } = await loginWithFiles('SQUARE')
+    expect((await getMe(headers)).body).toMatchObject(files)
   })
 
   it('antes del primer PUT da 404', async () => {
@@ -95,7 +93,7 @@ describe('PUT /employers/me', () => {
     const { headers } = await loginWithoutProfile()
     const res = await putMe(headers, form)
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ id: expect.any(String), ...form, logoFileId: null })
+    expect(res.body).toEqual({ id: expect.any(String), ...form, ...withoutFiles })
     expect((await getMe(headers)).body).toEqual(res.body)
   })
 
@@ -113,24 +111,24 @@ describe('PUT /employers/me', () => {
       contactEmail: null,
       phone: null,
       website: null,
-      logoFileId: null,
+      ...withoutFiles,
     })
     expect((await getMe(headers)).body).toEqual(res.body)
   })
 
   it('ignora los campos que no son del formulario', async () => {
-    const other = await loginWithLogo()
-    const { userId, profileId, logoFileId, headers } = await loginWithLogo()
+    const other = await loginWithFiles('SQUARE')
+    const { userId, profileId, files, headers } = await loginWithFiles('WIDE')
     const res = await putMe(headers, {
       ...form,
       id: other.profileId,
       userId: other.userId,
-      logoFileId: other.logoFileId,
+      ...other.files,
     })
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ id: profileId, ...form, logoFileId })
+    expect(res.body).toEqual({ id: profileId, ...form, ...files })
     const saved = await testPrisma.employerProfile.findUnique({ where: { id: profileId } })
-    expect(saved).toMatchObject({ userId, logoFileId })
+    expect(saved).toMatchObject({ userId, ...files })
   })
 
   it('dos primeros PUT a la vez dejan un solo perfil', async () => {
@@ -167,7 +165,12 @@ describe('GET /employers/:id', () => {
     const res = await getPublic(id)
     expect(res.status).toBe(200)
     // El esquema es estricto: un campo de contacto que se cuele hace fallar el parse.
-    expect(EmployerPublicSchema.parse(res.body)).toEqual({ id, ...publicData, logoFileId: null })
+    expect(EmployerPublicSchema.parse(res.body)).toEqual({ id, ...publicData, ...withoutFiles })
+  })
+
+  it('trae el logo y la imagen de la empresa con su forma (D-028)', async () => {
+    const { profileId, files } = await loginWithFiles('WIDE')
+    expect((await getPublic(profileId)).body).toMatchObject(files)
   })
 
   it.each([

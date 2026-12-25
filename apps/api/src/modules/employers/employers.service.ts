@@ -14,6 +14,8 @@ const publicFields = {
   country: true,
   website: true,
   logoFileId: true,
+  imageFileId: true,
+  imageShape: true,
 } satisfies Prisma.EmployerProfileSelect
 
 const ownFields = {

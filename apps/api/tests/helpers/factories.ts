@@ -8,7 +8,7 @@ async function createUser(role: 'CANDIDATE' | 'EMPLOYER') {
   })
 }
 
-async function createFile(ownerUserId: string, kind: FileKind) {
+export async function createFile(ownerUserId: string, kind: FileKind) {
   return testPrisma.file.create({
     data: {
       ownerUserId,

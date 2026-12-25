@@ -4,6 +4,7 @@ import {
   createApplication,
   createCandidate,
   createEmployer,
+  createFile,
   createJobOffer,
   createResume,
 } from '../helpers/factories'
@@ -106,6 +107,19 @@ describe('restricciones del schema', () => {
     await expect(
       testPrisma.applicationReview.create({ data: { ...data, decision: 'REJECT' } }),
     ).rejects.toMatchObject({ code: 'P2002' })
+  })
+
+  it('la imagen de una empresa y su forma se guardan las dos o ninguna (D-028)', async () => {
+    const { id, userId } = await createEmployer()
+    const { id: imageFileId } = await createFile(userId, 'COMPANY_IMAGE')
+    const save = (data: { imageFileId: string | null; imageShape: 'WIDE' | null }) =>
+      testPrisma.employerProfile.update({ where: { id }, data })
+
+    const pair = /employer_profiles_image_pair/
+    await expect(save({ imageFileId, imageShape: null })).rejects.toThrow(pair)
+    await expect(save({ imageFileId: null, imageShape: 'WIDE' })).rejects.toThrow(pair)
+    await expect(save({ imageFileId, imageShape: 'WIDE' })).resolves.toBeTruthy()
+    await expect(save({ imageFileId: null, imageShape: null })).resolves.toBeTruthy()
   })
 
   it('segundo swipe falla con P2002', async () => {

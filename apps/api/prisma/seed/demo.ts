@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { ApplicationStatus, ReviewDecision } from '@swipzen/shared/common'
+import type { ApplicationStatus, ImageShape, ReviewDecision } from '@swipzen/shared/common'
 import argon2 from 'argon2'
 import { env } from '../../src/config/env'
 import type { Prisma } from '../../src/generated/prisma/client'
@@ -13,6 +13,7 @@ type DemoEmployer = {
   id: string
   email: string
   profile: WithId<Prisma.EmployerProfileCreateWithoutUserInput>
+  image: { fileName: string; shape: ImageShape }
   offers: WithId<Omit<Prisma.JobOfferUncheckedCreateWithoutEmployerInput, 'companyName'>>[]
 }
 
@@ -60,6 +61,7 @@ const EMPLOYERS: DemoEmployer[] = [
       phone: '+56 9 0000 0004',
       website: 'https://nubecanela.example.com',
     },
+    image: { fileName: 'empresa-cuadrada.jpg', shape: 'SQUARE' },
     offers: [
       {
         id: demoId(101),
@@ -67,8 +69,13 @@ const EMPLOYERS: DemoEmployer[] = [
         publishedAt: daysAgo(9),
         title: 'Desarrolladora o desarrollador full stack',
         location: 'Rancagua',
+        comunaCode: '06101',
         modality: 'HYBRID',
         contractType: 'Indefinido',
+        workSchedule: 'Completa',
+        experienceLevel: '1 a 3 años',
+        educationLevel: 'Técnicos',
+        language: 'Inglés',
         category: 'Tecnología y datos',
         salaryMin: 1_500_000,
         salaryMax: 2_000_000,
@@ -98,6 +105,8 @@ const EMPLOYERS: DemoEmployer[] = [
         location: 'Remoto en Chile',
         modality: 'REMOTE',
         contractType: 'Indefinido',
+        workSchedule: 'Completa',
+        experienceLevel: '1 a 3 años',
         category: 'Tecnología y datos',
         salaryMin: 1_300_000,
         salaryMax: 1_700_000,
@@ -121,8 +130,12 @@ const EMPLOYERS: DemoEmployer[] = [
         status: 'DRAFT',
         title: 'Analista de calidad de software',
         location: 'Santiago',
+        comunaCode: '13101',
         modality: 'HYBRID',
-        contractType: 'Plazo fijo, 6 meses',
+        contractType: 'Plazo fijo',
+        workSchedule: 'Completa',
+        experienceLevel: '1 a 3 años',
+        educationLevel: 'Técnicos',
         category: 'Tecnología y datos',
         summary: 'Tu trabajo será encontrar los errores antes que los hoteles.',
         sectionExperience: 'Un año probando aplicaciones web, a mano o con pruebas automatizadas.',
@@ -151,6 +164,7 @@ const EMPLOYERS: DemoEmployer[] = [
       country: 'Chile',
       phone: '+56 9 0000 0005',
     },
+    image: { fileName: 'empresa-horizontal.jpg', shape: 'WIDE' },
     offers: [
       {
         id: demoId(201),
@@ -158,8 +172,13 @@ const EMPLOYERS: DemoEmployer[] = [
         publishedAt: daysAgo(3),
         title: 'Supervisora o supervisor de bodega',
         location: 'Quilicura, Santiago',
+        comunaCode: '13125',
         modality: 'ONSITE',
         contractType: 'Indefinido',
+        workSchedule: 'Completa',
+        experienceLevel: '3 a 5 años',
+        educationLevel: 'Media completa',
+        isInclusive: true,
         category: 'Logística y transporte',
         summary:
           'Coordinarás el turno de mañana de nuestra bodega principal, con un equipo de doce personas.',
@@ -181,8 +200,12 @@ const EMPLOYERS: DemoEmployer[] = [
         publishedAt: daysAgo(25),
         title: 'Analista de sistemas',
         location: 'Santiago',
+        comunaCode: '13101',
         modality: 'HYBRID',
         contractType: 'Indefinido',
+        workSchedule: 'Completa',
+        experienceLevel: '1 a 3 años',
+        educationLevel: 'Universitarios',
         category: 'Tecnología y datos',
         salaryMin: 1_400_000,
         salaryMax: 1_800_000,
@@ -211,8 +234,12 @@ const EMPLOYERS: DemoEmployer[] = [
         status: 'DRAFT',
         title: 'Ejecutiva o ejecutivo de atención a clientes',
         location: 'Santiago',
+        comunaCode: '13101',
         modality: 'ONSITE',
-        contractType: 'Media jornada',
+        contractType: 'Indefinido',
+        workSchedule: 'Parcial',
+        experienceLevel: 'Sin experiencia',
+        educationLevel: 'Media completa',
         category: 'Atención al cliente',
         salaryMin: 450_000,
         salaryCurrency: 'CLP',
@@ -242,6 +269,7 @@ const CANDIDATES: DemoCandidate[] = [
       lastName: 'Fuentes',
       phone: '+56 9 0000 0001',
       city: 'Rancagua',
+      comunaCode: '06101',
       region: "O'Higgins",
       country: 'Chile',
       profession: 'Desarrolladora web',
@@ -309,6 +337,7 @@ const CANDIDATES: DemoCandidate[] = [
       lastName: 'Ibáñez',
       phone: '+56 9 0000 0002',
       city: 'Santiago',
+      comunaCode: '13101',
       region: 'Metropolitana',
       country: 'Chile',
       profession: 'Técnico en programación',
@@ -367,6 +396,7 @@ const CANDIDATES: DemoCandidate[] = [
       lastName: 'Núñez',
       phone: '+56 9 0000 0003',
       city: 'Talca',
+      comunaCode: '07101',
       region: 'Maule',
       country: 'Chile',
       profession: 'Ingeniera civil en computación',
@@ -417,8 +447,26 @@ const CANDIDATES: DemoCandidate[] = [
   },
 ]
 
+async function uploadImage(
+  ownerUserId: string,
+  employerId: string,
+  { fileName, shape }: DemoEmployer['image'],
+): Promise<void> {
+  const file = await saveUpload({
+    ownerUserId,
+    kind: 'COMPANY_IMAGE',
+    buffer: await readFile(path.join(import.meta.dirname, fileName)),
+    mime: 'image/jpeg',
+    originalName: fileName,
+  })
+  await prisma.employerProfile.update({
+    where: { id: employerId },
+    data: { imageFileId: file.id, imageShape: shape },
+  })
+}
+
 async function seedEmployer(
-  { id, email, profile, offers }: DemoEmployer,
+  { id, email, profile, image, offers }: DemoEmployer,
   passwordHash: string,
 ): Promise<void> {
   await prisma.user.upsert({
@@ -426,6 +474,10 @@ async function seedEmployer(
     update: {},
     create: { id, email, passwordHash, role: 'EMPLOYER', employerProfile: { create: profile } },
   })
+  const { imageFileId } = await prisma.employerProfile.findUniqueOrThrow({
+    where: { id: profile.id },
+  })
+  if (!imageFileId) await uploadImage(id, profile.id, image)
   for (const offer of offers) {
     // Las preguntas nacen con su oferta: si después se reemplazan a mano, no chocan al repetir.
     await prisma.jobOffer.upsert({
