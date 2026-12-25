@@ -159,3 +159,12 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Un uso legítimo también cierra la sesión si el token anterior llega a la API más de 10 segundos después del cambio. Pasa al cerrar la pestaña mientras carga y volver más tarde, o con una petición atascada en una red muy lenta, y saca también a la pestaña que ya tenía el nuevo.
   - Los 10 segundos se miden con `updated_at` de `refresh_tokens`. Si otra función escribe en esa tabla, los alarga.
   - Cada token nuevo se calcula con `JWT_ACCESS_SECRET`. Si esa clave se filtra, además de cambiarla hay que cerrar todas las sesiones.
+
+### D-026 · Identidad visual
+- **Fecha:** 2026-12-25 · **Origen:** pedido de Arnaldo: morado suave como color principal, original y profesional, sin los patrones típicos del diseño hecho con IA. La dirección es propuesta de Claude.
+- **Decisión:** la web se ve como papel volantín en capas. Las reglas, los colores y las piezas están en `docs/IDENTIDAD.md`, y las siguen los dos carriles.
+- **Qué cambia en el uso:**
+  - La tarjeta del mazo ya no gira. Al arrastrar, el papel de quien decide cruza la tarjeta.
+  - Los botones del mazo llevan su texto además de ✓ y ✗, y en el celular quedan fijos sobre el menú.
+  - El verde y el rojo dejan de significar aceptar y rechazar. El rojo queda para errores y para borrar.
+- **Motivo:** la base de E1.2 funcionaba, pero se veía genérica: fondo crema con verde, tarjetas redondeadas con sombra, encabezados en degradado e iniciales en cuadritos.
