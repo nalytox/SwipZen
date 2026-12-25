@@ -81,10 +81,17 @@ export async function recoverFromUnauthorized(): Promise<boolean> {
 
 // Refresh tokens rotate, so concurrent 401s must share one refresh or the later ones would fail.
 function sharedRefresh(handlers: AuthHandlers): Promise<boolean> {
-  refreshInFlight ??= handlers.refresh().finally(() => {
-    refreshInFlight = null
+  if (refreshInFlight) return refreshInFlight
+  const attempt = handlers.refresh().finally(() => {
+    if (refreshInFlight === attempt) refreshInFlight = null
   })
-  return refreshInFlight
+  refreshInFlight = attempt
+  return attempt
+}
+
+// For when the session changes: a 401 of the new session must not wait for the old one's refresh.
+export function forgetRefresh(): void {
+  refreshInFlight = null
 }
 
 async function send<T>(path: string, options: ApiFetchOptions<T>): Promise<Response> {

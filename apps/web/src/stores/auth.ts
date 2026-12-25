@@ -8,8 +8,12 @@ import type {
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authApi from '../api/auth'
-import { ApiRequestError, configureAuth } from '../api/client'
+import { ApiRequestError, configureAuth, forgetRefresh } from '../api/client'
 import { LOGIN_PATH } from '../router/guards'
+
+function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 401
+}
 
 export const useAuthStore = defineStore('auth', () => {
   // Memory only (C-05): the refresh cookie restores the session after a reload.
@@ -19,6 +23,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => accessToken.value !== null && user.value !== null)
   const role = computed<Role | null>(() => user.value?.role ?? null)
 
+  let sessionEpoch = 0
   let refreshInFlight: Promise<boolean> | null = null
   let restorePromise: Promise<boolean> | null = null
 
@@ -32,42 +37,55 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
+  // A refresh still running belongs to the previous session: its answer must not touch this one.
+  function changeSession(session: AuthResponse | null): void {
+    sessionEpoch++
+    refreshInFlight = null
+    forgetRefresh()
+    if (session) setSession(session)
+    else clearSession()
+  }
+
   async function login(input: LoginInput): Promise<void> {
-    setSession(await authApi.login(input))
+    changeSession(await authApi.login(input))
   }
 
   async function register(input: RegisterInput): Promise<void> {
-    setSession(await authApi.register(input))
+    changeSession(await authApi.register(input))
   }
 
+  // Rejects and keeps the session if the API did not close it: the cookie would still be alive, so
+  // a reload would bring back a session the user believes closed.
   async function logout(): Promise<void> {
     try {
       await authApi.logout()
-    } catch {
-      // The local session must end even if the API is unreachable.
-    } finally {
-      clearSession()
+    } catch (error) {
+      if (!isUnauthorized(error)) throw error
     }
+    changeSession(null)
   }
 
   // The client also dedupes, but restore() calls this directly: both must share one cookie rotation.
   function refresh(): Promise<boolean> {
-    refreshInFlight ??= authApi
+    if (refreshInFlight) return refreshInFlight
+    const epoch = sessionEpoch
+    const attempt = authApi
       .refresh()
       .then((session) => {
-        setSession(session)
-        return true
+        if (epoch === sessionEpoch) setSession(session)
+        return isAuthenticated.value
       })
       .catch((error: unknown) => {
         // Offline, a 429 or a 500 say nothing about the cookie: the screen can still retry.
-        if (!(error instanceof ApiRequestError && error.status === 401)) throw error
-        clearSession()
-        return false
+        if (!isUnauthorized(error)) throw error
+        if (epoch === sessionEpoch) clearSession()
+        return isAuthenticated.value
       })
       .finally(() => {
-        refreshInFlight = null
+        if (refreshInFlight === attempt) refreshInFlight = null
       })
-    return refreshInFlight
+    refreshInFlight = attempt
+    return attempt
   }
 
   function restore(): Promise<boolean> {
