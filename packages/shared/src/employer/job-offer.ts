@@ -1,5 +1,16 @@
 import { z } from 'zod'
-import { JobCategorySchema, JobOfferPublicSchema, JobStatusSchema, MODALITIES } from '../common'
+import {
+  ComunaCodeSchema,
+  ContractTypeSchema,
+  EducationLevelSchema,
+  ExperienceLevelSchema,
+  JobCategorySchema,
+  JobOfferPublicSchema,
+  JobStatusSchema,
+  LanguageSchema,
+  MODALITIES,
+  WorkScheduleSchema,
+} from '../common'
 import { optional, optionalText, requiredText } from './fields'
 
 const salary = optional(
@@ -23,8 +34,14 @@ export const JobOfferInputSchema = z
     // En null, la API usa el nombre del perfil.
     companyName: optionalText(120),
     location: requiredText(120),
+    comunaCode: optional(ComunaCodeSchema),
     modality: z.enum(MODALITIES, 'Elige una modalidad.'),
-    contractType: requiredText(60),
+    contractType: ContractTypeSchema,
+    workSchedule: WorkScheduleSchema,
+    experienceLevel: ExperienceLevelSchema,
+    educationLevel: optional(EducationLevelSchema),
+    language: optional(LanguageSchema),
+    isInclusive: z.boolean().default(false),
     category: JobCategorySchema,
     salaryMin: salary,
     salaryMax: salary,
@@ -43,11 +60,17 @@ export const JobOfferInputSchema = z
     path: ['salaryCurrency'],
     error: 'Indica la moneda del sueldo.',
   })
+  .refine((job) => job.modality === 'REMOTE' || job.comunaCode, {
+    path: ['comunaCode'],
+    error: 'Elige la comuna donde se trabaja.',
+  })
 export type JobOfferInput = z.infer<typeof JobOfferInputSchema>
 
 export const JobOfferForEmployerSchema = JobOfferPublicSchema.omit({
   logoFileId: true,
+  companyImageFileId: true,
+  companyImageShape: true,
   employer: true,
   questions: true,
-}).extend({ status: JobStatusSchema })
+}).extend({ comunaCode: z.string().nullable(), status: JobStatusSchema })
 export type JobOfferForEmployer = z.infer<typeof JobOfferForEmployerSchema>
