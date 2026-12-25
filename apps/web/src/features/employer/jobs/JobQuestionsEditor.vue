@@ -45,7 +45,7 @@ function onRequiredChange(key: number, event: Event) {
   <div ref="root" class="flex flex-col gap-4">
     <ul v-if="questions.length > 0" class="flex flex-col gap-4">
       <li v-for="(question, index) in questions" :key="question.key">
-        <fieldset class="flex flex-col gap-2 rounded-xl border border-line p-3">
+        <fieldset class="flex flex-col gap-2 bg-brand-50 p-4">
           <legend class="sr-only">Pregunta {{ index + 1 }}</legend>
           <AppInput
             :model-value="question.text"
@@ -59,7 +59,7 @@ function onRequiredChange(key: number, event: Event) {
             <label class="flex min-h-11 items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
-                class="size-5 accent-brand-600"
+                class="size-5"
                 :checked="question.isRequired"
                 @change="onRequiredChange(question.key, $event)"
               />

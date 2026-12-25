@@ -148,7 +148,10 @@ describe('mazo de postulantes', () => {
       expect(card.text()).toContain(fullName(application))
       expect(card.get('a').attributes('href')).toBe(`/empresa/postulaciones/${application.id}`)
       const action = index % 2 === 0 ? 'Aceptar' : 'Rechazar'
-      await wrapper.get(`button[aria-label="${action}"]`).trigger('click')
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text() === action)!
+        .trigger('click')
       await flushPromises()
     }
 
