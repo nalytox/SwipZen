@@ -22,6 +22,25 @@ export const MODALITIES = ['ONSITE', 'HYBRID', 'REMOTE'] as const
 export const ModalitySchema = z.enum(MODALITIES)
 export type Modality = z.infer<typeof ModalitySchema>
 
+// Se guardan y se muestran tal cual (D-025).
+export const JOB_CATEGORIES = [
+  'Administración y finanzas',
+  'Agricultura y agroindustria',
+  'Atención al cliente',
+  'Comercio y ventas',
+  'Construcción',
+  'Diseño y marketing',
+  'Educación',
+  'Gastronomía y turismo',
+  'Logística y transporte',
+  'Operaciones y producción',
+  'Salud',
+  'Tecnología y datos',
+  'Otra',
+] as const
+export const JobCategorySchema = z.enum(JOB_CATEGORIES, 'Elige una categoría de la lista.')
+export type JobCategory = z.infer<typeof JobCategorySchema>
+
 export const SWIPE_DIRECTIONS = ['LEFT', 'RIGHT'] as const
 export const SwipeDirectionSchema = z.enum(SWIPE_DIRECTIONS)
 export type SwipeDirection = z.infer<typeof SwipeDirectionSchema>

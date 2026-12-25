@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import {
+  CandidateProfileInputSchema,
+  MAX_SKILLS,
+  type CandidateProfile,
+} from '@swipzen/shared/candidate'
+import { JOB_CATEGORIES } from '@swipzen/shared/common'
+import { nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
+import { saveOwnProfile } from '../../../api/candidate/profile'
+import AppButton from '../../../components/ui/AppButton.vue'
+import AppCard from '../../../components/ui/AppCard.vue'
+import AppInput from '../../../components/ui/AppInput.vue'
+import AppSelect from '../../../components/ui/AppSelect.vue'
+import AppTextarea from '../../../components/ui/AppTextarea.vue'
+import { useToast } from '../../../composables/useToast'
+import FormAlert from '../../auth/FormAlert.vue'
+import { apiErrorMessage, fieldErrors, type FieldErrors } from '../../auth/formErrors'
+
+const props = defineProps<{ profile: CandidateProfile | null }>()
+const emit = defineEmits<{ saved: [profile: CandidateProfile]; cancel: [] }>()
+
+// The placeholder of the select cannot be chosen again, and this field is optional.
+const AREA_OPTIONS = [
+  { value: '', label: 'Sin especificar' },
+  ...JOB_CATEGORIES.map((category) => ({ value: category, label: category })),
+]
+
+const toast = useToast()
+
+// D-025: a category that was renamed or removed can still be saved in a profile.
+const savedArea = props.profile?.areaOfInterest ?? ''
+const isAreaListed = AREA_OPTIONS.some(({ value }) => value === savedArea)
+
+const form = reactive({
+  firstName: props.profile?.firstName ?? '',
+  lastName: props.profile?.lastName ?? '',
+  phone: props.profile?.phone ?? '',
+  city: props.profile?.city ?? '',
+  region: props.profile?.region ?? '',
+  country: props.profile?.country ?? '',
+  profession: props.profile?.profession ?? '',
+  areaOfInterest: isAreaListed ? savedArea : '',
+  skills: props.profile?.skills.join(', ') ?? '',
+  bio: props.profile?.bio ?? '',
+})
+const errors = ref<FieldErrors>({})
+const apiError = ref<string | null>(null)
+const submitting = ref(false)
+
+const root = useTemplateRef<HTMLFormElement>('root')
+
+function focus(selector: string) {
+  root.value?.querySelector<HTMLElement>(selector)?.focus()
+}
+
+onMounted(() => {
+  // The button that opened the form is gone, so keyboard users would lose their place.
+  if (props.profile) focus('input')
+})
+
+async function submit() {
+  if (submitting.value) return
+  apiError.value = null
+  const parsed = CandidateProfileInputSchema.safeParse({
+    ...form,
+    skills: form.skills.split(',').filter((skill) => skill.trim()),
+  })
+  if (!parsed.success) {
+    errors.value = fieldErrors(parsed.error)
+    await nextTick()
+    focus('[aria-invalid="true"]')
+    return
+  }
+  errors.value = {}
+
+  submitting.value = true
+  try {
+    const saved = await saveOwnProfile(parsed.data)
+    toast.show('Guardamos tu perfil.', 'success')
+    emit('saved', saved)
+  } catch (error) {
+    apiError.value = apiErrorMessage(error)
+  } finally {
+    submitting.value = false
+  }
+  if (apiError.value) {
+    // The button lost the focus while it was disabled.
+    await nextTick()
+    focus('[type="submit"]')
+  }
+}
+</script>
+
+<template>
+  <form ref="root" class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <p v-if="!profile" class="text-base text-ink">
+      Cuéntales a las empresas quién eres. Al guardar podrás agregar tu experiencia y tu formación.
+    </p>
+    <p class="text-sm text-ink-muted">
+      Los campos con * son obligatorios. Para postular también necesitas teléfono, ciudad, país y
+      profesión.
+    </p>
+
+    <AppCard class="flex flex-col gap-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <AppInput
+          v-model="form.firstName"
+          label="Nombre *"
+          autocomplete="given-name"
+          maxlength="80"
+          required
+          :error="errors.firstName"
+        />
+        <AppInput
+          v-model="form.lastName"
+          label="Apellido *"
+          autocomplete="family-name"
+          maxlength="80"
+          required
+          :error="errors.lastName"
+        />
+      </div>
+      <AppInput
+        v-model="form.phone"
+        label="Teléfono"
+        type="tel"
+        autocomplete="tel"
+        hint="Solo lo ven las empresas con las que haces Match."
+        :error="errors.phone"
+      />
+      <div class="grid gap-4 sm:grid-cols-3">
+        <AppInput v-model="form.city" label="Ciudad" maxlength="100" :error="errors.city" />
+        <AppInput v-model="form.region" label="Región" maxlength="100" :error="errors.region" />
+        <AppInput
+          v-model="form.country"
+          label="País"
+          autocomplete="country-name"
+          maxlength="100"
+          :error="errors.country"
+        />
+      </div>
+      <AppInput
+        v-model="form.profession"
+        label="Profesión"
+        maxlength="120"
+        :error="errors.profession"
+      />
+      <AppSelect
+        v-model="form.areaOfInterest"
+        label="Área de interés"
+        :options="AREA_OPTIONS"
+        :hint="
+          isAreaListed
+            ? undefined
+            : `Tenías «${savedArea}», que ya no está en la lista. Elige otra.`
+        "
+        :error="errors.areaOfInterest"
+      />
+      <AppInput
+        v-model="form.skills"
+        label="Habilidades"
+        :hint="`Separadas por comas, hasta ${MAX_SKILLS}.`"
+        :error="errors.skills"
+      />
+      <AppTextarea
+        v-model="form.bio"
+        label="Sobre ti"
+        hint="Qué sabes hacer y qué buscas."
+        maxlength="2000"
+        :rows="5"
+        :error="errors.bio"
+      />
+    </AppCard>
+
+    <!-- Next to the button and not on top, which on a phone is off screen when saving. -->
+    <FormAlert v-if="apiError" :message="apiError" />
+    <div class="flex flex-wrap gap-3 *:flex-1 sm:justify-end sm:*:flex-none">
+      <AppButton v-if="profile" variant="secondary" :disabled="submitting" @click="emit('cancel')">
+        Cancelar
+      </AppButton>
+      <AppButton type="submit" :loading="submitting" class="whitespace-nowrap">
+        Guardar perfil
+      </AppButton>
+    </div>
+  </form>
+</template>

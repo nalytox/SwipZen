@@ -160,6 +160,12 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Los 10 segundos se miden con `updated_at` de `refresh_tokens`. Si otra función escribe en esa tabla, los alarga.
   - Cada token nuevo se calcula con `JWT_ACCESS_SECRET`. Si esa clave se filtra, además de cambiarla hay que cerrar todas las sesiones.
 
+### D-025 · Lista fija de categorías
+- **Fecha:** 2026-12-25 · **Origen:** propuesta de Claude, aprobada por Arnaldo.
+- **Decisión:** la categoría de una oferta y el área de interés de un candidato se eligen de una misma lista, `JOB_CATEGORIES`: Administración y finanzas, Agricultura y agroindustria, Atención al cliente, Comercio y ventas, Construcción, Diseño y marketing, Educación, Gastronomía y turismo, Logística y transporte, Operaciones y producción, Salud, Tecnología y datos, y Otra. Se guarda el texto en español y no un código, porque las pantallas lo muestran tal cual y así nadie mantiene una tabla de nombres. Va en las columnas que ya existen, sin migración.
+- **Motivo:** el mazo filtra por categoría (A2.3) y con texto libre cada forma de escribirla queda como una distinta. Ya pasaba entre los dos carriles: "Atención a clientes" en el seed y "Atención al cliente" en los datos de ejemplo de la web.
+- **Límites:** agregar una categoría es sumar una línea. Cambiarle el nombre a una exige actualizar también las filas guardadas, y desde la Etapa 4b una app sin actualizar seguiría enviando el nombre antiguo. El seed no pisa lo que ya existe: una base local creada antes conserva las categorías antiguas hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
+
 ### D-026 · Identidad visual
 - **Fecha:** 2026-12-25 · **Origen:** pedido de Arnaldo: morado suave como color principal, original y profesional, sin los patrones típicos del diseño hecho con IA. La dirección es propuesta de Claude.
 - **Decisión:** la web se ve como papel volantín en capas. Las reglas, los colores y las piezas están en `docs/IDENTIDAD.md`, y las siguen los dos carriles.
