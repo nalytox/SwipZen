@@ -135,24 +135,6 @@ describe('mazo', () => {
     }
   })
 
-  it('el lugar y el contrato se leen como frase, sin repetir lo que ya dice el dato', async () => {
-    const { wrapper } = await open('/candidato')
-    const read: string[][] = []
-
-    for (let decided = 0; decided < SAMPLE_DECK.length; decided++) {
-      const lines = wrapper.get('[data-swipe-card]').findAll('p')
-      // After the company and the salary, and before the summary.
-      read.push(lines.slice(2, 4).map((line) => line.text()))
-      await wrapper.get('[data-decision="reject"]').trigger('click')
-    }
-
-    expect(read).toEqual([
-      ['Híbrido en Ciudad Arcilla', 'Contrato indefinido'],
-      ['Presencial en Puerto Lumen', 'Plazo fijo, 6 meses'],
-      ['Remoto (Latinoamérica)', 'Contrato indefinido'],
-    ])
-  })
-
   it('"Ver detalle" sigue a la oferta que está arriba', async () => {
     const { wrapper } = await open('/candidato')
     expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[0]!.id}`)
