@@ -113,7 +113,7 @@ describe('mazo', () => {
     const { wrapper } = await open('/candidato')
     expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[0]!.id}`)
 
-    await wrapper.get('button[aria-label="No me interesa"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
 
     expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[1]!.id}`)
   })
@@ -122,7 +122,7 @@ describe('mazo', () => {
     const { wrapper } = await open('/candidato')
 
     for (let decided = 0; decided < SAMPLE_DECK.length; decided++) {
-      await wrapper.get('button[aria-label="Me interesa"]').trigger('click')
+      await wrapper.get('[data-decision="accept"]').trigger('click')
     }
 
     expect(wrapper.text()).toContain('No quedan ofertas')

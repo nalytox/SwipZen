@@ -80,7 +80,7 @@ async function next() {
           <span
             v-for="(item, index) in STEPS"
             :key="item.id"
-            class="h-1.5 flex-1 rounded-full"
+            class="h-1.5 flex-1"
             :class="index <= stepIndex ? 'bg-brand-600' : 'bg-line'"
           />
         </div>
