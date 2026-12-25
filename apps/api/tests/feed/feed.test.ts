@@ -6,6 +6,7 @@ import { loginAs } from '../helpers/auth'
 import { resetDb, testPrisma } from '../helpers/db'
 import { app, createJobs, FEED, getCount, getFeed, walkFeed, type JobChanges } from './helpers'
 
+const NO_SALARY = { salaryMin: null, salaryMax: null, salaryCurrency: null }
 const CardPageSchema = paginated(JobOfferCardSchema.strict())
 
 function day(n: number) {
@@ -263,26 +264,40 @@ describe('filtros', () => {
   })
 
   it('se mantienen al pasar de página, y el contador da el total', async () => {
-    const { headers } = await loginAs('CANDIDATE')
-    const jobs = await createJobs(
-      Array.from({ length: 24 }, (_, i) => ({
-        ...clp(i % 2 ? null : 1_000_000, i % 2 ? 1_000_000 : null),
-        publishedAt: day(1 + (i % 3)),
-        category: i < 12 ? 'Salud' : 'Educación',
-      })),
-    )
-    const { ids, count } = await walkFeed(headers, {
-      ...A_MILLION,
-      category: 'Salud',
-      publishedAfter: day(1).toISOString(),
+    const me = await loginAs('CANDIDATE')
+    const match = { ...clp(null, 1_000_000), category: 'Salud', publishedAt: day(20) }
+    const older = { ...match, publishedAt: day(10) }
+    const included = await createJobs([...Array.from({ length: 11 }, () => match), older])
+    // Todas caen después del primer corte: solo las descarta lo que conserve la segunda página.
+    const [, , , , , , swiped] = await createJobs([
+      { ...older, modality: 'ONSITE' },
+      { ...older, category: 'Educación' },
+      { ...older, salaryMax: 999_999 },
+      { ...older, salaryCurrency: 'USD' },
+      { ...older, publishedAt: day(4) },
+      { ...older, ...NO_SALARY },
+      older,
+      { ...older, status: 'PAUSED' },
+      { ...older, status: 'CLOSED' },
+      { ...older, deletedAt: new Date() },
+    ])
+    await testPrisma.jobSwipe.create({
+      data: { candidateId: me.profileId, jobOfferId: swiped!.id, direction: 'LEFT' },
     })
-    expect(count).toBe(12)
-    expect(ids.sort()).toEqual(
-      jobs
-        .slice(0, 12)
-        .map((job) => job.id)
-        .sort(),
-    )
+
+    const filtered = await walkFeed(me.headers, {
+      modality: ['HYBRID', 'REMOTE'],
+      category: 'Salud',
+      ...A_MILLION,
+      publishedAfter: day(5).toISOString(),
+    })
+    expect(filtered.ids.sort()).toEqual(included.map((job) => job.id).sort())
+    expect(filtered.count).toBe(12)
+
+    // Aparte, porque pedir un monto ya descarta las que no publican sueldo.
+    const withSalary = await walkFeed(me.headers, { withSalary: true })
+    expect(withSalary.ids).toHaveLength(17)
+    expect(withSalary.count).toBe(17)
   })
 })
 
