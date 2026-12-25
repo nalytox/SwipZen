@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import type { EmployerProfile } from '@swipzen/shared/employer'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { ApiRequestError } from '../../../api/client'
 import { getOwnProfile } from '../../../api/employer/profile'
+import AppButton from '../../../components/ui/AppButton.vue'
 import AppCard from '../../../components/ui/AppCard.vue'
 import AppSpinner from '../../../components/ui/AppSpinner.vue'
 import ErrorState from '../../../components/ui/ErrorState.vue'
 import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
 import { apiErrorMessage } from '../../auth/formErrors'
 import { formatPlace } from '../format'
+import CompanyProfileForm from './CompanyProfileForm.vue'
 
 const profile = ref<EmployerProfile | null>(null)
 const loading = ref(false)
 const loadError = ref<string | null>(null)
+const editing = ref(false)
+
+const header = useTemplateRef<HTMLElement>('header')
 
 const contact = computed(() => [
   { label: 'Correo de contacto', value: profile.value?.contactEmail },
@@ -24,10 +30,25 @@ async function load() {
   try {
     profile.value = await getOwnProfile()
   } catch (error) {
-    loadError.value = apiErrorMessage(error)
+    // D-022: the profile is born with its first save, so this company just has not filled it yet.
+    const isNew = error instanceof ApiRequestError && error.code === 'NOT_FOUND'
+    if (!isNew) loadError.value = apiErrorMessage(error)
   } finally {
     loading.value = false
   }
+}
+
+async function closeForm() {
+  editing.value = false
+  await nextTick()
+  // The form is much longer: on a phone, the top of the sheet would stay under the sticky header.
+  window.scrollTo(0, 0)
+  header.value?.querySelector('button')?.focus()
+}
+
+function onSaved(saved: EmployerProfile) {
+  profile.value = saved
+  void closeForm()
 }
 
 void load()
@@ -35,7 +56,18 @@ void load()
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-    <h1 class="text-2xl font-bold text-ink">Perfil de empresa</h1>
+    <header ref="header" class="flex min-h-12 items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-ink">Perfil de empresa</h1>
+      <AppButton
+        v-if="profile && !editing"
+        variant="secondary"
+        class="shrink-0"
+        @click="editing = true"
+      >
+        <!-- One text node: the button puts a gap between its children. -->
+        <span>Editar<span class="max-[26rem]:sr-only"> perfil</span></span>
+      </AppButton>
+    </header>
 
     <AppSpinner
       v-if="loading"
@@ -49,7 +81,13 @@ void load()
       :description="loadError"
       @retry="load"
     />
-    <AppCard v-else-if="profile" class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
+    <CompanyProfileForm
+      v-else-if="!profile || editing"
+      :profile="profile"
+      @saved="onSaved"
+      @cancel="closeForm"
+    />
+    <AppCard v-else class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
       <section>
         <div class="flex items-center gap-4 sm:gap-6">
           <PaperEmblem :seed="profile.companyName" own class="size-20 sm:size-28" />
