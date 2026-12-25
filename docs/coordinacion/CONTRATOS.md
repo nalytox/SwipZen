@@ -199,6 +199,7 @@ Con qué dato se responde cada filtro (D-028). Los usa A2.3; los de la oferta lo
 | Inclusión laboral | `is_inclusive` | Verdadero |
 | Ocultar mi empresa actual | `candidate_experiences.company`, sin `end_date` | No pasa si es igual al nombre de la empresa de la oferta, sin contar tildes ni mayúsculas. No necesita columna. La comparación se hace en la API: en Postgres, el resultado cambia con la codificación de cada base |
 
+- La API ya responde modalidad, área, sueldo, con sueldo publicado y fecha (`docs/api/feed.md`). El resto se suma en A2.3.
 - `COMUNAS`, `ComunaCodeSchema` y `comunasWithin` están en `packages/shared/src/common/comunas.ts`. La distancia es en línea recta entre comunas, y la propia queda a 0 km.
 - La oferta exige comuna si es `ONSITE` o `HYBRID`. `location` sigue siendo el texto que se muestra: "Rancagua", "Latinoamérica".
 - En el candidato la comuna es opcional, en el perfil o en el mismo filtro. No va en `CandidateForEmployer`.

@@ -15,7 +15,15 @@ describe('GET /jobs/:id', () => {
   it('responde solo los campos de JobOfferPublic, con las preguntas en orden', async () => {
     const { headers } = await loginAs('CANDIDATE')
     const [job] = await createJobs([
-      { publishedAt: new Date('2026-01-15T12:00:00.000Z'), sectionBenefits: 'Colación' },
+      {
+        publishedAt: new Date('2026-01-15T12:00:00.000Z'),
+        sectionBenefits: 'Colación',
+        comunaCode: '13101',
+        workSchedule: 'Completa',
+        experienceLevel: '1 a 3 años',
+        language: 'Inglés',
+        isInclusive: true,
+      },
     ])
     await testPrisma.employerProfile.update({
       where: { id: job!.employerId },
@@ -34,6 +42,8 @@ describe('GET /jobs/:id', () => {
       title: 'Desarrollador',
       companyName: 'Acme',
       logoFileId: null,
+      companyImageFileId: null,
+      companyImageShape: null,
       imageFileId: null,
       location: 'Santiago',
       modality: 'REMOTE',
@@ -44,6 +54,11 @@ describe('GET /jobs/:id', () => {
       salaryCurrency: null,
       summary: 'Resumen',
       publishedAt: '2026-01-15T12:00:00.000Z',
+      workSchedule: 'Completa',
+      experienceLevel: '1 a 3 años',
+      educationLevel: null,
+      language: 'Inglés',
+      isInclusive: true,
       sectionExperience: 'Experiencia',
       sectionProfile: 'Perfil',
       sectionResponsibilities: 'Responsabilidades',
@@ -56,6 +71,8 @@ describe('GET /jobs/:id', () => {
         country: null,
         website: null,
         logoFileId: null,
+        imageFileId: null,
+        imageShape: null,
       },
       questions: [
         { id: expect.any(String), text: '¿Puedes viajar?', position: 1, isRequired: true },

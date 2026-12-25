@@ -28,11 +28,16 @@ const cardFields = {
   salaryCurrency: true,
   summary: true,
   publishedAt: true,
-  employer: { select: { logoFileId: true } },
+  employer: { select: { logoFileId: true, imageFileId: true, imageShape: true } },
 } satisfies Prisma.JobOfferSelect
 
 const publicFields = {
   ...cardFields,
+  workSchedule: true,
+  experienceLevel: true,
+  educationLevel: true,
+  language: true,
+  isInclusive: true,
   sectionExperience: true,
   sectionProfile: true,
   sectionResponsibilities: true,
@@ -46,6 +51,8 @@ const publicFields = {
       country: true,
       website: true,
       logoFileId: true,
+      imageFileId: true,
+      imageShape: true,
     },
   },
   questions: {
@@ -62,6 +69,8 @@ function toCard({ employer, publishedAt, ...job }: CardRow): JobOfferCard {
   return {
     ...job,
     logoFileId: employer.logoFileId,
+    companyImageFileId: employer.imageFileId,
+    companyImageShape: employer.imageShape,
     publishedAt: publishedAt?.toISOString() ?? null,
   }
 }
