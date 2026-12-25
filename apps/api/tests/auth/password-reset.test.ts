@@ -39,13 +39,13 @@ async function createResetToken(userId: string) {
 
 // La respuesta sale antes que el correo.
 async function linkSentTo(email: string) {
-  const { text } = await vi.waitFor(() => {
+  const { subject, text } = await vi.waitFor(() => {
     const mail = outbox.find(({ to }) => to === email)
     expect(mail).toBeDefined()
     return mail!
   })
   const [url = '', token = ''] = /^http\S+token=(\S+)$/m.exec(text) ?? []
-  return { url, token }
+  return { subject, url, token }
 }
 
 beforeAll(async () => {
@@ -62,7 +62,8 @@ describe('POST /auth/forgot-password', () => {
     const res = await post('forgot-password', { email })
     expect(res.status).toBe(204)
     expect(res.text).toBe('')
-    const { url } = await linkSentTo(email)
+    const { subject, url } = await linkSentTo(email)
+    expect(subject).toBe('Restablece tu contraseña de SwipeZen')
     expect(url).toMatch(/^http:\/\/localhost:5173\/recuperar\?token=[\w-]{43}$/)
   })
 

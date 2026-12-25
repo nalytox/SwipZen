@@ -20,7 +20,7 @@ describe('App', () => {
     await router.push('/ingresar')
     const wrapper = mount(App, { global: { plugins: [router, pinia] } })
     await flushPromises()
-    expect(wrapper.text()).toContain('SwipZen')
+    expect(wrapper.text()).toContain('SwipeZen')
     expect(wrapper.find('form').exists()).toBe(true)
   })
 

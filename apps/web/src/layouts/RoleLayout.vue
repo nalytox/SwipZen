@@ -1,102 +1,68 @@
 <script setup lang="ts">
 import type { Role } from '@swipzen/shared/common'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import AppIcon from '../components/ui/AppIcon.vue'
 import BrandMark from '../components/ui/BrandMark.vue'
-import { useNav } from '../composables/useNav'
-import { useToast } from '../composables/useToast'
-import { LOGIN_PATH } from '../router/guards'
-import { useAuthStore } from '../stores/auth'
+import { useNav, type NavItem } from '../composables/useNav'
+import LogoutButton from '../features/auth/LogoutButton.vue'
 
 const props = defineProps<{ role: Role; areaLabel: string }>()
 
-const auth = useAuthStore()
-const router = useRouter()
-const toast = useToast()
+const route = useRoute()
 const items = useNav(props.role)
-const loggingOut = ref(false)
 
-async function logout() {
-  loggingOut.value = true
-  try {
-    await auth.logout()
-  } catch {
-    toast.show('No pudimos cerrar tu sesión. Inténtalo de nuevo.', 'error')
-    return
-  } finally {
-    loggingOut.value = false
-  }
-  await router.replace(LOGIN_PATH)
+// Only the screen of the entry is the "page": from the ones that hang from it, its link leads away.
+function ariaCurrent({ name }: NavItem) {
+  if (name === route.name) return 'page'
+  return name === route.meta.navParent ? 'true' : undefined
 }
 </script>
 
 <template>
-  <div class="min-h-dvh md:flex">
-    <aside
-      class="hidden bg-brand-200 md:sticky md:top-0 md:z-20 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:py-5"
+  <div class="mx-auto flex min-h-dvh max-w-7xl flex-col">
+    <header
+      class="flex h-21 shrink-0 items-center gap-7 px-16 font-medium whitespace-nowrap max-lg:hidden xl:gap-11"
     >
-      <p class="flex items-center gap-2.5 px-6 text-xl font-bold tracking-tight text-ink">
-        <BrandMark class="size-7" />
-        SwipZen
+      <p
+        class="mr-5 flex items-center gap-2.5 font-display text-[1.375rem] font-bold tracking-[-0.02em]"
+      >
+        <BrandMark class="w-7.75" />
+        SwipeZen
       </p>
-      <nav :aria-label="`Menú de ${areaLabel}`" class="mt-8">
-        <ul class="flex flex-col">
+      <nav :aria-label="`Menú de ${areaLabel}`">
+        <ul class="flex gap-7 xl:gap-11">
           <li v-for="item in items" :key="item.name">
-            <!-- The strip of the current page sticks out of the column, so its end is one layer
-                 lighter than the part over the menu. -->
             <RouterLink
               :to="{ name: item.name }"
-              class="relative flex min-h-12 items-center gap-3 px-6 text-sm font-semibold text-ink before:absolute before:inset-y-0 before:left-0 before:mix-blend-multiply hover:before:right-0 hover:before:bg-brand-100"
-              exact-active-class="before:-right-3! before:bg-brand-200!"
+              :aria-current="ariaCurrent(item)"
+              class="link-quiet aria-[current]:font-bold aria-[current]:text-ink"
             >
-              <AppIcon :name="item.icon" :size="22" class="relative" />
-              <span class="relative">{{ item.label }}</span>
+              {{ item.label }}
             </RouterLink>
           </li>
         </ul>
       </nav>
-    </aside>
+      <LogoutButton class="ml-auto" />
+    </header>
 
-    <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
-      <header
-        class="top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 bg-surface px-4 pt-[env(safe-area-inset-top)] md:px-10 tall:sticky"
-      >
-        <p class="flex min-h-14 flex-wrap items-center gap-x-2 text-ink">
-          <BrandMark class="size-6 md:hidden" />
-          <span class="text-lg font-bold tracking-tight max-[17rem]:sr-only md:hidden"
-            >SwipZen</span
-          >
-          <span class="text-sm text-ink-muted max-[22rem]:sr-only">{{ areaLabel }}</span>
-        </p>
-        <button
-          type="button"
-          class="-mr-3 ml-auto min-h-11 px-3 text-sm font-semibold whitespace-nowrap text-ink hover:bg-brand-200 disabled:opacity-60"
-          :disabled="loggingOut"
-          @click="logout"
-        >
-          Cerrar sesión
-        </button>
-      </header>
+    <main class="flex flex-1 flex-col px-4 pt-[env(safe-area-inset-top)] pb-menu lg:px-16 lg:pb-0">
+      <RouterView />
+    </main>
 
-      <main class="flex-1 px-4 pt-2 pb-[calc(var(--spacing-menu)+2rem)] md:px-10 md:pt-4 md:pb-10">
-        <RouterView />
-      </main>
-    </div>
-
+    <!-- Of a fixed height, and its text grows with the text size only as far as the labels fit. -->
     <nav
       :aria-label="`Menú de ${areaLabel}`"
-      class="fixed inset-x-0 bottom-0 z-30 bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"
+      class="fixed inset-x-0 bottom-0 z-30 h-menu bg-white px-[16px] pb-[calc(8px+env(safe-area-inset-bottom))] max-[22rem]:px-[8px] lg:hidden"
+      :style="{ '--entries': items.length }"
     >
-      <ul class="flex">
-        <li v-for="item in items" :key="item.name" class="flex-1">
-          <!-- The text grows with the text size only as far as the five labels fit. -->
+      <ul class="flex h-full">
+        <li v-for="item in items" :key="item.name" class="flex-auto">
           <RouterLink
             :to="{ name: item.name }"
-            class="flex min-h-16 flex-col items-center justify-center gap-1 px-[1vw] text-[min(var(--text-xs),4.3vw)] font-semibold font-stretch-condensed whitespace-nowrap text-ink-muted -outline-offset-3"
-            exact-active-class="bg-brand-200 !text-ink"
+            :aria-current="ariaCurrent(item)"
+            class="group flex h-full flex-col items-center justify-center gap-[5px] text-[length:min(0.71875rem,17.5vw/var(--entries))] font-medium whitespace-nowrap text-ink-muted -outline-offset-3 aria-[current]:text-ink"
           >
-            <AppIcon :name="item.icon" :size="22" />
+            <AppIcon :name="item.icon" class="text-dim group-aria-[current]:text-ink" />
             {{ item.label }}
           </RouterLink>
         </li>

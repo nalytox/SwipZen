@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import AppIcon from '../../components/ui/AppIcon.vue'
-
 defineProps<{ message: string }>()
 </script>
 
 <template>
-  <div role="alert" class="flex items-start gap-2 bg-reject-soft px-3.5 py-3 text-sm text-ink">
-    <AppIcon name="alert" :size="18" class="mt-0.5 shrink-0 text-reject" />
-    <p>{{ message }}</p>
-  </div>
+  <p role="alert" class="bg-lilac-50 px-6 py-4 font-semibold text-danger">{{ message }}</p>
 </template>

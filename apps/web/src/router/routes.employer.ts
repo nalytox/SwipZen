@@ -16,18 +16,21 @@ export const employerRoutes: RouteRecordRaw[] = [
         path: 'ofertas/nueva',
         name: 'employer.job.new',
         component: () => import('../features/employer/jobs/JobFormView.vue'),
+        meta: { navParent: 'employer.home' },
       },
       {
         path: 'ofertas/:id/postulantes',
         name: 'employer.applicants',
         component: () => import('../features/employer/applications/ApplicantsDeckView.vue'),
         props: true,
+        meta: { navParent: 'employer.home' },
       },
       {
         path: 'postulaciones/:id',
         name: 'employer.application',
         component: () => import('../features/employer/applications/ApplicationDetailView.vue'),
         props: true,
+        meta: { navParent: 'employer.home' },
       },
       {
         path: 'matches',

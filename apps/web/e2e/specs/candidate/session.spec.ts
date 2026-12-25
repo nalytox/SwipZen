@@ -34,7 +34,7 @@ test('cerrar sesión se mantiene después de recargar', async ({ page }) => {
   await loginAs(page, SEED_CANDIDATE)
   await expect(menu(page, 'Candidato')).toBeVisible()
 
-  await logout(page)
+  await logout(page, 'Candidato')
   await expect(page).toHaveURL('/ingresar')
 
   await page.goto('/candidato')
@@ -46,13 +46,30 @@ test('si la API no confirma el cierre, avisa y la sesión sigue a la vista', asy
   await expect(menu(page, 'Candidato')).toBeVisible()
   await page.route('**/api/v1/auth/logout', (route) => route.abort())
 
-  await logout(page)
+  await logout(page, 'Candidato')
   await expect(page.getByText(/no pudimos cerrar/i)).toBeVisible()
-  await expect(page).toHaveURL('/candidato')
+  await expect(page).toHaveURL(/\/candidato(\/perfil)?$/)
+  await expect(menu(page, 'Candidato')).toBeVisible()
 
   await page.unroute('**/api/v1/auth/logout')
-  await logout(page)
+  await logout(page, 'Candidato')
   await expect(page).toHaveURL('/ingresar')
+})
+
+test('"Cerrar sesión" va en Perfil en el teléfono y en la barra en escritorio, nunca dos veces', async ({
+  page,
+  isMobile,
+}) => {
+  await loginAs(page, SEED_CANDIDATE)
+  await expect(menu(page, 'Candidato')).toBeVisible()
+  const button = page.getByRole('button', { name: 'Cerrar sesión' })
+  await expect(button).toHaveCount(isMobile ? 0 : 1)
+
+  await menu(page, 'Candidato').getByRole('link', { name: 'Perfil' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(button).toHaveCount(1)
+  await expect(button).toBeInViewport({ ratio: 1 })
 })
 
 test('una cuenta nueva de candidato llega a su inicio', async ({ page }) => {
@@ -90,7 +107,7 @@ test('recorre todas las pantallas del menú sin desborde horizontal', async ({ p
     ['Postulaciones', '/candidato/postulaciones'],
     ['Matches', '/candidato/matches'],
     ['Perfil', '/candidato/perfil'],
-    ['Mazo', '/candidato'],
+    ['Explorar', '/candidato'],
   ] as const) {
     await menu(page, 'Candidato').getByRole('link', { name: link }).click()
     await expect(page).toHaveURL(path)

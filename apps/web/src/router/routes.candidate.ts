@@ -10,19 +10,21 @@ export const candidateRoutes: RouteRecordRaw[] = [
         path: '',
         name: 'candidate.home',
         component: () => import('../features/candidate/deck/DeckView.vue'),
-        meta: { nav: { label: 'Mazo', icon: 'explore', order: 0 } },
+        meta: { nav: { label: 'Explorar', icon: 'explore', order: 0 } },
       },
       {
         path: 'ofertas/:id',
         name: 'candidate.offer',
         props: true,
         component: () => import('../features/candidate/deck/OfferDetailView.vue'),
+        meta: { navParent: 'candidate.home' },
       },
       {
         path: 'ofertas/:id/postular',
         name: 'candidate.apply',
         props: true,
         component: () => import('../features/candidate/applications/ApplyView.vue'),
+        meta: { navParent: 'candidate.home' },
       },
       {
         path: 'por-completar',
