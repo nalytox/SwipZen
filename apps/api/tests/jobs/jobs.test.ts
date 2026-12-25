@@ -275,7 +275,7 @@ describe('PUT /employer/jobs/:id', () => {
   it('desde una cuenta sin perfil da el mismo 404 que una oferta que no existe', async () => {
     const { profileId, headers } = await loginAs('EMPLOYER')
     await testPrisma.employerProfile.delete({ where: { id: profileId } })
-    const res = await update(randomUUID(), full).set(headers)
+    const res = await update(randomUUID(), required).set(headers)
     expect(res.status).toBe(404)
     expect(res.body.error.message).toBe('No encontramos lo que buscas.')
   })
