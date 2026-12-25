@@ -16,6 +16,17 @@ const KEY_DIRECTIONS: Record<string, SwipeDirection> = {
   ArrowRight: 'right',
 }
 
+// null when the key is not an arrow for the deck. It takes the event, so whoever listens further up
+// can skip it by checking defaultPrevented.
+export function takeArrowKey(event: KeyboardEvent): SwipeDirection | null {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null
+  const dir = KEY_DIRECTIONS[event.key]
+  if (!dir) return null
+  event.preventDefault()
+  // A held key would keep deciding on the cards that follow.
+  return event.repeat ? null : dir
+}
+
 export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: UseSwipeOptions) {
   const offsetX = ref(0)
   const isDragging = ref(false)
@@ -91,13 +102,8 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
   function onKeyDown(event: KeyboardEvent) {
     // Arrows on a focused child (link, button) belong to that child, not to the card.
     if (event.target !== event.currentTarget) return
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    const dir = KEY_DIRECTIONS[event.key]
-    if (!dir) return
-    event.preventDefault()
-    // A held key would keep deciding on the cards that follow.
-    if (event.repeat) return
-    swipe(dir)
+    const dir = takeArrowKey(event)
+    if (dir) swipe(dir)
   }
 
   // sync: listeners go on the moment the element exists, not one tick later, so a card that
