@@ -1,16 +1,14 @@
 <script setup lang="ts">
+import PageHeader from '../../components/ui/PageHeader.vue'
 import SampleNotice from '../../components/ui/SampleNotice.vue'
 
 defineProps<{ title: string; description?: string }>()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-2xl flex-col gap-4">
-    <header>
-      <h1 class="text-2xl leading-tight font-bold text-balance text-ink">{{ title }}</h1>
-      <p v-if="description" class="mt-1 text-sm text-ink-muted">{{ description }}</p>
-    </header>
-    <SampleNotice />
+  <div class="w-full max-w-3xl pb-8">
+    <PageHeader :title="title" :description="description" />
+    <SampleNotice class="-mt-2 mb-4.5 lg:-mt-4.5 lg:mb-7.5" />
     <slot />
   </div>
 </template>

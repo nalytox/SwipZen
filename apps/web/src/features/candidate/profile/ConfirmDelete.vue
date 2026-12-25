@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppModal from '../../../components/ui/AppModal.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import FormAlert from '../../auth/FormAlert.vue'
 import { apiErrorMessage } from '../../auth/formErrors'
 import { isNotFound } from './profileItems'
@@ -34,15 +35,15 @@ async function confirm() {
 
 <template>
   <AppModal :open="true" :title="title" @update:open="close">
-    <div class="flex flex-col gap-4">
-      <p class="text-sm wrap-anywhere text-ink">
-        Vas a borrar <strong>{{ name }}</strong>. No podrás recuperarlo.
+    <SplitCard tone="soft">
+      <p class="wrap-anywhere">
+        Vas a borrar <strong class="font-semibold">{{ name }}</strong>. No podrás recuperarlo.
       </p>
-      <FormAlert v-if="apiError" :message="apiError" />
-      <div class="flex flex-wrap gap-3 *:flex-1">
+      <FormAlert v-if="apiError" :message="apiError" class="-mx-6 -mb-4" />
+      <template #actions>
         <AppButton variant="secondary" :disabled="deleting" @click="close">Cancelar</AppButton>
         <AppButton variant="danger" :loading="deleting" @click="confirm">Borrar</AppButton>
-      </div>
-    </div>
+      </template>
+    </SplitCard>
   </AppModal>
 </template>

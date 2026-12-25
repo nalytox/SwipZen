@@ -57,18 +57,20 @@ function onDeleted({ id }: Education) {
 
 <template>
   <AppCard as="section">
-    <div ref="header" class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-semibold text-ink">Formación</h2>
-      <AppButton variant="secondary" @click="openForm($event, 'new')">Agregar formación</AppButton>
+    <div ref="header" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3.5">
+      <h2 class="text-lg font-semibold">Formación</h2>
+      <AppButton variant="ghost" @click="openForm($event, 'new')">Agregar formación</AppButton>
     </div>
-    <ul v-if="educations.length > 0" class="mt-2 divide-y divide-line text-sm">
-      <li v-for="item in educations" :key="item.id" class="pt-4 pb-2">
-        <h3 class="font-medium wrap-anywhere text-ink">{{ item.degree }}</h3>
-        <p class="wrap-anywhere text-ink-muted">
+    <ul v-if="educations.length > 0" class="mt-5 flex flex-col gap-6.5">
+      <li v-for="item in educations" :key="item.id">
+        <h3 class="text-[1.0625rem]/[1.2] font-semibold tracking-[-0.01em] wrap-anywhere">
+          {{ item.degree }}
+        </h3>
+        <p class="mt-0.75 wrap-anywhere">
           {{ item.institution }}<template v-if="item.field"> · {{ item.field }}</template>
         </p>
-        <p class="text-xs text-ink-muted">{{ formatPeriod(item.startDate, item.endDate) }}</p>
-        <div class="-ml-5 flex">
+        <p class="text-sm text-ink-muted">{{ formatPeriod(item.startDate, item.endDate) }}</p>
+        <div class="mt-3 flex gap-6">
           <AppButton
             variant="ghost"
             :aria-label="`Editar ${nameOf(item)}`"
@@ -86,7 +88,7 @@ function onDeleted({ id }: Education) {
         </div>
       </li>
     </ul>
-    <p v-else class="mt-2 text-sm text-ink-muted">Aún no agregas formación.</p>
+    <p v-else class="mt-3 text-ink-muted">Aún no agregas formación.</p>
 
     <EducationModal
       v-if="editing"

@@ -8,10 +8,10 @@ import { JOB_CATEGORIES } from '@swipzen/shared/common'
 import { nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { saveOwnProfile } from '../../../api/candidate/profile'
 import AppButton from '../../../components/ui/AppButton.vue'
-import AppCard from '../../../components/ui/AppCard.vue'
 import AppInput from '../../../components/ui/AppInput.vue'
 import AppSelect from '../../../components/ui/AppSelect.vue'
 import AppTextarea from '../../../components/ui/AppTextarea.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import { useToast } from '../../../composables/useToast'
 import FormAlert from '../../auth/FormAlert.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from '../../auth/formErrors'
@@ -92,17 +92,22 @@ async function submit() {
 </script>
 
 <template>
-  <form ref="root" class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-    <p v-if="!profile" class="text-base text-ink">
-      Cuéntales a las empresas quién eres. Al guardar podrás agregar tu experiencia y tu formación.
-    </p>
-    <p class="text-sm text-ink-muted">
-      Los campos con * son obligatorios. Para postular también necesitas teléfono, ciudad, país y
-      profesión.
-    </p>
+  <form ref="root" class="flex flex-col gap-3.5" novalidate @submit.prevent="submit">
+    <div class="flex max-w-prose flex-col gap-1.5 px-2 lg:px-0">
+      <p v-if="!profile">
+        Cuéntales a las empresas quién eres. Al guardar podrás agregar tu experiencia y tu
+        formación.
+      </p>
+      <p class="text-sm text-ink-muted">
+        Los campos con * son obligatorios. Para postular también necesitas teléfono, ciudad, país y
+        profesión.
+      </p>
+    </div>
 
-    <AppCard class="flex flex-col gap-4">
-      <div class="grid gap-4 sm:grid-cols-2">
+    <SplitCard tone="fields">
+      <div
+        class="grid gap-x-1 *:first:rounded-t-block @min-[20rem]:grid-cols-2 @min-[20rem]:*:first:rounded-tr-none @min-[20rem]:*:last:rounded-tr-block"
+      >
         <AppInput
           v-model="form.firstName"
           label="Nombre *"
@@ -128,7 +133,9 @@ async function submit() {
         hint="Solo lo ven las empresas con las que haces Match."
         :error="errors.phone"
       />
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div
+        class="grid gap-x-1 @min-[20rem]:grid-cols-2 @min-[20rem]:*:last:col-span-2 @min-[32rem]:grid-cols-3 @min-[32rem]:*:last:col-span-1"
+      >
         <AppInput v-model="form.city" label="Ciudad" maxlength="100" :error="errors.city" />
         <AppInput v-model="form.region" label="Región" maxlength="100" :error="errors.region" />
         <AppInput
@@ -170,17 +177,19 @@ async function submit() {
         :rows="5"
         :error="errors.bio"
       />
-    </AppCard>
-
-    <!-- Next to the button and not on top, which on a phone is off screen when saving. -->
-    <FormAlert v-if="apiError" :message="apiError" />
-    <div class="flex flex-wrap gap-3 *:flex-1 sm:justify-end sm:*:flex-none">
-      <AppButton v-if="profile" variant="secondary" :disabled="submitting" @click="emit('cancel')">
-        Cancelar
-      </AppButton>
-      <AppButton type="submit" :loading="submitting" class="whitespace-nowrap">
-        Guardar perfil
-      </AppButton>
-    </div>
+      <!-- Next to the button and not on top, which on a phone is off screen when saving. -->
+      <FormAlert v-if="apiError" :message="apiError" class="mt-1" />
+      <template #actions>
+        <AppButton
+          v-if="profile"
+          variant="secondary"
+          :disabled="submitting"
+          @click="emit('cancel')"
+        >
+          Cancelar
+        </AppButton>
+        <AppButton type="submit" :loading="submitting">Guardar perfil</AppButton>
+      </template>
+    </SplitCard>
   </form>
 </template>
