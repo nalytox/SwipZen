@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test'
+import { expectNoHorizontalOverflow, menu, register } from '../../support/auth'
+
+test('una cuenta nueva completa su perfil y su experiencia, y todo sigue ahí al recargar', async ({
+  page,
+}) => {
+  await register(page, /busco empleo/i)
+  await expect(page).toHaveURL('/candidato')
+  await menu(page, 'Candidato').getByRole('link', { name: 'Perfil' }).click()
+
+  await expect(page.getByLabel('Nombre *')).toHaveValue('')
+  await expectNoHorizontalOverflow(page)
+  await page.getByLabel('Nombre *').fill('Rocío')
+  await page.getByLabel('Apellido *').fill('Paredes')
+  await page.getByLabel('Ciudad').fill('San Fernando')
+  await page.getByLabel('Profesión').fill('Técnica en refrigeración')
+  await page.getByLabel('Área de interés').selectOption('Operaciones y producción')
+  await page.getByLabel('Habilidades').fill('Soldadura, Lectura de planos')
+  await page.getByRole('button', { name: 'Guardar perfil' }).click()
+
+  await expect(page.getByText('Guardamos tu perfil.')).toBeVisible()
+  await expect(page.getByText('te falta completar: Teléfono y País.')).toBeVisible()
+  const edit = page.getByRole('button', { name: 'Editar perfil' })
+  await expect(edit).toBeFocused()
+
+  await edit.click()
+  await page.getByLabel('Teléfono').fill('+56 9 0000 0000')
+  await page.getByLabel('País').fill('Chile')
+  await page.getByRole('button', { name: 'Guardar perfil' }).click()
+  await expect(page.getByText('Tienes los datos mínimos para postular')).toBeVisible()
+
+  const dialog = page.getByRole('dialog')
+  const add = page.getByRole('button', { name: 'Agregar experiencia' })
+  for (const [position, start] of [
+    ['Jefa de mantención', '2023-01-01'],
+    ['Ayudante técnica', '2019-03-01'],
+  ] as const) {
+    await add.click()
+    await dialog.getByLabel('Cargo').fill(position)
+    await dialog.getByLabel('Empresa').fill('Frigorífico Sur')
+    await dialog.getByLabel('Inicio').fill(start)
+    await dialog.getByRole('button', { name: 'Guardar' }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(add).toBeFocused()
+  }
+
+  await page.getByRole('button', { name: 'Editar Jefa de mantención' }).click()
+  await dialog.getByLabel('Cargo').fill('Jefa de turno')
+  await dialog.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('heading', { name: 'Jefa de turno' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Borrar Ayudante técnica' }).click()
+  await dialog.getByRole('button', { name: 'Borrar' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Ayudante técnica' })).toHaveCount(0)
+  await expect(add).toBeFocused()
+
+  await page.reload()
+
+  await expect(page.getByRole('heading', { name: 'Rocío Paredes' })).toBeVisible()
+  await expect(page.getByText('San Fernando, Chile')).toBeVisible()
+  await expect(page.getByText('+56 9 0000 0000')).toBeVisible()
+  await expect(page.getByText('Lectura de planos')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Jefa de turno'])
+  await expect(page.getByText(/2023 – actualidad/)).toBeVisible()
+  await expect(page.getByText('Aún no agregas formación.')).toBeVisible()
+  await expectNoHorizontalOverflow(page)
+})

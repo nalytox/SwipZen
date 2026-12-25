@@ -14,7 +14,6 @@ import {
   SAMPLE_MATCHES,
   SAMPLE_OFFERS,
   SAMPLE_PENDING,
-  SAMPLE_PROFILE,
 } from '../../../src/features/candidate/sample'
 import { mountView } from '../auth/mountView'
 
@@ -78,7 +77,6 @@ describe('pantallas del candidato', () => {
     ['/candidato/por-completar', 'candidate.pending', 'Por completar'],
     ['/candidato/postulaciones', 'candidate.applications', 'Mis postulaciones'],
     ['/candidato/matches', 'candidate.matches', 'Matches'],
-    ['/candidato/perfil', 'candidate.profile', 'Mi perfil'],
   ])('%s muestra su título y el aviso de datos de ejemplo', async (path, name, title) => {
     const { wrapper, router } = await open(path)
 
@@ -214,37 +212,5 @@ describe('matches', () => {
 
     expect(links(wrapper)).toEqual([])
     expect(wrapper.text()).toContain('no ha publicado datos de contacto')
-  })
-})
-
-describe('perfil', () => {
-  const { phone, resume } = SAMPLE_PROFILE
-
-  afterEach(() => {
-    SAMPLE_PROFILE.phone = phone
-    SAMPLE_PROFILE.resume = resume
-  })
-
-  it('muestra datos, experiencia, formación y CV', async () => {
-    const { wrapper } = await open('/candidato/perfil')
-
-    for (const text of [
-      SAMPLE_PROFILE.email,
-      SAMPLE_PROFILE.experiences[0]!.position,
-      SAMPLE_PROFILE.educations[0]!.degree,
-      resume!.originalName,
-      'Tienes los datos mínimos para postular',
-    ]) {
-      expect(wrapper.text()).toContain(text)
-    }
-  })
-
-  it('avisa si faltan datos mínimos o el CV', async () => {
-    SAMPLE_PROFILE.phone = null
-    SAMPLE_PROFILE.resume = null
-    const { wrapper } = await open('/candidato/perfil')
-
-    expect(wrapper.text()).toContain('Te faltan datos para postular')
-    expect(wrapper.text()).toContain('Aún no subes tu CV')
   })
 })
