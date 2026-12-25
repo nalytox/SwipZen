@@ -8,6 +8,7 @@ const open = defineModel<boolean>('open', { required: true })
 const titleId = useId()
 const panel = useTemplateRef<HTMLElement>('panel')
 let previouslyFocused: HTMLElement | null = null
+let pressTouchedPanel = false
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -37,7 +38,11 @@ function onKeydown(event: KeyboardEvent) {
     return
   }
   const active = document.activeElement
-  if (event.shiftKey && (active === first || active === panel.value)) {
+  // Clicking the backdrop or a toast takes the focus out: Tab would go on through the page behind.
+  if (!panel.value?.contains(active)) {
+    event.preventDefault()
+    first.focus()
+  } else if (event.shiftKey && (active === first || active === panel.value)) {
     event.preventDefault()
     last.focus()
   } else if (!event.shiftKey && active === last) {
@@ -46,14 +51,41 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+// Selecting text can start in the panel and end on the backdrop, or the other way around. In both
+// cases the browser sends the click to the backdrop, so the click alone does not tell.
+function onPointer(event: PointerEvent) {
+  const inPanel = event.target !== event.currentTarget
+  pressTouchedPanel = inPanel || (event.type === 'pointerup' && pressTouchedPanel)
+}
+
+function onBackdropClick() {
+  if (!pressTouchedPanel) close()
+}
+
+// The browser drops the focus of an element that gets disabled (a button that starts loading) or
+// removed, and the keyboard would continue on the page behind.
+const focusKeeper = new MutationObserver(() => {
+  const active = document.activeElement
+  if (!active || active === document.body || active.matches(':disabled')) panel.value?.focus()
+})
+
 function activate() {
   previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
   document.addEventListener('keydown', onKeydown)
   document.body.style.overflow = 'hidden'
-  void nextTick(() => (focusableElements()[0] ?? panel.value)?.focus())
+  void nextTick(() => {
+    if (!panel.value) return
+    ;(focusableElements()[0] ?? panel.value).focus()
+    focusKeeper.observe(panel.value, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['disabled'],
+    })
+  })
 }
 
 function deactivate() {
+  focusKeeper.disconnect()
   document.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
   previouslyFocused?.focus()
@@ -72,7 +104,9 @@ onBeforeUnmount(() => {
       v-if="open"
       data-modal-backdrop
       class="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4"
-      @click.self="close"
+      @pointerdown="onPointer"
+      @pointerup="onPointer"
+      @click.self="onBackdropClick"
     >
       <div
         ref="panel"
