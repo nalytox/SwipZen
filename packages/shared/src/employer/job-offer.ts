@@ -1,0 +1,53 @@
+import { z } from 'zod'
+import { JobOfferPublicSchema, JobStatusSchema, ModalitySchema } from '../common'
+import { optional, optionalText, requiredText } from './fields'
+
+const salary = optional(
+  z
+    .int('Escribe un monto entero, sin decimales.')
+    .positive('El sueldo tiene que ser mayor que cero.')
+    .max(1_000_000_000, 'El sueldo es demasiado alto.'),
+)
+
+const currency = optional(
+  z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, 'Usa el código de tres letras, por ejemplo CLP.'),
+)
+
+export const JobOfferInputSchema = z
+  .object({
+    title: requiredText(120),
+    // En null, la API usa el nombre del perfil.
+    companyName: optionalText(120),
+    location: requiredText(120),
+    modality: ModalitySchema,
+    contractType: requiredText(60),
+    category: requiredText(60),
+    salaryMin: salary,
+    salaryMax: salary,
+    salaryCurrency: currency,
+    summary: requiredText(300),
+    sectionExperience: requiredText(3000),
+    sectionProfile: requiredText(3000),
+    sectionResponsibilities: requiredText(3000),
+    sectionBenefits: optionalText(3000),
+  })
+  .refine((job) => !job.salaryMin || !job.salaryMax || job.salaryMin <= job.salaryMax, {
+    path: ['salaryMax'],
+    error: 'El sueldo máximo no puede ser menor que el mínimo.',
+  })
+  .refine((job) => (!job.salaryMin && !job.salaryMax) || job.salaryCurrency, {
+    path: ['salaryCurrency'],
+    error: 'Indica la moneda del sueldo.',
+  })
+export type JobOfferInput = z.infer<typeof JobOfferInputSchema>
+
+export const JobOfferForEmployerSchema = JobOfferPublicSchema.omit({
+  logoFileId: true,
+  employer: true,
+  questions: true,
+}).extend({ status: JobStatusSchema })
+export type JobOfferForEmployer = z.infer<typeof JobOfferForEmployerSchema>
