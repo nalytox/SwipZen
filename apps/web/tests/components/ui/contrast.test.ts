@@ -39,13 +39,23 @@ function luminance(color: Rgb): number {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
+function ratio(first: Rgb, second: Rgb): number {
+  const a = luminance(first)
+  const b = luminance(second)
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
 function contrast(classes: string[], bgPrefix = 'bg-'): number {
   const utility = (prefix: string) =>
     classes.find((name) => name.startsWith(prefix))?.slice(prefix.length) ?? ''
   const text = classes.find((name) => /^text-(?!xs|sm)/.test(name))?.slice('text-'.length) ?? ''
-  const a = luminance(token(text))
-  const b = luminance(background(utility(bgPrefix)))
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  return ratio(token(text), background(utility(bgPrefix)))
+}
+
+// What mix-blend-multiply paints when one paper crosses another.
+function layered(first: string, second: string): Rgb {
+  const [a, b] = [token(first), token(second)]
+  return [0, 1, 2].map((channel) => (a[channel]! * b[channel]!) / 255) as Rgb
 }
 
 describe('contraste mínimo de 4,5:1 (WCAG AA)', () => {
@@ -56,5 +66,25 @@ describe('contraste mínimo de 4,5:1 (WCAG AA)', () => {
 
   it.each(['bg-', 'hover:bg-', 'active:bg-'])('botón primario con %s', (prefix) => {
     expect(contrast(mount(AppButton).classes(), prefix)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['ink', ['surface', 'surface-raised', 'brand-50', 'brand-200', 'brand-300', 'match']],
+    ['ink-muted', ['surface', 'surface-raised', 'brand-50']],
+    ['brand-700', ['surface', 'surface-raised', 'accept-soft']],
+    ['reject', ['surface-raised', 'reject-soft']],
+    ['white', ['brand-700', 'brand-800', 'ink', 'reject']],
+  ])('texto %s sobre %j', (text, backgrounds) => {
+    for (const name of backgrounds) {
+      expect(ratio(token(text), token(name)), name).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('texto del menú sobre la tira de la página actual, que son dos capas', () => {
+    expect(ratio(token('ink'), layered('brand-200', 'brand-200'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('el borde de un campo se distingue de su fondo (3:1)', () => {
+    expect(ratio(token('brand-400'), WHITE)).toBeGreaterThanOrEqual(3)
   })
 })

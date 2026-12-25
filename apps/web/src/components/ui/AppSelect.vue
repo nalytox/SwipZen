@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import FieldMessages from './FieldMessages.vue'
 import { useFieldIds } from './useFieldIds'
 
@@ -24,21 +25,28 @@ const { id, errorId, hintId, describedBy, invalid } = useFieldIds(
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label :for="id" class="text-sm font-medium text-ink">{{ label }}</label>
-    <select
-      :id="id"
-      v-model="model"
-      v-bind="$attrs"
-      :aria-invalid="invalid"
-      :aria-describedby="describedBy"
-      class="block w-full rounded-xl border bg-surface-raised px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/70 transition-colors focus:border-brand-500 focus:outline-2 focus:outline-offset-0 focus:outline-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60 min-h-11"
-      :class="error ? 'border-reject' : 'border-line'"
-    >
-      <option value="" disabled>{{ placeholder }}</option>
-      <option v-for="option in options" :key="option.value" :value="option.value">
-        {{ option.label }}
-      </option>
-    </select>
+    <label :for="id" class="text-sm font-semibold text-ink">{{ label }}</label>
+    <div class="relative">
+      <select
+        :id="id"
+        v-model="model"
+        v-bind="$attrs"
+        :aria-invalid="invalid"
+        :aria-describedby="describedBy"
+        class="block w-full appearance-none border-[1.5px] bg-white py-2.5 pr-11 pl-3.5 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-60 min-h-12"
+        :class="error ? 'border-reject' : 'border-brand-400'"
+      >
+        <option value="" disabled>{{ placeholder }}</option>
+        <option v-for="option in options" :key="option.value" :value="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+      <AppIcon
+        name="chevron"
+        :size="20"
+        class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink"
+      />
+    </div>
     <FieldMessages :error="error" :hint="hint" :error-id="errorId" :hint-id="hintId" />
   </div>
 </template>

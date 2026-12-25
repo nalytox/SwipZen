@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
     <div
       v-if="open"
       data-modal-backdrop
-      class="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-0 sm:items-center sm:p-4"
       @pointerdown="onPointer"
       @pointerup="onPointer"
       @click.self="onBackdropClick"
@@ -114,13 +114,13 @@ onBeforeUnmount(() => {
         aria-modal="true"
         :aria-labelledby="titleId"
         tabindex="-1"
-        class="max-h-[90dvh] w-full overflow-y-auto rounded-t-card bg-surface-raised p-5 shadow-card sm:max-w-md sm:rounded-card sm:p-6"
+        class="sheet max-h-[90dvh] w-full overflow-y-auto p-6 sm:max-w-md sm:p-7"
       >
         <header class="mb-4 flex items-start justify-between gap-4">
-          <h2 :id="titleId" class="text-lg font-semibold text-ink">{{ title }}</h2>
+          <h2 :id="titleId" class="text-xl font-bold text-ink">{{ title }}</h2>
           <button
             type="button"
-            class="-m-2 rounded-full p-2 text-ink-muted hover:bg-brand-50 hover:text-ink"
+            class="-m-2 p-2 text-ink hover:bg-brand-100"
             aria-label="Cerrar"
             @click="close"
           >
