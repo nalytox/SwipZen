@@ -78,6 +78,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.stubGlobal('scrollTo', scrollTo)
   vi.mocked(getOwnProfile).mockResolvedValue(PROFILE)
+  progress.value = 0
   uploading.value = false
   uploadError.value = null
   vi.mocked(useUpload).mockReturnValue({ upload, progress, uploading, error: uploadError })
