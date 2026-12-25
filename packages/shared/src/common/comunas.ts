@@ -22,8 +22,8 @@ const REGIONS: Record<string, string> = {
 
 export type Comuna = { code: string; name: string; region: string; lat: number; lng: number }
 
-// Código oficial y punto aproximado, con un error cercano a 1 km: la ciudad principal según
-// GeoNames (CC BY 4.0, geonames.org) o, en comunas de menos de 60 km², el centro de su límite.
+// Código oficial y punto aproximado, con un error cercano a 1 km. Casi todas las ciudades vienen
+// de GeoNames (CC BY 4.0, geonames.org); el detalle está en D-028.
 const ROWS: readonly (readonly [code: string, name: string, lat: number, lng: number])[] = [
   ['01101', 'Iquique', -20.21, -70.15],
   ['01107', 'Alto Hospicio', -20.27, -70.1],
