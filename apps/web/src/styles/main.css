@@ -83,10 +83,14 @@
     color: var(--color-ink);
     /* Encode Sans is a little thin at 400 on small, low-density screens. */
     font-weight: 430;
+    /* A long surname, or a large text size, breaks instead of running off the screen. */
+    overflow-wrap: break-word;
     caret-color: var(--color-brand-700);
     accent-color: var(--color-brand-700);
     scrollbar-color: var(--color-brand-400) transparent;
     -webkit-tap-highlight-color: transparent;
+    /* Room for the bars that stay on screen, so what gets the focus never lands under them. */
+    scroll-padding: 4rem 0 calc(8rem + env(safe-area-inset-bottom));
   }
 
   h1,

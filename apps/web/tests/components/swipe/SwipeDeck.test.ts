@@ -181,6 +181,17 @@ describe('SwipeDeck', () => {
     expect(topCard(wrapper).text()).toContain('Segunda')
   })
 
+  it('la tarjeta siguiente se destapa mientras sale la de arriba', async () => {
+    stubReducedMotion(false)
+    vi.useFakeTimers()
+    const wrapper = mountDeck()
+    const veil = () => wrapper.get('[inert] > span').classes()
+
+    expect(veil()).not.toContain('opacity-0')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
+    expect(veil()).toContain('opacity-0')
+  })
+
   it('salir de la pantalla durante la animación no pierde la decisión', async () => {
     stubReducedMotion(false)
     vi.useFakeTimers()

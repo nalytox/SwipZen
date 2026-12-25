@@ -112,7 +112,7 @@ defineExpose({
 <template>
   <section ref="root" :aria-label="label" class="flex w-full flex-col gap-5" @keydown="onKeydown">
     <template v-if="current">
-      <div ref="stage" class="grid w-full">
+      <div ref="stage" class="grid w-full grid-cols-1">
         <div
           v-if="next"
           :key="next.id"
@@ -148,14 +148,15 @@ defineExpose({
         }}».
       </p>
 
-      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. -->
+      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. Not in a
+           very low window (a lot of zoom), where it would leave no room to read the card. -->
       <div
-        class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mt-1 grid grid-cols-2 md:static"
+        class="bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mt-1 grid grid-cols-2 max-md:[@media(min-height:30rem)]:sticky"
       >
         <button
           type="button"
           data-decision="reject"
-          class="flex min-h-14 items-center justify-center gap-1.5 bg-surface-raised px-2 text-base font-semibold text-ink hover:bg-brand-50"
+          class="flex min-h-14 items-center justify-center gap-1.5 bg-brand-200 px-2 text-base font-semibold text-ink hover:bg-brand-300"
           @keydown.enter="ignoreRepeat"
           @click="card?.swipe('left')"
         >

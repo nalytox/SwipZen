@@ -20,9 +20,9 @@ const contact = [
 
     <AppCard class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
       <section>
-        <div class="flex items-center gap-4 sm:gap-6">
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
           <PaperEmblem :seed="company.companyName" own class="size-20 sm:size-28" />
-          <div class="min-w-0">
+          <div class="max-w-full flex-1 basis-32">
             <h2 class="text-xl font-bold text-ink">{{ company.companyName }}</h2>
             <p class="mt-1 text-sm text-ink-muted">
               {{ formatPlace(company.city, company.country) }}
