@@ -75,11 +75,15 @@ export function getAuthToken(): string | null {
   return authHandlers?.getToken() ?? null
 }
 
+// Identifies the session a request belongs to: read it before sending, for recoverFromUnauthorized.
+export function currentSession(): number {
+  return sessionCount
+}
+
 // Same recovery as apiFetch after a 401: shared refresh, and onAuthFailure if the session is over.
-export async function recoverFromUnauthorized(): Promise<boolean> {
-  if (!authHandlers) return false
+export async function recoverFromUnauthorized(session: number): Promise<boolean> {
+  if (!authHandlers || session !== sessionCount) return false
   const handlers = authHandlers
-  const session = sessionCount
   const refreshed = await sharedRefresh(handlers)
   if (session !== sessionCount) return false
   if (!refreshed) handlers.onAuthFailure()

@@ -72,7 +72,14 @@ export const useAuthStore = defineStore('auth', () => {
     const attempt = authApi
       .refresh()
       .then((session) => {
-        if (epoch === sessionEpoch) setSession(session)
+        if (epoch !== sessionEpoch) return isAuthenticated.value
+        // Another tab signed in with another account: this one still shows the previous one's data.
+        if (user.value && user.value.id !== session.user.id) {
+          changeSession(null)
+          void handleAuthFailure()
+          return false
+        }
+        setSession(session)
         return isAuthenticated.value
       })
       .catch((error: unknown) => {

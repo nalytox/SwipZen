@@ -1,7 +1,13 @@
 import { ref, type Ref } from 'vue'
 import type { ZodType } from 'zod'
 import { ApiErrorSchema, ERROR_MESSAGES } from '@swipzen/shared/common'
-import { ApiRequestError, apiUrl, getAuthToken, recoverFromUnauthorized } from '../api/client'
+import {
+  ApiRequestError,
+  apiUrl,
+  currentSession,
+  getAuthToken,
+  recoverFromUnauthorized,
+} from '../api/client'
 
 const FILE_TOO_LARGE_MESSAGE =
   'El archivo es demasiado grande. El máximo es 5 MB para el CV y 3 MB para las imágenes.'
@@ -62,10 +68,11 @@ export function useUpload(): UseUpload {
     error.value = null
 
     try {
+      const session = currentSession()
       let response = await send(path, file, field)
       // Same rule as apiFetch: /auth/* 401s mean bad credentials, so refreshing there would loop.
       if (response.status === 401 && !path.startsWith('/auth/')) {
-        if (await recoverFromUnauthorized()) {
+        if (await recoverFromUnauthorized(session)) {
           progress.value = 0
           response = await send(path, file, field)
         }

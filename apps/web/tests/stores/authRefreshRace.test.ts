@@ -6,6 +6,11 @@ import { deferred } from '../deferred'
 
 // Store and client together: each one shares its running refresh, so both must drop the old one.
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('../../src/router', () => ({
+  router: { push, currentRoute: { value: { path: '/candidato', fullPath: '/candidato' } } },
+}))
+
 const user = {
   id: '7c1e1d6e-6f2b-4f53-9d3c-3f0f8f6f4a11',
   email: 'ana@example.com',
@@ -21,6 +26,7 @@ const fetchMock = vi.fn<typeof fetch>()
 beforeEach(() => {
   setActivePinia(createPinia())
   fetchMock.mockReset()
+  push.mockReset()
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -88,3 +94,23 @@ it.each(['antes', 'después'])(
     expect(store.accessToken).toBe('new-1')
   },
 )
+
+it('si otra pestaña cambió de cuenta, cierra esta sesión y no repite la petición', async () => {
+  const other = { ...user, id: 'b0a7c0de-1f0e-4c1b-8a51-2f5d3c9e7a10', email: 'eva@example.com' }
+  const sentTokens: (string | null)[] = []
+  fetchMock.mockImplementation(async (url, init) => {
+    const path = String(url)
+    if (path.endsWith('/auth/login')) return json(200, { accessToken: 'ana-1', user })
+    if (path.endsWith('/auth/refresh')) return json(200, { accessToken: 'eva-1', user: other })
+    sentTokens.push(new Headers(init?.headers).get('Authorization'))
+    return sentTokens.length === 1 ? json(401, {}) : json(200, { ok: true })
+  })
+  const store = useAuthStore()
+  await store.login({ email: 'ana@example.com', password: 'secreta123' })
+
+  await expect(apiFetch('/things', { method: 'POST' })).rejects.toMatchObject({ status: 401 })
+
+  expect(sentTokens).toEqual(['Bearer ana-1'])
+  expect(store.isAuthenticated).toBe(false)
+  await vi.waitFor(() => expect(push).toHaveBeenCalledOnce())
+})

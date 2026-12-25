@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { ERROR_MESSAGES } from '@swipzen/shared/common'
-import { ApiRequestError, configureAuth } from '../../src/api/client'
+import { ApiRequestError, configureAuth, startNewSession } from '../../src/api/client'
 import { useUpload } from '../../src/composables/useUpload'
 
 const BASE = 'http://localhost:3000/api/v1'
@@ -263,6 +263,22 @@ describe('useUpload', () => {
     expect(onAuthFailure).toHaveBeenCalledTimes(1)
     expect(FakeXhr.instances).toHaveLength(1)
     expect(error.value).toBe('Debes iniciar sesión.')
+  })
+
+  it('does not send the file again on the account that signed in meanwhile', async () => {
+    const refresh = vi.fn(async () => true)
+    const onAuthFailure = vi.fn()
+    configureAuth({ getToken: () => 'token', refresh, onAuthFailure })
+    const { upload } = useUpload()
+
+    const result = upload('/candidates/me/resume', pdf())
+    startNewSession()
+    lastXhr().respond(401)
+
+    await expect(result).rejects.toMatchObject({ status: 401 })
+    expect(FakeXhr.instances).toHaveLength(1)
+    expect(refresh).not.toHaveBeenCalled()
+    expect(onAuthFailure).not.toHaveBeenCalled()
   })
 
   it('keeps the session and rejects with the refresh error when it is not a 401', async () => {
