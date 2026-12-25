@@ -1,7 +1,8 @@
 import { ResumeSchema, type Resume } from '@swipzen/shared/candidate'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { prisma } from '../../src/lib/prisma'
 import { testApp } from '../helpers/app'
 import { loginAs } from '../helpers/auth'
 import { testPrisma } from '../helpers/db'
@@ -46,6 +47,10 @@ async function withoutNewCurrentResumes<T>(run: () => Promise<T>): Promise<T> {
     await testPrisma.$executeRaw`ALTER TABLE resumes DROP CONSTRAINT test_no_current`
   }
 }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('POST /candidates/me/resume', () => {
   it('guarda el CV como vigente y su dueño lo descarga', async () => {
@@ -114,6 +119,19 @@ describe('POST /candidates/me/resume', () => {
     expect(await listResumes(headers)).toEqual([previous])
     expect(await testPrisma.file.count({ where: { ownerUserId: userId } })).toBe(1)
     expect(await newFiles()).toEqual(stored)
+  })
+
+  it('si la conexión se corta después de confirmar, el CV nuevo no pierde su archivo', async () => {
+    const { headers } = await loginAs('CANDIDATE')
+    const transaction = prisma.$transaction.bind(prisma)
+    vi.spyOn(prisma, '$transaction').mockImplementationOnce(async (run) => {
+      await transaction(run)
+      throw new Error('conexión cortada')
+    })
+    expect((await sendResume(headers)).status).toBe(500)
+    const [resume] = await listResumes(headers)
+    expect(resume).toMatchObject({ isCurrent: true })
+    expect((await getFile(resume!.fileId, headers)).status).toBe(200)
   })
 
   it('sin perfil da 404 y no guarda el archivo', async () => {
