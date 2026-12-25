@@ -145,7 +145,11 @@ describe('mazo de postulantes', () => {
     const ofThisJob = pendingApplicants.filter((a) => a.jobOffer.id === jobWithPending.id)
     for (const [index, application] of ofThisJob.entries()) {
       const card = wrapper.get('[data-swipe-card]')
+      const { profession, bio, skills, city, country } = application.candidate
       expect(card.text()).toContain(fullName(application))
+      for (const text of [profession, bio, skills.join(', '), `${city}, ${country}`]) {
+        if (text) expect(card.text()).toContain(text)
+      }
       expect(card.get('a').attributes('href')).toBe(`/empresa/postulaciones/${application.id}`)
       const action = index % 2 === 0 ? 'Aceptar' : 'Rechazar'
       await wrapper

@@ -24,8 +24,6 @@ export const ICONS = {
   // Not in the design: they go away with the last screen that shows them.
   user: { solid: ['M12 2.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z', 'M3 21.5 7 10h10l4 11.5z'] },
   briefcase: { solid: ['M2 8h20v13H2z', 'M7 3h10v10H7z'] },
-  check: { solid: [], outline: 'm4 12.5 5.2 5.2L20 6.8' },
-  close: { solid: [], outline: 'M5 5l14 14M19 5 5 19' },
   alert: { solid: [], outline: 'M12 3.5v11M12 18v3' },
 } as const satisfies Record<string, IconShape>
 

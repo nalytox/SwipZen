@@ -36,7 +36,7 @@ const authRoutes: RouteRecordRaw[] = [
 const devRoutes: RouteRecordRaw[] = import.meta.env.DEV
   ? [
       {
-        path: '/demo/mazo',
+        path: '/demo/explorar',
         name: 'demo.deck',
         component: () => import('../features/demo/SwipeDemoView.vue'),
       },

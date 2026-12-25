@@ -1,32 +1,29 @@
 <script setup lang="ts">
 import SwipeDeck from '../../../components/swipe/SwipeDeck.vue'
 import EmptyState from '../../../components/ui/EmptyState.vue'
-import CandidatePage from '../CandidatePage.vue'
+import PageHeader from '../../../components/ui/PageHeader.vue'
+import SampleNotice from '../../../components/ui/SampleNotice.vue'
 import { SAMPLE_DECK } from '../sample'
 import OfferCard from './OfferCard.vue'
 </script>
 
 <template>
-  <CandidatePage title="Ofertas para ti" class="max-w-md!">
-    <SwipeDeck :items="SAMPLE_DECK" label="Mazo de ofertas">
+  <div class="mx-auto flex w-full max-w-[28.5rem] flex-1 flex-col">
+    <PageHeader compact title="Ofertas para ti" />
+    <SwipeDeck :items="SAMPLE_DECK" label="Ofertas">
       <template #card="{ item }">
-        <div class="relative h-full">
-          <OfferCard :offer="item" />
-          <RouterLink
-            :to="{ name: 'candidate.offer', params: { id: item.id } }"
-            :aria-label="`Ver detalle de ${item.title}`"
-            class="absolute top-0 right-0 inline-flex min-h-11 items-center bg-surface-raised px-4 text-sm font-semibold text-ink hover:bg-brand-100"
-          >
-            Ver detalle
-          </RouterLink>
-        </div>
+        <OfferCard :offer="item" :to="{ name: 'candidate.offer', params: { id: item.id } }" />
       </template>
       <template #empty>
         <EmptyState
-          title="No quedan ofertas"
-          description="Ya revisaste todas las ofertas disponibles. Vuelve más tarde para ver nuevas."
+          title="Por ahora es todo"
+          description="Cuando se publique una oferta nueva, la verás aquí."
         />
       </template>
     </SwipeDeck>
-  </CandidatePage>
+    <!-- Without height, so it takes none from the card. On a short phone it is further down. -->
+    <div class="h-0">
+      <SampleNotice class="max-lg:pb-menu" />
+    </div>
+  </div>
 </template>

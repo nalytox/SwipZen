@@ -2,24 +2,28 @@
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useSwipe, type SwipeDirection } from '../../composables/useSwipe'
 
-const props = withDefaults(
-  defineProps<{ acceptLabel: string; rejectLabel: string; threshold?: number }>(),
-  { threshold: 100 },
-)
+const props = defineProps<{ threshold: number }>()
 
 const emit = defineEmits<{ swipe: [dir: SwipeDirection]; gone: [] }>()
 
-// Matches the duration-250 class used for the exit transition.
-const LEAVE_MS = 250
+// The circle stays complete for a moment before the card leaves.
+const HOLD_MS = 560
+// Matches the duration-280 class of the exit.
+const LEAVE_MS = 280
 
 const el = useTemplateRef<HTMLElement>('card')
-const exitX = ref<number | null>(null)
-let leaveTimer: ReturnType<typeof setTimeout> | undefined
+const decided = ref<SwipeDirection | null>(null)
+const isLeaving = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
 
-const { offsetX, isDragging, swipe } = useSwipe(el, {
-  threshold: () => props.threshold,
-  onSwipe: leave,
-})
+const {
+  offsetX,
+  isDragging,
+  pull: dragPull,
+  swipe,
+} = useSwipe(el, { threshold: () => props.threshold, onSwipe: decide })
+
+const pull = computed(() => decided.value ?? dragPull.value)
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -27,36 +31,55 @@ function prefersReducedMotion() {
 
 // `swipe` goes out at once, so leaving the screen mid-flight cannot lose the decision. `gone` waits
 // for the animation, so the deck does not swap cards before it ends.
-function leave(dir: SwipeDirection) {
-  if (exitX.value !== null) return
+function decide(dir: SwipeDirection) {
+  if (decided.value) return
   emit('swipe', dir)
   if (prefersReducedMotion()) {
     emit('gone')
     return
   }
-  const sign = dir === 'right' ? 1 : -1
-  exitX.value = sign * (window.innerWidth + (el.value?.offsetWidth ?? 0))
-  leaveTimer = setTimeout(() => {
+  decided.value = dir
+  if (dir === 'right') timer = setTimeout(leave, HOLD_MS)
+  else leave()
+}
+
+function leave() {
+  isLeaving.value = true
+  timer = setTimeout(() => {
     // The deck may show this same card again (restore), so it cannot stay off screen.
-    exitX.value = null
+    decided.value = null
+    isLeaving.value = false
     emit('gone')
   }, LEAVE_MS)
 }
 
-onBeforeUnmount(() => clearTimeout(leaveTimer))
+onBeforeUnmount(() => clearTimeout(timer))
 
-const x = computed(() => exitX.value ?? offsetX.value)
+// Without halves to line up, in a narrow deck, --halves-gap is where letting go already decides.
+const transform = computed(() => {
+  if (isLeaving.value) return `translateX(calc(${pull.value === 'left' ? -1 : 1} * (100vw + 100%)))`
+  if (pull.value === 'right') return 'translateX(var(--halves-gap))'
+  return `translateX(${offsetX.value}px)`
+})
+
+const motion = computed(() => {
+  if (isLeaving.value) return 'duration-280 ease-[cubic-bezier(.5,0,.9,.6)]'
+  if (isDragging.value && pull.value !== 'right') return 'transition-none'
+  return 'duration-260 ease-[cubic-bezier(.2,.8,.2,1)]'
+})
+
+// From 0 at rest to 1 when letting go already rejects.
+const fade = computed(() => {
+  if (pull.value) return pull.value === 'left' ? 1 : 0
+  return Math.max(0, -offsetX.value / props.threshold)
+})
 
 const cardStyle = computed(() => ({
-  transform: `translateX(${x.value}px)`,
-  opacity: exitX.value === null ? 1 : 0,
+  transform: transform.value,
+  // Nothing at rest: an inline value would win over the starting style of a new card.
+  opacity: isLeaving.value ? 0 : undefined,
+  '--card-color': `color-mix(in srgb, var(--color-lilac-100) ${fade.value * 100}%, var(--color-lilac))`,
 }))
-
-// From 0 at rest to 1 when letting go already decides.
-function hintStyle(direction: 1 | -1) {
-  const progress = Math.max(0, Math.min(1, (x.value * direction) / props.threshold))
-  return { opacity: progress, '--reach': progress }
-}
 
 defineExpose({
   swipe,
@@ -68,32 +91,21 @@ defineExpose({
   <div
     ref="card"
     data-swipe-card
+    :data-pull="pull"
     role="group"
     tabindex="0"
-    class="relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
-    :class="{
-      'transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none':
-        !isDragging,
-    }"
+    class="relative flex cursor-grab touch-pan-y flex-col rounded-t-block transition-[transform,opacity] select-none active:cursor-grabbing motion-reduce:transition-none starting:opacity-0 @max-2xs:[--halves-gap:92px]"
+    :class="motion"
     :style="cardStyle"
     @dragstart.prevent
   >
     <slot />
-    <!-- Yes: your sheet slides over the card. No: the card loses its color. Both start with no width,
-         so at rest they do not widen the page. -->
+    <!-- In white it goes 1 px further down, or a hairline of the card would show under it. -->
     <span
-      data-hint="accept"
+      data-half
       aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 left-[calc(-8.5rem*var(--reach))] flex w-[calc((8.5rem+48%)*var(--reach))] justify-end overflow-hidden bg-brand-300 pt-5 pr-4 text-xl font-bold text-ink mix-blend-multiply"
-      :style="hintStyle(1)"
-      ><span class="w-28 shrink-0">{{ acceptLabel }}</span></span
-    >
-    <span
-      data-hint="reject"
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 right-[calc(-8.5rem*var(--reach))] w-[calc((8.5rem+48%)*var(--reach))] overflow-hidden bg-surface/90 pt-5 text-xl font-bold text-ink-muted"
-      :style="hintStyle(-1)"
-      ><span class="ml-4 block w-28">{{ rejectLabel }}</span></span
-    >
+      class="pointer-events-none absolute left-(--inset) h-(--half) w-[calc(var(--half)*2)] rounded-t-full transition-[background-color] duration-140 motion-reduce:transition-none @max-2xs:hidden"
+      :class="pull === 'right' ? 'bottom-0 bg-ink' : '-bottom-px bg-white'"
+    />
   </div>
 </template>

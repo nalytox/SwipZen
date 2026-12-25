@@ -82,6 +82,29 @@ describe('useSwipe', () => {
     expect(onSwipe).not.toHaveBeenCalled()
   })
 
+  it('decide desde los 92 px, y antes de soltar ya dice qué decidiría', async () => {
+    const { el, onSwipe, swipe } = mountSwipe()
+    await nextTick()
+
+    pointer(el, 'pointerdown', 200)
+    pointer(el, 'pointermove', 291)
+    expect(swipe.pull.value).toBeNull()
+    pointer(el, 'pointermove', 292)
+    expect(swipe.pull.value).toBe('right')
+    pointer(el, 'pointermove', 108)
+    expect(swipe.pull.value).toBe('left')
+    pointer(el, 'pointermove', 109)
+    expect(swipe.pull.value).toBeNull()
+    pointer(el, 'pointerup', 109)
+    expect(onSwipe).not.toHaveBeenCalled()
+
+    pointer(el, 'pointerdown', 200)
+    pointer(el, 'pointermove', 108)
+    pointer(el, 'pointerup', 108)
+    expect(onSwipe).toHaveBeenCalledExactlyOnceWith('left')
+    expect(swipe.pull.value).toBeNull()
+  })
+
   it('respeta un umbral propio', async () => {
     const { el, onSwipe } = mountSwipe(40)
     await nextTick()

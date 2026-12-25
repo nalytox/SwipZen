@@ -6,7 +6,7 @@ async function openDeck(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height })
   await loginAs(page, SEED_EMPLOYER)
   await page
-    .getByRole('link', { name: /ver postulantes/i })
+    .getByRole('link', { name: /revisar postulantes/i })
     .first()
     .click()
   await expect(page.getByRole('button', { name: 'Aceptar' })).toBeVisible()
@@ -17,13 +17,14 @@ test('en un celular chico los botones del mazo quedan sobre el menú, sin bajar 
 }) => {
   await openDeck(page, 320, 568)
 
-  const accept = page.getByRole('button', { name: 'Aceptar' })
-  const button = (await accept.boundingBox())!
   const nav = (await menu(page, 'Empresa').boundingBox())!
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  expect(button.y + button.height).toBeLessThanOrEqual(nav.y)
+  for (const name of ['Rechazar', 'Aceptar']) {
+    const button = (await page.getByRole('button', { name }).boundingBox())!
+    expect(button.y + button.height, name).toBeLessThanOrEqual(nav.y)
+  }
 
-  await accept.click()
+  await page.getByRole('button', { name: 'Aceptar' }).click()
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
 })
 
@@ -60,14 +61,19 @@ for (const [percent, width, height] of [
   })
 }
 
+// Only with a large text are the buttons of the deck fixed: the halves have to meet the card.
 test('al enfocar un botón que ya está fijo la página no se mueve', async ({ page }) => {
-  await openDeck(page, 360, 640)
+  await setTextSize(page, 150)
+  await openDeck(page, 375, 812)
   await page.evaluate(() => window.scrollTo(0, 40))
   const scrollY = () => page.evaluate(() => window.scrollY)
   expect(await scrollY()).toBe(40)
 
-  for (const name of ['Cerrar sesión', 'Aceptar']) {
-    await page.getByRole('button', { name }).focus()
-    expect(await scrollY(), name).toBe(40)
+  for (const control of [
+    menu(page, 'Empresa').getByRole('link', { name: 'Perfil' }),
+    page.getByRole('button', { name: 'Aceptar' }),
+  ]) {
+    await control.focus()
+    expect(await scrollY()).toBe(40)
   }
 })

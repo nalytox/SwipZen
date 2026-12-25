@@ -1,4 +1,4 @@
-import { ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 
 export type SwipeDirection = 'left' | 'right'
 
@@ -7,7 +7,7 @@ export type UseSwipeOptions = {
   onSwipe: (dir: SwipeDirection) => void
 }
 
-const DEFAULT_THRESHOLD = 100
+export const SWIPE_THRESHOLD = 92
 // Below this the gesture is still a click, so links and buttons inside the target keep working.
 const DRAG_START_PX = 8
 
@@ -30,8 +30,15 @@ export function takeArrowKey(event: KeyboardEvent): SwipeDirection | null {
 export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: UseSwipeOptions) {
   const offsetX = ref(0)
   const isDragging = ref(false)
+  // What letting go would decide.
+  const pull = computed(() => directionOf(offsetX.value))
   let startX = 0
   let activePointerId: number | null = null
+
+  function directionOf(distance: number): SwipeDirection | null {
+    if (Math.abs(distance) < toValue(options.threshold ?? SWIPE_THRESHOLD)) return null
+    return distance > 0 ? 'right' : 'left'
+  }
 
   function swipe(dir: SwipeDirection) {
     options.onSwipe(dir)
@@ -88,11 +95,9 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
 
   function onPointerUp(event: PointerEvent) {
     if (event.pointerId !== activePointerId) return
-    const distance = event.clientX - startX
+    const dir = directionOf(event.clientX - startX)
     reset()
-    if (Math.abs(distance) >= toValue(options.threshold ?? DEFAULT_THRESHOLD)) {
-      swipe(distance > 0 ? 'right' : 'left')
-    }
+    if (dir) swipe(dir)
   }
 
   function onPointerCancel(event: PointerEvent) {
@@ -125,5 +130,5 @@ export function useSwipe(target: MaybeRefOrGetter<HTMLElement | null>, options: 
     { immediate: true, flush: 'sync' },
   )
 
-  return { offsetX, isDragging, swipe }
+  return { offsetX, isDragging, pull, swipe }
 }
