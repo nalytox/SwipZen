@@ -15,17 +15,17 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 - Registro, login y refresh responden `AuthResponse`: `{ accessToken, user }`, más `refreshToken` en el modo móvil.
 - Refresh no mira `X-Client`: responde por donde llegó el token. Si llegan la cookie y el body, manda el body.
 - Al refrescar, el refresh token se cambia por uno nuevo, con otros 30 días. El cliente guarda siempre el que llega.
-- Durante los 10 segundos siguientes a un cambio, el nuevo y el anterior dan 200 con ese mismo token nuevo. Así no se pierde la sesión al recargar dos veces seguidas ni al abrir varias pestañas (D-024). Iniciar sesión también cuenta como cambio: un refresh inmediato devuelve el mismo token.
-- Iniciar sesión o registrarse cierra la sesión de la cookie que llegue, porque la nueva la reemplaza.
-- Fuera de ese caso, un refresh token que ya se cambió indica que hay dos copias: la API responde 401 y cierra esa sesión, también para quien tenga el vigente. Las demás sesiones de la cuenta siguen abiertas.
-- Lo mismo pasa si la respuesta de un refresh se pierde y el cliente reintenta pasados los 10 segundos: hay que volver a entrar.
+- Durante los 10 segundos siguientes a un cambio, el nuevo y el anterior dan 200 con ese mismo token nuevo. Es lo que permite recargar dos veces seguidas o abrir varias pestañas (D-024). Iniciar sesión también cuenta como cambio: un refresh inmediato devuelve el mismo token.
+- Después de esos 10 segundos, un refresh token que ya se cambió indica que hay dos copias: la API responde 401 y cierra esa sesión, también para quien tenga el vigente. Las demás sesiones de la cuenta siguen abiertas.
+- Un uso legítimo también puede caer en ese caso: al cerrar la pestaña mientras carga y volver más tarde, o si una petición con el token anterior llega más de 10 segundos tarde por una red muy lenta. Hay que volver a entrar.
+- Iniciar sesión o registrarse cierra la sesión de la cookie que llegue, porque la nueva la reemplaza. El móvil no manda cookie: antes de reemplazar un refresh token guardado, llama a logout con él.
 - Un 401 no toca la cookie.
 - Cerrar sesión, cambiar la contraseña o detectar un token repetido no anula los access tokens ya entregados. Sirven hasta que vencen, así que el cliente tiene que descartarlos.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.
 
 ## Límite de intentos
 
-Por IP y cada 15 minutos, 10 intentos en cada uno de registro, login, pedir y restablecer contraseña (`AUTH_RATE_LIMIT`). Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`.
+Por IP y cada 15 minutos, 10 intentos en cada uno de registro, login, pedir y restablecer contraseña (`AUTH_RATE_LIMIT`). Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`. Ninguna respuesta dice cuántos intentos quedan: a quien comparte la IP le mostraría cuándo refresca otra persona.
 
 ## Endpoints
 
@@ -85,7 +85,7 @@ HTTP/1.1 200 OK
 - Body: ninguno en la web; `RefreshInput` en móvil
 - 200: `AuthResponse`
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 401 UNAUTHENTICATED · 429 RATE_LIMITED
-- Sin token, vencido o revocado da 401. Uno que ya se cambió también, y además cierra la sesión, salvo que sea el anterior y lleve menos de 10 segundos.
+- Sin token, vencido o revocado da 401. Uno que se cambió hace más de 10 segundos también, y además cierra la sesión.
 - Ejemplo:
 
 ```http
@@ -106,7 +106,7 @@ Set-Cookie: swipzen_refresh=k7Qm...; Max-Age=2592000; Path=/api/v1/auth; Expires
 ### POST /auth/logout
 - Rol: público, no exige Bearer
 - Body: ninguno en la web; `RefreshInput` en móvil
-- 204, haya o no sesión. Cierra la sesión de ese refresh token, aunque ya se haya cambiado, y borra la cookie si llegó
+- 204, haya o no sesión. Cierra la sesión de ese refresh token, aunque ya se haya cambiado, y borra la cookie si llegó. Si llegan la cookie y el body, cierra las dos sesiones
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 429 RATE_LIMITED
 - Ejemplo:
 
