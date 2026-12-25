@@ -317,7 +317,11 @@ describe('SwipeDeck', () => {
 
   describe('flechas con el foco en cualquier parte del mazo', () => {
     function mountWithContent() {
-      return mount(SwipeDeck, {
+      // Vue skips a bubbling event sent in the same millisecond its listener was added, and a test is
+      // fast enough for that. Mounting one second in the past keeps them apart.
+      const now = Date.now()
+      vi.useFakeTimers({ toFake: ['Date'], now: now - 1000 })
+      const wrapper = mount(SwipeDeck, {
         attachTo: document.body,
         props: { items, label: 'Ofertas' },
         slots: {
@@ -331,6 +335,8 @@ describe('SwipeDeck', () => {
           </template>`,
         },
       })
+      vi.setSystemTime(now)
+      return wrapper
     }
 
     function press(wrapper: VueWrapper, selector: string, init: KeyboardEventInit = {}) {
