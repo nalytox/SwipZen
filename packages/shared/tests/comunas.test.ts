@@ -50,6 +50,21 @@ describe('comunasWithin', () => {
     ])
   })
 
+  // Distancias reales entre pueblos de todo el país: si un punto se corre, alguna deja de calzar.
+  it.each([
+    ['Arica', 'Iquique', 193],
+    ['Catemu', 'Llaillay', 7],
+    ['Santiago', 'Valparaíso', 101],
+    ['Santiago', 'Rancagua', 80],
+    ['Concepción', 'Talcahuano', 12],
+    ['Puerto Montt', 'Puerto Varas', 17],
+    ['Punta Arenas', 'Natales', 191],
+  ])('%s y %s están a unos %i km', (from, to, km) => {
+    const codeOf = (name: string) => COMUNAS.find((comuna) => comuna.name === name)?.code ?? ''
+    expect(comunasWithin(codeOf(from), km * 1.15)).toContain(codeOf(to))
+    expect(comunasWithin(codeOf(from), km * 0.85)).not.toContain(codeOf(to))
+  })
+
   it('un código que no existe no tiene ninguna cerca', () => {
     expect(comunasWithin('99999', 100)).toEqual([])
   })

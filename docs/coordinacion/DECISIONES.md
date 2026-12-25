@@ -183,9 +183,10 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - La distancia se mide en línea recta entre comunas. `COMUNAS` trae las 346 con su código oficial y un punto aproximado. No se pide ninguna dirección.
   - La imagen es de la empresa y aparece en todas sus ofertas. Se guarda junto con su forma, `WIDE` o `SQUARE`, para que la tarjeta reserve el espacio antes de cargarla.
 - **Motivo:** con texto libre cada forma de escribir un contrato o una ciudad queda como una distinta y no se puede filtrar, lo mismo que pasaba con las categorías. Para un radio de 5 a 100 km basta la comuna: no hace falta un servicio de mapas ni una extensión de Postgres, y la app no sabe dónde vive nadie.
+- **Qué adelanta:** la propuesta dejaba los filtros avanzados para la Etapa 5. El diseño aprobado los trae a la A2.3, que los suma de a poco: cada uno funciona por separado.
 - **Límites:**
   - Dos lugares de una misma comuna quedan a 0 km, aunque en una comuna grande estén lejos.
   - Solo cubre Chile. Una oferta presencial en otro país no se puede crear mientras la comuna sea obligatoria.
   - La imagen por oferta de la propuesta (`job_offers.image_file_id`, `JOB_IMAGE`) sigue en el schema, sin uso y sin forma. Si algún día se muestra, necesita la suya.
   - Una base local creada antes conserva los contratos antiguos y las ofertas sin comuna, hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
-  - De dónde sale cada punto: 250 son la ciudad principal en GeoNames (CC BY 4.0); 53, la de una lista abierta (`comunas-chile-mjt`, MIT); 32, el centro de una comuna de menos de 60 km²; y 11 se corrigieron a mano. Todos se compararon con los límites de la Biblioteca del Congreso Nacional, y ninguno queda a más de 2 km del suyo.
+  - De dónde sale cada punto: 246 son la ciudad principal en GeoNames (CC BY 4.0); 47, la de una lista abierta (`comunas-chile-mjt`, MIT); 28, el centro de una comuna de menos de 60 km²; y 25 se corrigieron a mano. Todos se compararon con los límites de la Biblioteca del Congreso Nacional y con otras dos listas de ciudades. El error normal es de 1 km, y en alguna comuna rural puede llegar a 3.

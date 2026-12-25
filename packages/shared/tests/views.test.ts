@@ -152,6 +152,17 @@ describe('vistas C-03', () => {
     expect(JobOfferPublicSchema.parse(old)).toEqual(old)
   })
 
+  it('JobOfferPublic muestra lo que quedó guardado aunque su opción ya no esté en la lista', () => {
+    const renamed = {
+      ...offer,
+      workSchedule: 'Media jornada',
+      experienceLevel: '2 años',
+      educationLevel: 'Postgrado',
+      language: 'Francés',
+    }
+    expect(JobOfferPublicSchema.parse(renamed)).toEqual(renamed)
+  })
+
   it('ApplicationForEmployer', () => {
     const app = {
       id,

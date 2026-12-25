@@ -10,7 +10,7 @@
 
 **Spec:** D-028 en `docs/coordinacion/DECISIONES.md`; C-03, C-06 y C-09 en `docs/coordinacion/CONTRATOS.md`. Ya están escritos en esta rama: si el código y ellos no calzan, manda lo escrito.
 
-**Fuera de este PR:** subir la imagen (endpoint, recorte y pantalla) es de B2.1. El formulario de oferta, de B2.3. Los filtros y la comuna en el perfil del candidato, de A2.3 y A2.1.
+**Fuera de este PR:** subir la imagen (endpoint, recorte y pantalla) es de B2.1. El formulario de oferta, de B2.2. Los filtros y la comuna en el perfil del candidato, de A2.3 y A2.1.
 
 ## Global Constraints
 
@@ -101,3 +101,8 @@ Columnas:
 - [ ] **Step 1:** en los datos de ejemplo, imagen de empresa en null, los campos nuevos de `JobOfferPublic` con valores de las listas y contratos de la lista. Nada más de esos archivos cambia: son de los dos carriles.
 - [ ] **Step 2:** `DATA_MODEL.md` con las columnas, el enum y el `CHECK`. `jobs.md` con los campos nuevos en la tabla y en los ejemplos; `employers.md` y `files.md` con la imagen, aclarando que subirla llega con B2.1.
 - [ ] **Step 3:** `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` completos. Commit `docs(shared): campos nuevos en el modelo y la API [D-028]`.
+
+### Task 4: pedidos del carril A para el mismo `chore(shared)`
+
+- [x] `PROFILE_INCOMPLETE` en C-02 también para el swipe de una cuenta sin perfil (#15).
+- [x] `cleanFileName(name, mime)` en `apps/api/src/storage/`, que `saveUpload` usa siempre: sin saltos de línea ni caracteres invisibles, hasta 120 caracteres y con la extensión del tipo real. Un carácter nulo en el nombre ya no da 500.
