@@ -5,9 +5,11 @@ import type {
   EducationInput,
   Experience,
   ExperienceInput,
+  Resume,
 } from '@swipzen/shared/candidate'
 import type { Request, Response } from 'express'
 import { currentUser } from '../../middleware/auth'
+import * as candidateFilesService from './candidate-files.service'
 import * as candidatesService from './candidates.service'
 
 type ById = Request<{ id: string }>
@@ -57,4 +59,17 @@ export async function updateEducation(req: ById, res: Response<Education>) {
 export async function deleteEducation(req: ById, res: Response) {
   await candidatesService.deleteEducation(currentUser(req).id, req.params.id)
   res.status(204).end()
+}
+
+export async function replacePhoto(req: Request, res: Response<CandidateProfile>) {
+  // upload(kind) no deja pasar una petición sin archivo.
+  res.json(await candidateFilesService.replacePhoto(currentUser(req).id, req.file!))
+}
+
+export async function addResume(req: Request, res: Response<Resume>) {
+  res.status(201).json(await candidateFilesService.addResume(currentUser(req).id, req.file!))
+}
+
+export async function listResumes(req: Request, res: Response<Resume[]>) {
+  res.json(await candidateFilesService.listResumes(currentUser(req).id))
 }
