@@ -21,7 +21,7 @@ export function storedJob(id: string) {
   return testPrisma.jobOffer.findUnique({ where: { id } })
 }
 
-// Confirma lo que hizo hold recién cuando todas las llamadas esperan un bloqueo: así se cruzan siempre.
+// Confirma lo de hold recién cuando todas las llamadas esperan un bloqueo: así siempre se cruzan.
 export async function raceWhile<T>(
   hold: (tx: Prisma.TransactionClient) => Promise<unknown>,
   calls: PromiseLike<T>[],
