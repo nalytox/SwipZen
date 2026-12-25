@@ -1,4 +1,9 @@
-import type { JobOfferForEmployer, JobOfferInput } from '@swipzen/shared/employer'
+import type { JobStatus } from '@swipzen/shared/common'
+import {
+  canChangeJobStatus,
+  type JobOfferForEmployer,
+  type JobOfferInput,
+} from '@swipzen/shared/employer'
 import type { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { prisma } from '../../lib/prisma'
@@ -83,5 +88,28 @@ export async function updateJob(
     select: jobFields,
   })
   if (!job) throw new AppError('NOT_FOUND')
+  return toJobOffer(job)
+}
+
+export async function changeJobStatus(
+  userId: string,
+  id: string,
+  status: JobStatus,
+): Promise<JobOfferForEmployer> {
+  const where = ownJob(userId, id)
+  const current = await prisma.jobOffer.findFirst({
+    where,
+    select: { status: true, publishedAt: true },
+  })
+  if (!current) throw new AppError('NOT_FOUND')
+  if (!canChangeJobStatus(current.status, status)) throw new AppError('INVALID_JOB_STATUS')
+  const isFirstPublication = status === 'ACTIVE' && !current.publishedAt
+  const [job] = await prisma.jobOffer.updateManyAndReturn({
+    // Con el estado leído en el where, de dos cambios a la vez solo uno encuentra la fila.
+    where: { ...where, status: current.status },
+    data: { status, publishedAt: isFirstPublication ? new Date() : undefined },
+    select: jobFields,
+  })
+  if (!job) throw new AppError('INVALID_JOB_STATUS')
   return toJobOffer(job)
 }

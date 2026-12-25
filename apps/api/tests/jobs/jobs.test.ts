@@ -83,6 +83,10 @@ type Endpoint = [string, (id: string) => Test]
 const endpointsWithId: Endpoint[] = [
   ['GET /employer/jobs/:id', get],
   ['PUT /employer/jobs/:id', (id) => update(id, full)],
+  [
+    'PATCH /employer/jobs/:id/status',
+    (id) => request(app).patch(`${JOBS}/${id}/status`).send({ status: 'PAUSED' }),
+  ],
 ]
 
 describe.each<Endpoint>([['POST /employer/jobs', () => create(full)], ...endpointsWithId])(

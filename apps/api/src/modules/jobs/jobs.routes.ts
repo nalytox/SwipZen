@@ -1,4 +1,4 @@
-import { JobOfferInputSchema } from '@swipzen/shared/employer'
+import { JobOfferInputSchema, JobStatusInputSchema } from '@swipzen/shared/employer'
 import { Router } from 'express'
 import { requireRole } from '../../middleware/auth'
 import { idParams, validate } from '../../middleware/validate'
@@ -14,4 +14,9 @@ jobsRouter.put(
   '/:id',
   validate({ params: idParams, body: JobOfferInputSchema }),
   controller.updateJob,
+)
+jobsRouter.patch(
+  '/:id/status',
+  validate({ params: idParams, body: JobStatusInputSchema }),
+  controller.changeJobStatus,
 )
