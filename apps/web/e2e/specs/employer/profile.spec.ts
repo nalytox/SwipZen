@@ -47,7 +47,10 @@ test('una empresa nueva completa su perfil, sube su logo y todo sigue ahí al re
 
   await expect(page.getByRole('heading', { name: 'Panadería Tres Hornos' })).toBeVisible()
   await expect(page.getByText('San Fernando, Chile')).toBeVisible()
-  await expect(page.getByText('Somos nueve personas.')).toBeVisible()
+  await expect(page.getByText('Somos nueve personas.')).toHaveText(
+    'Pan de masa madre.\nSomos nueve personas.',
+    { useInnerText: true },
+  )
   await expect(page.getByRole('link', { name: 'https://treshornos.example' })).toBeVisible()
   await expect(page.getByText('personas@treshornos.example')).toBeVisible()
   await expect(page.getByText('Sin completar')).toHaveCount(1)

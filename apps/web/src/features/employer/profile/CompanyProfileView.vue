@@ -7,6 +7,7 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppCard from '../../../components/ui/AppCard.vue'
 import AppSpinner from '../../../components/ui/AppSpinner.vue'
 import ErrorState from '../../../components/ui/ErrorState.vue'
+import { useToast } from '../../../composables/useToast'
 import { apiErrorMessage } from '../../auth/formErrors'
 import { formatPlace } from '../format'
 import CompanyLogo from './CompanyLogo.vue'
@@ -17,6 +18,7 @@ const loading = ref(false)
 const loadError = ref<string | null>(null)
 const editing = ref(false)
 
+const toast = useToast()
 const header = useTemplateRef<HTMLElement>('header')
 
 const contact = computed(() => [
@@ -47,6 +49,11 @@ async function closeForm() {
 function onSaved(saved: EmployerProfile) {
   profile.value = saved
   void closeForm()
+}
+
+function onLogoFailed() {
+  // The reason is on the sheet, which is hidden while the form is open.
+  if (editing.value) toast.show('No pudimos actualizar el logo.', 'error')
 }
 
 void load()
@@ -92,7 +99,7 @@ void load()
       class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0"
     >
       <section>
-        <CompanyLogo :profile="profile" @updated="profile = $event">
+        <CompanyLogo :profile="profile" @updated="profile = $event" @failed="onLogoFailed">
           <h2 class="text-xl font-bold text-ink">{{ profile.companyName }}</h2>
           <p class="mt-1 text-sm text-ink-muted">
             {{ formatPlace(profile.city, profile.country) || 'Ciudad y país sin completar' }}

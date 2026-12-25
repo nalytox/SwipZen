@@ -9,7 +9,7 @@ import { useUpload } from '../../../composables/useUpload'
 import FormAlert from '../../auth/FormAlert.vue'
 
 const props = defineProps<{ profile: EmployerProfile }>()
-const emit = defineEmits<{ updated: [profile: EmployerProfile] }>()
+const emit = defineEmits<{ updated: [profile: EmployerProfile]; failed: [] }>()
 
 const toast = useToast()
 const { upload, uploading, progress, error } = useUpload()
@@ -32,7 +32,13 @@ async function onFileChange(event: Event) {
     emit('updated', updated)
   } catch {
     // useUpload already left the reason in `error`.
+    emit('failed')
   }
+}
+
+// Not `disabled`, which would send the keyboard focus back to the start of the page.
+function blockWhileUploading(event: MouseEvent) {
+  if (uploading.value) event.preventDefault()
 }
 </script>
 
@@ -49,7 +55,7 @@ async function onFileChange(event: Event) {
       <div class="max-w-full flex-1 basis-32">
         <slot />
         <label
-          class="mt-3 cursor-pointer tabular-nums has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-disabled:pointer-events-none"
+          class="mt-3 cursor-pointer tabular-nums has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-aria-disabled:pointer-events-none"
           :class="buttonClasses('secondary')"
         >
           {{ label }}
@@ -57,10 +63,12 @@ async function onFileChange(event: Event) {
             type="file"
             accept="image/png,image/jpeg,image/webp"
             class="sr-only"
-            :disabled="uploading"
+            :aria-disabled="uploading"
+            @click="blockWhileUploading"
             @change="onFileChange"
           />
         </label>
+        <p aria-live="polite" class="sr-only">{{ uploading ? 'Subiendo el logo.' : '' }}</p>
       </div>
     </div>
     <FormAlert v-if="error" :message="error" class="mt-4" />

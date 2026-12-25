@@ -111,7 +111,10 @@ describe('ficha de la empresa', () => {
     expect(main.text()).toContain('Pan de masa madre para cafeterías y almacenes.')
     const website = main.get('a')
     expect(website.text()).toBe('https://treshornos.example')
-    expect(website.attributes('href')).toBe('https://treshornos.example')
+    expect(website.attributes()).toMatchObject({
+      href: 'https://treshornos.example',
+      rel: 'noopener noreferrer',
+    })
     expect(value('Correo de contacto')).toBe('personas@treshornos.example')
     expect(value('Teléfono')).toBe('+56 9 0000 0000')
     expect(main.text()).toContain('solo los ven las personas con las que haces Match')
@@ -278,6 +281,19 @@ describe('completar el perfil por primera vez', () => {
     await submit()
     expect(main.find('[role="alert"]').exists()).toBe(false)
     expect(main.get('h2').text()).toBe('Panadería Tres Hornos')
+  })
+
+  it('al reintentar se va el aviso anterior', async () => {
+    vi.mocked(saveOwnProfile)
+      .mockRejectedValueOnce(new ApiRequestError(0, 'INTERNAL', 'Sin conexión.'))
+      .mockReturnValueOnce(deferred<EmployerProfile>().promise)
+    const { main, field, submit } = await mountProfile()
+    await field('Nombre de la empresa *').setValue('Panadería Tres Hornos')
+
+    await submit()
+    expect(main.find('[role="alert"]').exists()).toBe(true)
+    await submit()
+    expect(main.find('[role="alert"]').exists()).toBe(false)
   })
 
   it('un doble clic en Guardar envía una sola vez', async () => {
@@ -463,15 +479,25 @@ describe('logo', () => {
     expect(upload).toHaveBeenCalledTimes(2)
   })
 
-  it('mientras sube dice cuánto lleva y no acepta otro archivo', async () => {
-    const { input, control } = await mountLogo()
+  it('mientras sube dice cuánto lleva, lo anuncia y no acepta otro archivo', async () => {
+    const { main, input, control } = await mountLogo()
+    const openDialog = () => {
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      input.element.dispatchEvent(click)
+      return !click.defaultPrevented
+    }
+    expect(openDialog()).toBe(true)
+    expect(main.get('[aria-live]').text()).toBe('')
 
     uploading.value = true
     progress.value = 45
     await nextTick()
 
     expect(control()).toBe('Subiendo, 45 %')
-    expect(input.attributes('disabled')).toBeDefined()
+    expect(main.get('[aria-live]').text()).toBe('Subiendo el logo.')
+    expect(openDialog()).toBe(false)
+    // Disabling it would send the keyboard focus back to the start of the page.
+    expect(input.attributes('disabled')).toBeUndefined()
   })
 
   it('si termina de subir mientras editas, la ficha vuelve con el nuevo', async () => {
@@ -489,5 +515,24 @@ describe('logo', () => {
     await button('Cancelar').trigger('click')
     await flushPromises()
     expect(main.get('img').attributes('src')).toContain(NEW_LOGO_ID)
+  })
+
+  it('si falla mientras editas, avisa ahí y la ficha guarda el motivo', async () => {
+    const answer = deferred<EmployerProfile>()
+    upload.mockReturnValue(answer.promise)
+    const { main, button, choose, edit } = await mountLogo()
+
+    await choose(PNG)
+    await edit()
+    uploadError.value = 'No pudimos conectar con el servidor.'
+    answer.reject(new ApiRequestError(0, 'INTERNAL', uploadError.value))
+    await flushPromises()
+    expect(toasts.value).toMatchObject([
+      { kind: 'error', message: 'No pudimos actualizar el logo.' },
+    ])
+
+    await button('Cancelar').trigger('click')
+    await flushPromises()
+    expect(main.get('[role="alert"]').text()).toBe('No pudimos conectar con el servidor.')
   })
 })
