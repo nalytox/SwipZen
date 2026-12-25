@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BrandMark from '../../components/ui/BrandMark.vue'
+import BrandLogo from '../../components/ui/BrandLogo.vue'
 
 defineProps<{ title: string }>()
 </script>
@@ -9,13 +9,8 @@ defineProps<{ title: string }>()
     <header
       class="mb-1 flex grow flex-col justify-between gap-8 rounded-t-block bg-lilac p-6 lg:p-10"
     >
-      <!-- Both as big as in the design, or as big as they fit with a large text. -->
-      <p
-        class="flex items-center gap-[0.48em] font-display text-[length:min(1.3125rem,(100cqw-3rem)/6.5)] font-bold lg:text-[1.6875rem] lg:tracking-[-0.02em]"
-      >
-        <BrandMark tone="on-lilac" class="w-[1.38em]" />
-        SwipeZen
-      </p>
+      <BrandLogo class="w-[min(6.5rem,44cqw)] lg:w-37.5" />
+      <!-- As big as in the design, or as big as it fits with a large text. -->
       <h1
         class="text-[length:min(2.9375rem,(100cqw-3rem)/6.25)]/[0.98] font-bold tracking-[-0.027em] lg:text-[length:min(7.75rem,(100cqw-5rem)/9.3)]/[0.95] lg:tracking-[-0.036em]"
       >
