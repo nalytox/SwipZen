@@ -2,8 +2,7 @@
 import { EmployerProfileSchema, type EmployerProfile } from '@swipzen/shared/employer'
 import { computed } from 'vue'
 import { fileUrl } from '../../../api/client'
-import { buttonClasses } from '../../../components/ui/buttonClasses'
-import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import { useToast } from '../../../composables/useToast'
 import { useUpload } from '../../../composables/useUpload'
 import FormAlert from '../../auth/FormAlert.vue'
@@ -43,20 +42,21 @@ function blockWhileUploading(event: MouseEvent) {
 </script>
 
 <template>
-  <div>
-    <div class="flex flex-wrap items-start gap-4 sm:gap-6">
-      <img
-        v-if="profile.logoFileId"
-        :src="fileUrl(profile.logoFileId)"
-        :alt="`Logo de ${profile.companyName}`"
-        class="size-20 shrink-0 bg-white object-contain sm:size-28"
-      />
-      <PaperEmblem v-else :seed="profile.companyName" own class="size-20 sm:size-28" />
-      <div class="max-w-full flex-1 basis-32">
-        <slot />
+  <SplitCard tone="fields">
+    <div class="bg-lilac px-6 pt-6">
+      <slot />
+      <!-- Reversed: a link that does not fit beside the logo goes above it, never on the cut. -->
+      <div class="mt-3 flex flex-wrap-reverse items-start justify-between gap-x-4 gap-y-5.5">
+        <div class="relative -mb-px aspect-2/1 w-[min(9.5rem,44.4cqw)] rounded-t-full bg-white">
+          <img
+            v-if="profile.logoFileId"
+            :src="fileUrl(profile.logoFileId)"
+            :alt="`Logo de ${profile.companyName}`"
+            class="absolute inset-x-[21%] bottom-[13%] h-[63%] w-[58%] object-contain"
+          />
+        </div>
         <label
-          class="mt-3 cursor-pointer tabular-nums has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-aria-disabled:pointer-events-none"
-          :class="buttonClasses('secondary')"
+          class="link mb-3 tabular-nums has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink has-aria-disabled:pointer-events-none"
         >
           {{ label }}
           <input
@@ -68,9 +68,10 @@ function blockWhileUploading(event: MouseEvent) {
             @change="onFileChange"
           />
         </label>
-        <p aria-live="polite" class="sr-only">{{ uploading ? 'Subiendo el logo.' : '' }}</p>
       </div>
+      <p aria-live="polite" class="sr-only">{{ uploading ? 'Subiendo el logo.' : '' }}</p>
     </div>
-    <FormAlert v-if="error" :message="error" class="mt-4" />
-  </div>
+    <FormAlert v-if="error" :message="error" class="mt-1" />
+    <template #actions><slot name="actions" /></template>
+  </SplitCard>
 </template>

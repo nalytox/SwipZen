@@ -2,11 +2,12 @@
 import type { ApplicationStatus } from '@swipzen/shared/common'
 import { computed } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
-import AppCard from '../../../components/ui/AppCard.vue'
 import EmptyState from '../../../components/ui/EmptyState.vue'
-import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
+import LinkButton from '../../../components/ui/LinkButton.vue'
+import PageHeader from '../../../components/ui/PageHeader.vue'
 import SampleNotice from '../../../components/ui/SampleNotice.vue'
-import StatusBadge from '../../../components/ui/StatusBadge.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
+import StatusLine from '../../../components/ui/StatusLine.vue'
 import { useToast } from '../../../composables/useToast'
 import { formatDay, formatPlace } from '../format'
 import { SAMPLE_APPLICANTS } from '../sample'
@@ -38,128 +39,135 @@ function formatPeriod(start: string, end: string | null) {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-    <h1 class="text-2xl font-bold text-ink">Detalle de postulación</h1>
-    <SampleNotice />
+  <div v-if="application" class="pb-8">
+    <p class="px-2 pt-6.5 pb-4.5 lg:px-0 lg:pb-7.5">
+      <RouterLink
+        :to="{ name: 'employer.applicants', params: { id: application.jobOffer.id } }"
+        class="link"
+      >
+        Volver a postulantes
+      </RouterLink>
+    </p>
+    <SampleNotice class="-mt-2 mb-4.5 lg:-mt-4.5 lg:mb-7.5" />
 
-    <AppCard v-if="application" class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
-      <section>
-        <div class="flex flex-wrap items-start gap-4 sm:gap-6">
-          <PaperEmblem :seed="name" kind="person" class="size-20 sm:size-28" />
-          <div class="max-w-full flex-1 basis-32">
-            <StatusBadge :status="application.status" audience="EMPLOYER" />
-            <h2 class="mt-1 text-xl font-bold text-ink">{{ name }}</h2>
-            <p v-if="application.candidate.profession" class="mt-1 text-sm text-ink">
-              {{ application.candidate.profession }}
-            </p>
-            <p class="text-sm text-ink-muted">
-              {{
-                formatPlace(
-                  application.candidate.city,
-                  application.candidate.region,
-                  application.candidate.country,
-                )
-              }}
-            </p>
-            <p v-if="application.candidate.areaOfInterest" class="text-sm text-ink-muted">
-              Área de interés: {{ application.candidate.areaOfInterest }}
-            </p>
-          </div>
-        </div>
-        <p v-if="application.candidate.bio" class="mt-5 max-w-prose text-base text-ink">
-          {{ application.candidate.bio }}
-        </p>
-        <p v-if="application.candidate.skills.length > 0" class="mt-3 text-sm text-ink">
-          <span class="text-ink-muted">Maneja</span> {{ application.candidate.skills.join(', ') }}.
-        </p>
-        <p class="mt-3 text-sm text-ink-muted">
-          Postuló a
-          <RouterLink
-            :to="{ name: 'employer.applicants', params: { id: application.jobOffer.id } }"
-            class="font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
-            >{{ application.jobOffer.title }}</RouterLink
+    <div class="lg:grid lg:grid-cols-[28.5rem_minmax(0,1fr)] lg:items-start lg:gap-20">
+      <div>
+        <SplitCard>
+          <p v-if="application.candidate.profession" class="font-semibold">
+            {{ application.candidate.profession }}
+          </p>
+          <h1
+            class="mt-3 mb-3.5 text-[length:min(2.625rem,(100cqw-3rem)/5)]/[0.98] font-bold tracking-[-0.027em]"
           >
-          el {{ formatDay(application.submittedAt) }}.
-        </p>
-        <AppButton
-          v-if="RESUME_STATUSES.includes(application.status)"
-          variant="secondary"
-          class="mt-5"
-          @click="show('Disponible pronto')"
-        >
-          Ver CV
-        </AppButton>
-      </section>
+            {{ name }}
+          </h1>
+          <p>
+            {{
+              formatPlace(
+                application.candidate.city,
+                application.candidate.region,
+                application.candidate.country,
+              )
+            }}
+          </p>
+          <p>
+            Postuló a {{ application.jobOffer.title }} el {{ formatDay(application.submittedAt) }}
+          </p>
+          <p v-if="RESUME_STATUSES.includes(application.status)" class="mt-5.5">
+            <AppButton variant="ghost" @click="show('Disponible pronto')">Ver su CV</AppButton>
+          </p>
+          <template v-if="application.status === 'PENDING'" #actions>
+            <AppButton variant="secondary" @click="show('Disponible pronto')">Rechazar</AppButton>
+            <AppButton @click="show('Disponible pronto')">Aceptar</AppButton>
+          </template>
+        </SplitCard>
+        <StatusLine
+          v-if="application.status !== 'PENDING'"
+          :status="application.status"
+          :name="name"
+          audience="EMPLOYER"
+          class="px-6 pt-4.5"
+        />
+      </div>
 
-      <section>
-        <h2 class="text-lg font-bold text-ink">Respuestas</h2>
-        <dl class="mt-3 flex flex-col gap-3 text-base text-ink">
-          <div
-            v-for="{ questionId, questionText, answer } in application.answers"
-            :key="questionId"
-            class="flex items-baseline justify-between gap-6"
-          >
-            <dt class="min-w-0">{{ questionText }}</dt>
-            <dd class="shrink-0 font-bold">{{ answer ? 'Sí' : 'No' }}</dd>
-          </div>
-        </dl>
-      </section>
+      <div class="flex flex-col gap-6.5 px-6 pt-6.5 *:flex *:flex-col *:gap-3 lg:px-0 lg:pt-6">
+        <section>
+          <h2 class="text-lg font-semibold">Lo que respondió</h2>
+          <dl class="flex flex-col gap-3">
+            <div
+              v-for="{ questionId, questionText, answer } in application.answers"
+              :key="questionId"
+              class="flex flex-wrap justify-between gap-x-7 gap-y-1"
+            >
+              <dt class="flex-1 basis-44">{{ questionText }}</dt>
+              <dd class="font-bold">{{ answer ? 'Sí' : 'No' }}</dd>
+            </div>
+          </dl>
+        </section>
 
-      <section>
-        <h2 class="text-lg font-bold text-ink">Carta de interés</h2>
-        <p
-          v-if="application.coverLetter"
-          class="mt-3 max-w-prose text-base whitespace-pre-line text-ink"
-        >
-          {{ application.coverLetter }}
-        </p>
-        <p v-else class="mt-2 text-sm text-ink-muted">No incluyó una carta.</p>
-      </section>
+        <section>
+          <h2 class="text-lg font-semibold">Su carta</h2>
+          <p v-if="application.coverLetter" class="max-w-prose leading-[1.55] whitespace-pre-line">
+            {{ application.coverLetter }}
+          </p>
+          <p v-else class="text-ink-muted">No incluyó una carta.</p>
+        </section>
 
-      <section>
-        <h2 class="text-lg font-bold text-ink">Experiencia</h2>
-        <ul v-if="application.candidate.experiences.length > 0" class="mt-3 flex flex-col gap-5">
-          <li v-for="experience in application.candidate.experiences" :key="experience.id">
-            <h3 class="font-semibold text-ink">{{ experience.position }}</h3>
-            <p class="text-sm text-ink-muted">
-              {{ experience.company }},
-              {{ formatPeriod(experience.startDate, experience.endDate) }}
-            </p>
-            <p v-if="experience.description" class="mt-1 max-w-prose text-base text-ink">
-              {{ experience.description }}
-            </p>
-          </li>
-        </ul>
-        <p v-else class="mt-2 text-sm text-ink-muted">No agregó experiencia.</p>
-      </section>
+        <section>
+          <h2 class="text-lg font-semibold">Su perfil</h2>
+          <p v-if="application.candidate.bio" class="max-w-prose leading-[1.55]">
+            {{ application.candidate.bio }}
+          </p>
+          <p v-if="application.candidate.skills.length > 0">
+            Maneja {{ application.candidate.skills.join(', ') }}.
+          </p>
+          <p v-if="application.candidate.areaOfInterest" class="text-ink-muted">
+            Área de interés: {{ application.candidate.areaOfInterest }}
+          </p>
+        </section>
 
-      <section>
-        <h2 class="text-lg font-bold text-ink">Formación</h2>
-        <ul v-if="application.candidate.educations.length > 0" class="mt-3 flex flex-col gap-5">
-          <li v-for="education in application.candidate.educations" :key="education.id">
-            <h3 class="font-semibold text-ink">{{ education.degree }}</h3>
-            <p v-if="education.field" class="text-sm text-ink">{{ education.field }}</p>
-            <p class="text-sm text-ink-muted">
-              {{ education.institution }},
-              {{ formatPeriod(education.startDate, education.endDate) }}
-            </p>
-          </li>
-        </ul>
-        <p v-else class="mt-2 text-sm text-ink-muted">No agregó formación.</p>
-      </section>
-    </AppCard>
+        <section>
+          <h2 class="text-lg font-semibold">Experiencia</h2>
+          <ul v-if="application.candidate.experiences.length > 0" class="flex flex-col gap-4.5">
+            <li v-for="experience in application.candidate.experiences" :key="experience.id">
+              <h3 class="font-sans font-semibold">{{ experience.position }}</h3>
+              <p class="text-sm text-ink-muted">
+                {{ experience.company }},
+                {{ formatPeriod(experience.startDate, experience.endDate) }}
+              </p>
+              <p v-if="experience.description" class="mt-1 max-w-prose leading-[1.55]">
+                {{ experience.description }}
+              </p>
+            </li>
+          </ul>
+          <p v-else class="text-ink-muted">No agregó experiencia.</p>
+        </section>
 
+        <section>
+          <h2 class="text-lg font-semibold">Formación</h2>
+          <ul v-if="application.candidate.educations.length > 0" class="flex flex-col gap-4.5">
+            <li v-for="education in application.candidate.educations" :key="education.id">
+              <h3 class="font-sans font-semibold">{{ education.degree }}</h3>
+              <p v-if="education.field">{{ education.field }}</p>
+              <p class="text-sm text-ink-muted">
+                {{ education.institution }},
+                {{ formatPeriod(education.startDate, education.endDate) }}
+              </p>
+            </li>
+          </ul>
+          <p v-else class="text-ink-muted">No agregó formación.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div v-else class="max-w-3xl pb-8">
+    <PageHeader title="Postulación" />
     <EmptyState
-      v-else
       title="No encontramos esta postulación"
       description="Puede que ya no exista o que el enlace esté mal."
     >
-      <RouterLink
-        :to="{ name: 'employer.home' }"
-        class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
-      >
-        Volver a mis ofertas
-      </RouterLink>
+      <LinkButton :to="{ name: 'employer.home' }">Volver a mis ofertas</LinkButton>
     </EmptyState>
   </div>
 </template>

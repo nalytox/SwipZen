@@ -105,7 +105,7 @@ describe('ficha de la empresa', () => {
   it('muestra los datos de la empresa y avisa que el contacto es privado', async () => {
     const { main, value } = await mountProfile()
 
-    expect(main.get('h1').text()).toBe('Perfil de empresa')
+    expect(main.get('h1').text()).toBe('Tu empresa')
     expect(main.get('h2').text()).toBe('Panadería Tres Hornos')
     expect(main.text()).toContain('San Fernando, Chile')
     expect(main.text()).toContain('Pan de masa madre para cafeterías y almacenes.')
@@ -173,6 +173,37 @@ describe('ficha de la empresa', () => {
     expect(getOwnProfile).toHaveBeenCalledTimes(2)
     expect(main.find('[role="alert"]').exists()).toBe(false)
     expect(main.get('h2').text()).toBe('Panadería Tres Hornos')
+  })
+})
+
+describe('Cerrar sesión', () => {
+  it('está junto al título mientras carga, con error y en la ficha', async () => {
+    const answer = deferred<EmployerProfile>()
+    vi.mocked(getOwnProfile).mockReturnValueOnce(answer.promise)
+    const { main, button } = await mountProfile()
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+
+    answer.reject(new ApiRequestError(0, 'INTERNAL', 'No pudimos conectar con el servidor.'))
+    await flushPromises()
+    expect(main.get('[role="alert"]').text()).toContain('Reintentar')
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+
+    await button('Reintentar').trigger('click')
+    await flushPromises()
+    expect(main.get('h2').text()).toBe('Panadería Tres Hornos')
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
+  })
+
+  it('está junto al título sin perfil y al editar', async () => {
+    vi.mocked(getOwnProfile).mockRejectedValueOnce(NO_PROFILE)
+    const empty = await mountProfile()
+    expect(empty.main.find('form').exists()).toBe(true)
+    expect(empty.main.get('header button').text()).toBe('Cerrar sesión')
+
+    const { main, edit } = await mountProfile()
+    await edit()
+    expect(main.find('form').exists()).toBe(true)
+    expect(main.get('header button').text()).toBe('Cerrar sesión')
   })
 })
 
@@ -424,11 +455,10 @@ describe('logo', () => {
     })
   }
 
-  it('sin logo muestra el emblema y ofrece subir uno', async () => {
+  it('sin logo no muestra ninguna imagen y ofrece subir uno', async () => {
     const { main, input, control } = await mountLogo()
 
     expect(main.find('img').exists()).toBe(false)
-    expect(main.find('svg[viewBox="0 0 100 100"]').exists()).toBe(true)
     expect(control()).toBe('Subir logo')
     expect(input.attributes('accept')).toBe('image/png,image/jpeg,image/webp')
   })
@@ -439,7 +469,6 @@ describe('logo', () => {
     const image = main.get('img')
     expect(image.attributes('src')).toMatch(new RegExp(`/api/v1/files/${LOGO_ID}$`))
     expect(image.attributes('alt')).toBe('Logo de Panadería Tres Hornos')
-    expect(main.find('svg[viewBox="0 0 100 100"]').exists()).toBe(false)
     expect(control()).toBe('Cambiar logo')
   })
 
