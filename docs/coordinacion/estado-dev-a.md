@@ -14,7 +14,7 @@ Etapa 1. E1.2 y sus correcciones están fusionadas y E1.3 está en revisión: es
 | -------------------- | ------------------------ | ------------------------ | ------ |
 | E1.2                 | Fusionada                | feat/e1.2-web-base       | #2     |
 | Correcciones de E1.2 | Fusionada                | chore/shared-ajustes-web | #5     |
-| E1.3                 | En revisión (PR abierto) | feat/e1.3-integracion    | #PRNUM |
+| E1.3                 | En revisión (PR abierto) | feat/e1.3-integracion    | #7 |
 | A2.1, A2.3           | Bloqueadas por E1.3      |                          |        |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
