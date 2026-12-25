@@ -12,7 +12,11 @@ export const EmployerProfileInputSchema = z.object({
     z
       .string()
       .trim()
-      .regex(/^\+?[\d\s()-]{8,20}$/, 'Escribe un teléfono válido, por ejemplo +56 9 1234 5678.'),
+      // El primer grupo exige al menos ocho dígitos: '--------' también calza con el resto.
+      .regex(
+        /^(?=(?:\D*\d){8})\+?[\d\s()-]{8,20}$/,
+        'Escribe un teléfono válido, por ejemplo +56 9 1234 5678.',
+      ),
   ),
   // optionalText descarta el carácter nulo, que z.url deja pasar en la ruta y Postgres no guarda.
   website: optionalText(300).pipe(

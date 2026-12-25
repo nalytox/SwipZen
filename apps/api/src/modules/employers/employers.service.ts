@@ -24,7 +24,7 @@ const ownFields = {
 
 export async function getOwnProfile(userId: string): Promise<EmployerProfile> {
   const profile = await prisma.employerProfile.findUnique({ where: { userId }, select: ownFields })
-  if (!profile) throw new AppError('NOT_FOUND')
+  if (!profile) throw new AppError('NOT_FOUND', { message: 'Completa el perfil de tu empresa.' })
   return profile
 }
 

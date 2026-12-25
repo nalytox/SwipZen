@@ -7,7 +7,7 @@ import { storage } from '../../src/storage'
 import { testApp } from '../helpers/app'
 import { loginAs } from '../helpers/auth'
 import { testPrisma } from '../helpers/db'
-import { sampleFile } from '../helpers/factories'
+import { createJobOffer, sampleFile } from '../helpers/factories'
 import { loginWithoutProfile, raceOnProfiles, type AuthHeaders } from './helpers'
 
 const MB = 1024 * 1024
@@ -90,23 +90,40 @@ describe('POST /employers/me/logo', () => {
     await expectOnlyCurrentLogo(userId)
   })
 
+  it('si el cambio falla en la base, el logo anterior se sigue viendo', async () => {
+    const { profileId, headers } = await loginAs('EMPLOYER')
+    const previous = (await sendLogo(headers)).body.logoFileId
+    // Un archivo que usa una oferta no se puede borrar: la transacción falla en su último paso.
+    const job = await createJobOffer(profileId)
+    await testPrisma.jobOffer.update({ where: { id: job.id }, data: { imageFileId: previous } })
+    expect((await sendLogo(headers)).status).toBe(500)
+    expect((await getFile(previous)).status).toBe(200)
+    const profile = await request(app).get(`/api/v1/employers/${profileId}`)
+    expect(profile.body.logoFileId).toBe(previous)
+  })
+
   it('si el archivo anterior no se puede borrar, da 200 igual y queda en el log', async () => {
     const { headers } = await loginAs('EMPLOYER')
-    await sendLogo(headers)
+    const previous = await sendLogo(headers)
+    const { storageKey } = await testPrisma.file.findUniqueOrThrow({
+      where: { id: previous.body.logoFileId },
+    })
     const failure = new Error('disco dañado')
     vi.spyOn(storage, 'delete').mockRejectedValue(failure)
     const error = vi.spyOn(logger, 'error')
     expect((await sendLogo(headers)).status).toBe(200)
-    expect(error.mock.calls).toEqual([
-      [expect.objectContaining({ err: failure }), expect.any(String)],
-    ])
+    // Sin la clave no habría cómo encontrar el archivo que sobra.
+    expect(error.mock.calls).toEqual([[{ err: failure, storageKey }, expect.any(String)]])
   })
 
   it('sin perfil da 404 y no guarda el archivo', async () => {
     const { userId, headers } = await loginWithoutProfile()
     const res = await sendLogo(headers)
     expect(res.status).toBe(404)
-    expect(res.body.error.code).toBe('NOT_FOUND')
+    expect(res.body.error).toEqual({
+      code: 'NOT_FOUND',
+      message: 'Completa el perfil de tu empresa.',
+    })
     expect(await testPrisma.file.count({ where: { ownerUserId: userId } })).toBe(0)
     expect(await newFiles()).toEqual([])
   })

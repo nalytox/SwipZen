@@ -146,6 +146,7 @@ describe('PUT /employers/me', () => {
     ['una descripción de 2001 caracteres', 'description', { description: 'a'.repeat(2001) }],
     ['un email de contacto inválido', 'contactEmail', { contactEmail: 'personas@' }],
     ['un teléfono con letras', 'phone', { phone: '9 0000 0000 anexo 2' }],
+    ['un teléfono sin dígitos', 'phone', { phone: '--------' }],
     ['un sitio web sin https://', 'website', { website: 'treshornos.example' }],
     ['un sitio web javascript:', 'website', { website: 'javascript:alert(1)' }],
     ['un sitio web data:', 'website', { website: 'data:text/html,<script>alert(1)</script>' }],
