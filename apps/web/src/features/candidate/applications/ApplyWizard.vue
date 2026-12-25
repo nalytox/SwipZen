@@ -55,6 +55,11 @@ async function goTo(index: number) {
   heading.value?.focus()
 }
 
+// The button stays in place between steps, so a double click would also confirm the next one.
+function ignoreDoubleClick(event: MouseEvent) {
+  if (event.detail > 1) event.preventDefault()
+}
+
 async function next() {
   if (step.value.id === 'questions' && questions.value.some((question) => question.isMissing)) {
     showMissing.value = true
@@ -191,7 +196,7 @@ async function next() {
         <AppButton v-if="stepIndex > 0" variant="secondary" @click="goTo(stepIndex - 1)">
           Anterior
         </AppButton>
-        <AppButton type="submit" class="ml-auto">
+        <AppButton type="submit" class="ml-auto" @click="ignoreDoubleClick">
           {{ isLastStep ? 'Confirmar postulación' : 'Siguiente' }}
         </AppButton>
       </div>

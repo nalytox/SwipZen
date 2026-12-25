@@ -51,6 +51,19 @@ describe('asistente de postulación', () => {
     expect(legends[1]).toContain('(opcional)')
   })
 
+  it('un doble clic avanza un solo paso', async () => {
+    const { wrapper, heading, answer } = mountWizard()
+    await answer(0, 'Sí')
+    const submit = wrapper.get<HTMLButtonElement>('button[type="submit"]').element
+
+    for (const detail of [1, 2]) {
+      submit.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }))
+      await nextTick()
+    }
+
+    expect(heading()).toBe('Paso 2 de 5: Revisa tus respuestas')
+  })
+
   it('no avanza sin responder las obligatorias y lleva el foco a la que falta', async () => {
     const { wrapper, heading, next, answer } = mountWizard()
 
