@@ -1,15 +1,7 @@
 <script setup lang="ts">
-import { useToast, type ToastKind } from '../../composables/useToast'
-import AppIcon from './AppIcon.vue'
-import type { IconName } from './icons'
+import { useToast } from '../../composables/useToast'
 
 const { toasts, dismiss } = useToast()
-
-const KIND_STYLES: Record<ToastKind, { icon: IconName; classes: string }> = {
-  info: { icon: 'alert', classes: 'bg-ink' },
-  success: { icon: 'check', classes: 'bg-ink' },
-  error: { icon: 'alert', classes: 'bg-reject' },
-}
 </script>
 
 <template>
@@ -20,18 +12,17 @@ const KIND_STYLES: Record<ToastKind, { icon: IconName; classes: string }> = {
     <div
       v-for="toast in toasts"
       :key="toast.id"
-      class="pointer-events-auto flex w-full max-w-sm items-start gap-3 px-4 py-3 text-white"
-      :class="KIND_STYLES[toast.kind].classes"
+      class="pointer-events-auto flex w-full max-w-sm flex-wrap items-baseline gap-x-4 gap-y-3.5 rounded-block px-6 py-4.5 text-white"
+      :class="toast.kind === 'error' ? 'bg-danger' : 'bg-ink'"
     >
-      <AppIcon :name="KIND_STYLES[toast.kind].icon" :size="20" class="mt-0.5 shrink-0" />
-      <p class="flex-1 text-sm font-semibold">{{ toast.message }}</p>
+      <p class="min-w-0 flex-1 basis-48 font-semibold">{{ toast.message }}</p>
       <button
         type="button"
-        class="-m-2 p-2 outline-white hover:bg-white/15"
+        class="link outline-white"
         aria-label="Cerrar aviso"
         @click="dismiss(toast.id)"
       >
-        <AppIcon name="close" :size="16" />
+        Cerrar
       </button>
     </div>
   </div>

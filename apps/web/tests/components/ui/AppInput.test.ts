@@ -27,6 +27,18 @@ describe('AppInput', () => {
     expect(wrapper.get('input').attributes('aria-invalid')).toBeUndefined()
   })
 
+  it('con error y ayuda, la descripción lee primero el error', () => {
+    const wrapper = mount(AppInput, {
+      props: { label: 'Clave', modelValue: '', error: 'Muy corta.', hint: 'Mínimo 8 caracteres.' },
+    })
+
+    const ids = wrapper.get('input').attributes('aria-describedby')!.split(' ')
+    expect(ids.map((id) => wrapper.get(`#${id}`).text())).toEqual([
+      'Muy corta.',
+      'Mínimo 8 caracteres.',
+    ])
+  })
+
   it('con type="number" emite texto, como dice su tipo', async () => {
     const wrapper = mount(AppInput, {
       props: { label: 'Sueldo', modelValue: '' },

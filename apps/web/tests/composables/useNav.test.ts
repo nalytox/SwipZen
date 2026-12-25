@@ -16,20 +16,20 @@ const routes: RouteRecordRaw[] = [
         path: 'perfil',
         name: 'candidate.profile',
         component: Empty,
-        meta: { nav: { label: 'Perfil', icon: 'user', order: 3 } },
+        meta: { nav: { label: 'Perfil', icon: 'profile', order: 3 } },
       },
       {
         path: '',
         name: 'candidate.home',
         component: Empty,
-        meta: { nav: { label: 'Inicio', icon: 'home', order: 1 } },
+        meta: { nav: { label: 'Inicio', icon: 'jobs', order: 1 } },
       },
       { path: 'oculta', name: 'candidate.hidden', component: Empty },
       {
         path: 'mazo',
         name: 'candidate.feed',
         component: Empty,
-        meta: { nav: { label: 'Mazo', icon: 'cards', order: 2 } },
+        meta: { nav: { label: 'Mazo', icon: 'explore', order: 2 } },
       },
     ],
   },
@@ -42,7 +42,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'employer.home',
         component: Empty,
-        meta: { nav: { label: 'Inicio', icon: 'home', order: 1 } },
+        meta: { nav: { label: 'Inicio', icon: 'jobs', order: 1 } },
       },
     ],
   },
@@ -66,13 +66,13 @@ function navFor(role: 'CANDIDATE' | 'EMPLOYER'): NavItem[] {
 describe('useNav', () => {
   it('devuelve las rutas del rol con nav, ordenadas por order', () => {
     expect(navFor('CANDIDATE')).toEqual([
-      { name: 'candidate.home', label: 'Inicio', icon: 'home' },
-      { name: 'candidate.feed', label: 'Mazo', icon: 'cards' },
-      { name: 'candidate.profile', label: 'Perfil', icon: 'user' },
+      { name: 'candidate.home', label: 'Inicio', icon: 'jobs' },
+      { name: 'candidate.feed', label: 'Mazo', icon: 'explore' },
+      { name: 'candidate.profile', label: 'Perfil', icon: 'profile' },
     ])
   })
 
   it('no mezcla las rutas del otro rol', () => {
-    expect(navFor('EMPLOYER')).toEqual([{ name: 'employer.home', label: 'Inicio', icon: 'home' }])
+    expect(navFor('EMPLOYER')).toEqual([{ name: 'employer.home', label: 'Inicio', icon: 'jobs' }])
   })
 })

@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import KiteFigure from './KiteFigure.vue'
+import SplitCard from './SplitCard.vue'
 
 defineProps<{ title: string; description?: string }>()
 </script>
 
 <template>
-  <div class="flex items-start justify-between gap-6 py-8">
-    <div>
-      <h2 class="text-xl font-bold text-ink">{{ title }}</h2>
-      <p v-if="description" class="mt-2 max-w-xs text-sm text-ink-muted">{{ description }}</p>
-      <div v-if="$slots.default" class="mt-5">
-        <slot />
-      </div>
-    </div>
-    <slot name="icon">
-      <KiteFigure />
-    </slot>
-  </div>
+  <SplitCard tone="soft">
+    <!-- On a narrow screen or with a large text, only as big as "encontramos" fits, the longest word
+         of these titles. -->
+    <h2 class="text-3xl text-[length:min(var(--text-3xl),(100cqw-3rem)/6.2)] font-bold">
+      {{ title }}
+    </h2>
+    <p v-if="description" class="mt-3.5">{{ description }}</p>
+    <template v-if="$slots.default" #actions><slot /></template>
+  </SplitCard>
 </template>
