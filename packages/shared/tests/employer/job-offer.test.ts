@@ -6,7 +6,7 @@ const required = {
   location: 'Rancagua',
   modality: 'HYBRID',
   contractType: 'Indefinido',
-  category: 'Tecnología',
+  category: 'Tecnología y datos',
   summary: 'Vas a ordenar los datos de ventas.',
   sectionExperience: 'Un año con SQL.',
   sectionProfile: 'Explicas lo técnico en simple.',
@@ -38,12 +38,20 @@ describe('JobOfferInputSchema', () => {
     expect(issuesOf({ modality })).toEqual([{ path: 'modality', message: 'Elige una modalidad.' }])
   })
 
+  it.each([undefined, '', 'Tecnología', 'tecnología y datos'])(
+    'con la categoría en %j pide elegir una de la lista (D-025)',
+    (category) => {
+      expect(issuesOf({ category })).toEqual([
+        { path: 'category', message: 'Elige una categoría de la lista.' },
+      ])
+    },
+  )
+
   it.each([
     ['title', 120],
     ['companyName', 120],
     ['location', 120],
     ['contractType', 60],
-    ['category', 60],
     ['summary', 300],
     ['sectionExperience', 3000],
     ['sectionProfile', 3000],

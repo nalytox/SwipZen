@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { JobOfferPublicSchema, JobStatusSchema, MODALITIES } from '../common'
+import { JobCategorySchema, JobOfferPublicSchema, JobStatusSchema, MODALITIES } from '../common'
 import { optional, optionalText, requiredText } from './fields'
 
 const salary = optional(
@@ -25,7 +25,7 @@ export const JobOfferInputSchema = z
     location: requiredText(120),
     modality: z.enum(MODALITIES, 'Elige una modalidad.'),
     contractType: requiredText(60),
-    category: requiredText(60),
+    category: JobCategorySchema,
     salaryMin: salary,
     salaryMax: salary,
     salaryCurrency: currency,

@@ -13,7 +13,8 @@ Todas exigen `Authorization: Bearer <accessToken>` de una cuenta EMPLOYER. Una e
 | `title`, `location` | Sí | Hasta 120 caracteres |
 | `companyName` | No | Hasta 120 caracteres. Si falta, toma el nombre del perfil de la empresa |
 | `modality` | Sí | `ONSITE`, `HYBRID` o `REMOTE` |
-| `contractType`, `category` | Sí | Hasta 60 caracteres |
+| `contractType` | Sí | Hasta 60 caracteres |
+| `category` | Sí | Una de `JOB_CATEGORIES`, en `@swipzen/shared/common` (D-025) |
 | `salaryMin`, `salaryMax` | No | Enteros de 1 a 1.000.000.000. Puede venir uno solo; si vienen los dos, el mínimo no supera al máximo |
 | `salaryCurrency` | Si hay sueldo | Código de tres letras, por ejemplo `CLP` |
 | `summary` | Sí | Hasta 300 caracteres |
@@ -59,7 +60,7 @@ Content-Type: application/json
   "location": "Rancagua",
   "modality": "HYBRID",
   "contractType": "Indefinido",
-  "category": "Tecnología",
+  "category": "Tecnología y datos",
   "salaryMin": 1200000,
   "salaryMax": 1500000,
   "salaryCurrency": "CLP",
@@ -81,7 +82,7 @@ HTTP/1.1 201 Created
   "location": "Rancagua",
   "modality": "HYBRID",
   "contractType": "Indefinido",
-  "category": "Tecnología",
+  "category": "Tecnología y datos",
   "salaryMin": 1200000,
   "salaryMax": 1500000,
   "salaryCurrency": "CLP",
@@ -131,7 +132,7 @@ Content-Type: application/json
   "location": "Rancagua",
   "modality": "REMOTE",
   "contractType": "Indefinido",
-  "category": "Tecnología",
+  "category": "Tecnología y datos",
   "summary": "Vas a ordenar los datos de reservas.",
   "sectionExperience": "No pedimos experiencia previa.",
   "sectionProfile": "Explicas lo técnico en simple.",
