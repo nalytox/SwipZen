@@ -6,7 +6,7 @@ Estilo aprobado por Arnaldo el 25 de diciembre de 2026 (D-027). Reemplaza al de 
 - `logo/` y `fuentes/` son los archivos definitivos. `img/` son imágenes de ejemplo: dos dibujos propios y una foto CC0 de Rachel Michetti.
 - Para tocarlo funcionando: https://claude.ai/artifact/9NTbNWkWBzDXTmMM9cESUs
 
-El producto se llama **SwipeZen**, con e. El repo y los paquetes siguen siendo `SwipZen` y `@swipzen/*`.
+El producto y el repo se llaman **SwipeZen**, con e. Los paquetes siguen siendo `@swipzen/*`.
 
 ## La idea
 
@@ -142,21 +142,9 @@ Se abren con el enlace "Filtros", a la derecha del título. Si hay filtros puest
 
 "Volver a empezar", al final del recorrido, es solo de la demostración: en la app una oferta ya deslizada no vuelve.
 
-### Qué se puede filtrar hoy
+### Con qué dato se filtra
 
-| Filtro | Dato | Hoy |
-|---|---|---|
-| Modalidad | `modality` | Sí, aceptando varios valores |
-| Área | `category` (D-025) | Sí |
-| Sueldo desde y moneda | `salaryMin`, `salaryMax`, `salaryCurrency` | Sí |
-| Con sueldo publicado | `salaryMin` o `salaryMax` | Sí |
-| Publicada | `publishedAt` | Sí |
-| Distancia | Ubicación de la oferta y del candidato | Falta: hoy son texto libre |
-| Contrato | `contractType` | Falta: hoy es texto libre |
-| Jornada, experiencia, estudios, idioma, inclusión | | Falta el campo |
-| Ocultar mi empresa actual | | Falta relacionar la empresa |
-
-La imagen de la empresa también necesita campos nuevos. Todo lo que falta entra con PR `chore(shared)`, porque cambia el schema y las vistas de C-03. Mientras no esté, la app no lo muestra: un filtro que no filtra confunde.
+Está en C-09 (`docs/coordinacion/CONTRATOS.md`), que llega con el #18 junto con los campos que faltaban para los filtros y para la imagen de la empresa (D-028). Mientras un filtro no filtre de verdad, la app no lo muestra.
 
 ## Palabras
 

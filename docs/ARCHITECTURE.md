@@ -1,6 +1,6 @@
 # Arquitectura
 
-SwipZen es un portal de empleo con Match estilo swipe: una web Vue que también se empaqueta como app con Capacitor, una API Express y una base PostgreSQL. El detalle funcional está en [PROPUESTA_TECNICA.md](PROPUESTA_TECNICA.md); los ajustes, en [coordinacion/DECISIONES.md](coordinacion/DECISIONES.md).
+SwipeZen es un portal de empleo con Match estilo swipe: una web Vue que también se empaqueta como app con Capacitor, una API Express y una base PostgreSQL. El detalle funcional está en [PROPUESTA_TECNICA.md](PROPUESTA_TECNICA.md); los ajustes, en [coordinacion/DECISIONES.md](coordinacion/DECISIONES.md).
 
 ```text
 [apps/web: Vue 3] ── navegador ──────┐

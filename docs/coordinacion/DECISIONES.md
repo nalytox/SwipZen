@@ -177,7 +177,7 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 
 ### D-027 · Diseño "Dos mitades" y nombre SwipeZen
 - **Fecha:** 2026-12-25 · **Origen:** mockups aprobados por Arnaldo. Reemplaza a D-026.
-- **Decisión:** la interfaz sigue `docs/diseno/DISENO.md`, que trae las reglas, las medidas y cada pantalla. Vale para los dos carriles. El producto se llama **SwipeZen**, con e; el repo y los paquetes siguen siendo `SwipZen` y `@swipzen/*`.
+- **Decisión:** la interfaz sigue `docs/diseno/DISENO.md`, que trae las reglas, las medidas y cada pantalla. Vale para los dos carriles. El producto y el repo se llaman **SwipeZen**, con e; los paquetes siguen siendo `@swipzen/*`.
 - **Qué cambia en el uso:**
   - "Explorar" en vez de "Mazo", en el menú y en los textos.
   - Al decir que sí, la tarjeta avanza hasta que su medio círculo calza con el del botón, y recién ahí sale. La decisión se guarda al soltar, no al terminar la animación.

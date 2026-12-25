@@ -1,4 +1,4 @@
-# SwipZen
+# SwipeZen
 
 Portal de empleo con Match estilo swipe. Monorepo TypeScript: `apps/api` (Express 5, Prisma 7, PostgreSQL), `apps/web` (Vue 3, Vite, Pinia, Tailwind, Capacitor) y `packages/shared` (Zod).
 
