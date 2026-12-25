@@ -40,7 +40,7 @@ export const candidateRoutes: RouteRecordRaw[] = [
         path: 'matches',
         name: 'candidate.matches',
         component: () => import('../features/candidate/matches/MatchesView.vue'),
-        meta: { nav: { label: 'Matches', icon: 'heart', order: 3 } },
+        meta: { nav: { label: 'Matches', icon: 'match', order: 3 } },
       },
       {
         path: 'perfil',

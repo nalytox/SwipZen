@@ -33,7 +33,7 @@ export const employerRoutes: RouteRecordRaw[] = [
         path: 'matches',
         name: 'employer.matches',
         component: () => import('../features/employer/matches/MatchesView.vue'),
-        meta: { nav: { label: 'Matches', icon: 'heart', order: 1 } },
+        meta: { nav: { label: 'Matches', icon: 'match', order: 1 } },
       },
       {
         path: 'perfil',
