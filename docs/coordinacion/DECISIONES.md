@@ -159,3 +159,9 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Un uso legítimo también cierra la sesión si el token anterior llega a la API más de 10 segundos después del cambio. Pasa al cerrar la pestaña mientras carga y volver más tarde, o con una petición atascada en una red muy lenta, y saca también a la pestaña que ya tenía el nuevo.
   - Los 10 segundos se miden con `updated_at` de `refresh_tokens`. Si otra función escribe en esa tabla, los alarga.
   - Cada token nuevo se calcula con `JWT_ACCESS_SECRET`. Si esa clave se filtra, además de cambiarla hay que cerrar todas las sesiones.
+
+### D-025 · Lista fija de categorías
+- **Fecha:** 2026-12-25 · **Origen:** propuesta de Claude, aprobada por Arnaldo.
+- **Decisión:** la categoría de una oferta y el área de interés de un candidato se eligen de una misma lista, `JOB_CATEGORIES`: Administración y finanzas, Agricultura y agroindustria, Atención al cliente, Comercio y ventas, Construcción, Diseño y marketing, Educación, Gastronomía y turismo, Logística y transporte, Operaciones y producción, Salud, Tecnología y datos, y Otra. En la base se guarda el texto, en las columnas que ya existen, así que no hay migración.
+- **Motivo:** el mazo filtra por categoría (A2.3) y con texto libre cada forma de escribirla queda como una distinta. Ya pasaba entre los dos carriles: "Atención a clientes" en el seed y "Atención al cliente" en los datos de ejemplo de la web.
+- **Límites:** agregar una categoría es sumar una línea, pero cambiarle el nombre a una exige actualizar también las filas guardadas. El seed no pisa lo que ya existe: una base local creada antes conserva las categorías antiguas hasta correr `npm run db:reset`.

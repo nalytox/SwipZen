@@ -44,7 +44,7 @@ export async function createJobOffer(employerId: string) {
       location: 'Santiago',
       modality: 'REMOTE',
       contractType: 'Indefinido',
-      category: 'Tecnología',
+      category: 'Tecnología y datos',
       summary: 'Resumen',
       sectionExperience: 'Experiencia',
       sectionProfile: 'Perfil',

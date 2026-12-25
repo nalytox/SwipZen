@@ -4,6 +4,7 @@ import {
   type ApplicationStatus,
   AuthResponseSchema,
   isProfileComplete,
+  JOB_CATEGORIES,
   type ReviewDecision,
   type Role,
 } from '@swipzen/shared/common'
@@ -73,6 +74,19 @@ describe('seedDemo', () => {
       ]).toContainEqual(questions.map(({ position }) => position))
       expect(questions.map(({ isRequired }) => isRequired)).toContain(false)
     }
+  })
+
+  it('las ofertas y las áreas de interés usan categorías de la lista (D-025)', async () => {
+    const jobs = await testPrisma.jobOffer.findMany({ select: { category: true } })
+    const candidates = await testPrisma.candidateProfile.findMany({
+      select: { areaOfInterest: true },
+    })
+    const used = [
+      ...jobs.map(({ category }) => category),
+      ...candidates.map(({ areaOfInterest }) => areaOfInterest),
+    ]
+    expect(used).toHaveLength(9)
+    for (const category of used) expect(JOB_CATEGORIES).toContain(category)
   })
 
   it('solo empresa2 no tiene email de contacto', async () => {

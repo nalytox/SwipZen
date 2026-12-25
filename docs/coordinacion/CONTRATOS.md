@@ -98,6 +98,8 @@ En `ApplicationForEmployer`, `answer` es booleano (preguntas Sí/No, como `appli
 
 `JobOfferCard.publishedAt` es nulo en una oferta que nunca se publicó (`DRAFT`); el mazo solo muestra ofertas `ACTIVE`, que siempre tienen fecha.
 
+`category` en una oferta y `areaOfInterest` en un candidato toman un valor de `JOB_CATEGORIES` (`packages/shared/src/common/enums.ts`, D-025). Lo que entra se valida con `JobCategorySchema`: el formulario de oferta, el filtro del mazo y el perfil del candidato. Las vistas los devuelven como texto.
+
 En `MatchDetail`, el contacto del empleador es `contact_email` y `phone` de su perfil de empresa; el del candidato es el email de su cuenta y el `phone` de su perfil. Si la empresa no tiene `contact_email`, `email` va en null: nunca se revela el email de la cuenta del empleador (D-020).
 
 ---
