@@ -22,7 +22,7 @@ describe('EmployerProfileInputSchema', () => {
     expect(accepts('website', `${url}a`)).toBe(false)
   })
 
-  it.each(['+56 9 0000 0000', '(72) 200 0000', '+1 (555) 010-0199', '90000000'])(
+  it.each(['+56 9 0000 0000', '(72) 200 0000', '+1 (555) 010-0199 000', '90000000'])(
     'acepta el teléfono %s',
     (phone) => {
       expect(accepts('phone', phone)).toBe(true)
@@ -33,7 +33,7 @@ describe('EmployerProfileInputSchema', () => {
     '--------',
     '((((((((',
     '9000000',
-    '9 000 (00) -',
+    '9 000 000 -',
     '+56 9 0000 0000 000000',
     '56+900000000',
   ])('rechaza el teléfono %s', (phone) => {
