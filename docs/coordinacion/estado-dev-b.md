@@ -2,11 +2,11 @@
 
 Dueño: Arnaldo González (@nalytox). Solo el orquestador de B edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, al abrir los PR de las API de B2.1 y B2.2.
+**Última actualización:** 2026-12-25, al abrir los PR de los datos para filtros e imagen y del diseño nuevo.
 
 ## Etapa actual
 
-Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un PR cada una; sus pantallas esperan a E1.3 y van en otro. Sigue la API de B2.3, que depende de B2.2.
+Etapa 2. Las API de B2.1 y B2.2 están fusionadas. Van primero dos `chore(shared)`: el diseño "Dos mitades" (D-027) y los datos para los filtros y la imagen de la empresa (D-028). Cuando entren, la pantalla de B2.1 (#12) se adapta al diseño nuevo y suma la imagen. Después siguen el formulario de B2.2 y B2.3.
 
 ## Tarjetas
 
@@ -14,14 +14,20 @@ Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un 
 |---|---|---|---|
 | E1.0 | Fusionada | feat/e1.0-monorepo | [#1](https://github.com/nalytox/SwipZen/pull/1) |
 | E1.1 | Fusionada | feat/e1.1-api-base | [#4](https://github.com/nalytox/SwipZen/pull/4) |
-| D-024, refresh token repetido (`chore(shared)`) | Fusionada | chore/shared-deteccion-refresh | [#6](https://github.com/nalytox/SwipZen/pull/6) |
-| B2.1 | API en revisión (PR abierto). Pantalla bloqueada por E1.3 | feat/b2.1-api-perfil-empresa | [#8](https://github.com/nalytox/SwipZen/pull/8) |
-| B2.2 | API en revisión (PR abierto). Formulario bloqueado por E1.3 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
-| B2.3 | Bloqueada por B2.2 (API) y E1.3 (panel) | | |
+| B2.1 | API fusionada. Pantalla en revisión (PR abierto), con el diseño anterior: espera a D-027 y D-028 | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#12](https://github.com/nalytox/SwipZen/pull/12) |
+| B2.2 | API fusionada. Formulario bloqueado por D-027 y D-028 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
+| B2.3 | Bloqueada por el formulario de B2.2 | | |
 
-Fuera de tarjeta: el `chore(shared)` del email en un Match (D-020) está fusionado ([#3](https://github.com/nalytox/SwipZen/pull/3)).
+Fuera de tarjeta, cada uno en su `chore(shared)`:
 
-La identidad visual (D-026) va en otro `chore(shared)`, en revisión ([#11](https://github.com/nalytox/SwipZen/pull/11)). Toca pantallas del carril A.
+| Qué | Estado | PR |
+|---|---|---|
+| Email en un Match (D-020) | Fusionado | [#3](https://github.com/nalytox/SwipZen/pull/3) |
+| Refresh token repetido (D-024) | Fusionado | [#6](https://github.com/nalytox/SwipZen/pull/6) |
+| Lista fija de categorías (D-025) | Fusionado | [#10](https://github.com/nalytox/SwipZen/pull/10) |
+| Identidad visual (D-026) | Fusionado. La reemplaza D-027 | [#11](https://github.com/nalytox/SwipZen/pull/11) |
+| Datos para filtros e imagen de la empresa (D-028) | En revisión (PR abierto) | @CAMPOS@ |
+| Diseño "Dos mitades" (D-027) | En revisión (PR abierto). Toca pantallas del carril A | @DISENO@ |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
@@ -31,9 +37,9 @@ Ninguno.
 
 ## Solicitudes al carril A
 
-- Revisar y aprobar los PR de las API de B2.1 y B2.2, en ese orden. No tocan zonas comunes ni contratos.
+- Revisar y aprobar los `chore(shared)` de D-027 y D-028. No dependen uno del otro.
+- En A2.3, los filtros se responden con C-09, que dice con qué dato y qué regla va cada uno. Para la distancia falta que el candidato elija su comuna, en su perfil o en el mismo filtro: la columna y la lista ya existen.
 - En A2.3 (deslizar) y A3.1 (postular), leer la oferta con `SELECT ... FOR SHARE` dentro de la transacción que inserta. Sin ese bloqueo, si la empresa la borra en ese instante, el insert falla por la clave foránea y la API responde 500; si la pausa o la cierra, la postulación queda en una oferta que ya no está abierta (comprobado en B2.2).
-- En A2.1, si se valida el teléfono, usar la misma regla que `EmployerProfileInputSchema` (B2.1). Para compartirla hay que moverla a `common`.
 
 ## Respuesta a los pedidos de A para E1.1
 
@@ -47,10 +53,11 @@ Los seis quedaron como los pediste. Están en C-05, C-06 y `docs/api/auth.md`. L
 
 ## Decisiones pendientes
 
-- **Categorías de las ofertas.** `category` es texto libre, y A2.3 filtra el mazo por ese campo: "Tecnología", "tecnología" y "Tecnologia" quedan como tres categorías distintas. Propuesta: una lista fija en `common`, con un `chore(shared)`. Hay que decidirla antes de A2.3 y del formulario de B2.2.
+- **Contacto de la empresa.** Hoy una empresa puede guardar su perfil sin correo ni teléfono, y quien haga Match con ella no tendría cómo escribirle. La pantalla lo avisa, pero no lo impide. Lo decide Arnaldo.
 
 ## Notas
 
+- El pedido de A de mover `employer/fields.ts` y la regla del teléfono a `common` queda para un `chore(shared)` después del #12, que también usa ese archivo.
 - Para B2.3: al eliminar una oferta hay que borrar también su imagen, porque `JOB_IMAGE` es pública. El logo de B2.1 ya borra el anterior al reemplazarlo.
 - Propuesta de `chore(shared)`, de lo que apareció en B2.1: un nombre de archivo con un carácter nulo da 500 en cualquier subida; un email inválido responde "Inválido dirección de correo electrónico" (texto de Zod); las subidas no tienen límite por cuenta; y las imágenes públicas conservan sus metadatos (una foto de celular puede traer la ubicación) y no tienen tope de píxeles.
 - Propuesta de `chore(shared)`: índice único en `token_hash` de `password_reset_tokens` y borrar las filas vencidas de las dos tablas de tokens. Con pocos usuarios no se nota. El refresh ya busca por clave primaria (D-024).
