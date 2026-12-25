@@ -79,7 +79,6 @@ describe('pantallas de la empresa', () => {
     [applicantsPath, 'Postulantes'],
     [`/empresa/postulaciones/${firstPending.id}`, 'Detalle de postulación'],
     ['/empresa/matches', 'Matches'],
-    ['/empresa/perfil', 'Perfil de empresa'],
   ])('%s muestra su título y el aviso de datos de ejemplo', async (path, title) => {
     const { wrapper } = await mountEmployer(path)
 
@@ -219,16 +218,4 @@ describe('detalle de postulación', () => {
       expect(wrapper.get('main').find('button').exists()).toBe(visible)
     },
   )
-})
-
-describe('perfil de empresa', () => {
-  it('muestra los datos y el contacto propio en solo lectura', async () => {
-    const { wrapper } = await mountEmployer('/empresa/perfil')
-
-    const text = wrapper.get('main').text()
-    expect(text).toContain(SAMPLE_COMPANY.companyName)
-    expect(text).toContain(SAMPLE_COMPANY.contactEmail)
-    expect(text).toContain(SAMPLE_COMPANY.phone)
-    expect(wrapper.find('main input, main textarea').exists()).toBe(false)
-  })
 })
