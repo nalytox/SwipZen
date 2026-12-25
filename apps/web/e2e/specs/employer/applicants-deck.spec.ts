@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { loginAs, menu, SEED_EMPLOYER } from '../../support/auth'
+import { setTextSize } from '../../support/textSize'
 
 async function openDeck(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height })
@@ -26,24 +27,47 @@ test('en un celular chico los botones del mazo quedan sobre el menú, sin bajar 
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
 })
 
-test('al avanzar con Tab, el foco no queda debajo de los botones', async ({ page }) => {
+for (const [percent, width, height] of [
+  [100, 360, 640],
+  [150, 375, 667],
+  [200, 320, 568],
+] as const) {
+  test(`con la letra al ${percent} %, la tarjeta no se corta y Tab no deja nada debajo de una barra`, async ({
+    page,
+  }) => {
+    await setTextSize(page, percent)
+    await openDeck(page, width, height)
+
+    const card = page.locator('[data-swipe-card] article')
+    const right = await card.evaluate((el) => el.getBoundingClientRect().left + el.scrollWidth)
+    expect(right).toBeLessThanOrEqual(width)
+
+    await page.locator('[data-swipe-card]').focus()
+    for (const stop of ['Ver detalle', 'Rechazar', 'Aceptar', 'Ofertas']) {
+      await page.keyboard.press('Tab')
+      const { text, covered } = await page.evaluate(() => {
+        const el = document.activeElement!
+        const { left, right, top, bottom } = el.getBoundingClientRect()
+        const middle = (left + right) / 2
+        const covered = [top + 2, bottom - 2].some(
+          (y) => !el.contains(document.elementFromPoint(middle, y)),
+        )
+        return { text: el.textContent!.trim(), covered }
+      })
+      expect(text).toBe(stop)
+      expect(covered, stop).toBe(false)
+    }
+  })
+}
+
+test('al enfocar un botón que ya está fijo la página no se mueve', async ({ page }) => {
   await openDeck(page, 360, 640)
+  await page.evaluate(() => window.scrollTo(0, 40))
+  const scrollY = () => page.evaluate(() => window.scrollY)
+  expect(await scrollY()).toBe(40)
 
-  await page.locator('[data-swipe-card]').focus()
-  await page.keyboard.press('Tab')
-
-  const link = page.getByRole('link', { name: 'Ver detalle' })
-  await expect(link).toBeFocused()
-  const focused = (await link.boundingBox())!
-  const button = (await page.getByRole('button', { name: 'Rechazar' }).boundingBox())!
-  expect(focused.y + focused.height).toBeLessThanOrEqual(button.y)
-})
-
-test('con la letra al doble, la tarjeta no se corta', async ({ page }) => {
-  await openDeck(page, 375, 812)
-  await page.addStyleTag({ content: 'html { font-size: 200% }' })
-
-  const card = page.locator('[data-swipe-card] article')
-  const right = await card.evaluate((el) => el.getBoundingClientRect().left + el.scrollWidth)
-  expect(right).toBeLessThanOrEqual(375)
+  for (const name of ['Cerrar sesión', 'Aceptar']) {
+    await page.getByRole('button', { name }).focus()
+    expect(await scrollY(), name).toBe(40)
+  }
 })

@@ -148,10 +148,10 @@ defineExpose({
         }}».
       </p>
 
-      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. Not in a
-           very low window (a lot of zoom), where it would leave no room to read the card. -->
+      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. Its
+           background only shows then, as an edge between the buttons and the card. -->
       <div
-        class="bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mt-1 grid grid-cols-2 max-md:[@media(min-height:30rem)]:sticky"
+        class="bottom-menu z-10 bg-surface pt-1 grid grid-cols-2 max-md:tall:sticky *:scroll-mb-menu"
       >
         <button
           type="button"

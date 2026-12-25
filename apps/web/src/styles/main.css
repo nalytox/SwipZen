@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/encode-sans/standard.css';
 
+/* A window with room for the fixed bars. Without it (a phone on its side, a lot of zoom) they would
+   leave nowhere to read. */
+@custom-variant tall (@media (min-height: 30rem));
+
 @theme {
   --font-sans: 'Encode Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -44,6 +48,9 @@
   --color-reject-soft: #fbe3e6;
   --color-warning: #785000;
   --color-warning-soft: #fbefc9;
+
+  /* Height of the mobile menu, which is always on screen. */
+  --spacing-menu: calc(4rem + env(safe-area-inset-bottom));
 
   /* Cut paper: straight corners, and depth comes from layers instead of shadows. */
   --radius-*: initial;
@@ -89,8 +96,6 @@
     accent-color: var(--color-brand-700);
     scrollbar-color: var(--color-brand-400) transparent;
     -webkit-tap-highlight-color: transparent;
-    /* Room for the bars that stay on screen, so what gets the focus never lands under them. */
-    scroll-padding: 4rem 0 calc(8rem + env(safe-area-inset-bottom));
   }
 
   h1,
@@ -106,6 +111,12 @@
 
   a {
     text-underline-offset: 0.25em;
+  }
+
+  /* What gets the focus scrolls to a place that no fixed bar covers. Not with scroll-padding on html,
+     because the page would also move when the focus reaches the bars themselves. */
+  main :is(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin: 4rem 0 calc(var(--spacing-menu) + 4rem);
   }
 
   ::selection {
