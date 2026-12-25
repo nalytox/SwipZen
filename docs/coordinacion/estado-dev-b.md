@@ -6,7 +6,7 @@ Dueño: Arnaldo González (@nalytox). Solo el orquestador de B edita este archiv
 
 ## Etapa actual
 
-Etapa 2. Las API de B2.1 y B2.2 están fusionadas. Van primero dos `chore(shared)`: el diseño "Dos mitades" (D-027) y los datos para los filtros y la imagen de la empresa (D-028). Cuando entren, la pantalla de B2.1 (#12) se adapta al diseño nuevo y suma la imagen. Después siguen el formulario de B2.2 y B2.3.
+Etapa 2. Las API de B2.1 y B2.2 están fusionadas. Van primero dos `chore(shared)`: el diseño "Dos mitades" (D-027) y los datos para los filtros y la imagen de la empresa (D-028). La pantalla de B2.1 (#12) se fusiona como está y pasa al diseño nuevo dentro del #17. Después siguen la imagen de la empresa en B2.1, el formulario de B2.2 y B2.3.
 
 ## Tarjetas
 
@@ -14,7 +14,7 @@ Etapa 2. Las API de B2.1 y B2.2 están fusionadas. Van primero dos `chore(shared
 |---|---|---|---|
 | E1.0 | Fusionada | feat/e1.0-monorepo | [#1](https://github.com/nalytox/SwipZen/pull/1) |
 | E1.1 | Fusionada | feat/e1.1-api-base | [#4](https://github.com/nalytox/SwipZen/pull/4) |
-| B2.1 | API fusionada. Pantalla en revisión (PR abierto), con el diseño anterior: espera a D-027 y D-028 | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#12](https://github.com/nalytox/SwipZen/pull/12) |
+| B2.1 | API fusionada. Pantalla en revisión (PR abierto). Falta la imagen de la empresa, que espera a D-028 | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#12](https://github.com/nalytox/SwipZen/pull/12) |
 | B2.2 | API fusionada. Formulario bloqueado por D-027 y D-028 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
 | B2.3 | Bloqueada por el formulario de B2.2 | | |
 
@@ -26,8 +26,8 @@ Fuera de tarjeta, cada uno en su `chore(shared)`:
 | Refresh token repetido (D-024) | Fusionado | [#6](https://github.com/nalytox/SwipZen/pull/6) |
 | Lista fija de categorías (D-025) | Fusionado | [#10](https://github.com/nalytox/SwipZen/pull/10) |
 | Identidad visual (D-026) | Fusionado. La reemplaza D-027 | [#11](https://github.com/nalytox/SwipZen/pull/11) |
-| Datos para filtros e imagen de la empresa (D-028) | En revisión (PR abierto) | @CAMPOS@ |
-| Diseño "Dos mitades" (D-027) | En revisión (PR abierto). Toca pantallas del carril A | @DISENO@ |
+| Datos para filtros e imagen de la empresa (D-028) | En revisión (PR abierto) | [#18](https://github.com/nalytox/SwipeZen/pull/18) |
+| Diseño "Dos mitades" (D-027) | En revisión (PR abierto). Toca pantallas del carril A | [#17](https://github.com/nalytox/SwipeZen/pull/17) |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
@@ -39,7 +39,7 @@ Ninguno.
 
 - Revisar y aprobar los `chore(shared)` de D-027 y D-028. No dependen uno del otro.
 - En A2.3, los filtros se responden con C-09, que dice con qué dato y qué regla va cada uno. Para la distancia falta que el candidato elija su comuna, en su perfil o en el mismo filtro: la columna y la lista ya existen.
-- En A2.3 (deslizar) y A3.1 (postular), leer la oferta con `SELECT ... FOR SHARE` dentro de la transacción que inserta. Sin ese bloqueo, si la empresa la borra en ese instante, el insert falla por la clave foránea y la API responde 500; si la pausa o la cierra, la postulación queda en una oferta que ya no está abierta (comprobado en B2.2).
+- En A3.1 (postular), leer la oferta con `SELECT ... FOR SHARE` dentro de la transacción que inserta, como ya lo hace el swipe del #15. Sin ese bloqueo, si la empresa la borra en ese instante, el insert falla por la clave foránea y la API responde 500; si la pausa o la cierra, la postulación queda en una oferta que ya no está abierta (comprobado en B2.2).
 
 ## Respuesta a los pedidos de A para E1.1
 
@@ -50,6 +50,11 @@ Los seis quedaron como los pediste. Están en C-05, C-06 y `docs/api/auth.md`. L
 - En los E2E, cada test inicia su propia sesión. Un `storageState` guardado trae un refresh que otro test ya rotó, y usarlo pasados 10 segundos cierra la sesión (D-024).
 - Para que `webServer` sepa que la API está lista, sirve `GET /api/v1/auth/me`, que responde 401.
 - `CV` y `PHOTO` exigen Bearer, así que un `<img>` no los carga (C-06). `LOGO` y `JOB_IMAGE` sí.
+
+## Respuesta a los pedidos de A en A2.2 y A2.3
+
+- `PROFILE_INCOMPLETE` en el swipe ya está en C-02, y el nombre de los archivos se guarda limpio y acotado (C-06). Los dos van en el #18.
+- El #12 no se adapta antes de fusionarlo: el #17 trae esa pantalla ya en el diseño nuevo.
 
 ## Decisiones pendientes
 
