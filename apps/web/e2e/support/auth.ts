@@ -35,9 +35,13 @@ export async function logout(page: Page) {
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
-  const { scroll, client } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }))
+  const { scroll, client } = await page.evaluate(() => {
+    // #app clips what sticks out, which would hide the overflow from scrollWidth.
+    const app = document.querySelector<HTMLElement>('#app')!
+    app.style.overflowX = 'visible'
+    const { scrollWidth, clientWidth } = document.documentElement
+    app.style.overflowX = ''
+    return { scroll: scrollWidth, client: clientWidth }
+  })
   expect(scroll).toBeLessThanOrEqual(client)
 }
