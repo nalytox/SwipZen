@@ -13,6 +13,11 @@ export async function saveOwnProfile(req: Request, res: Response<EmployerProfile
   res.json(await employersService.saveOwnProfile(currentUser(req).id, input))
 }
 
+export async function replaceLogo(req: Request, res: Response<EmployerProfile>) {
+  // upload('LOGO') no deja pasar una petición sin archivo.
+  res.json(await employersService.replaceLogo(currentUser(req).id, req.file!))
+}
+
 export async function getPublicProfile(
   req: Request<{ id: string }>,
   res: Response<EmployerPublic>,
