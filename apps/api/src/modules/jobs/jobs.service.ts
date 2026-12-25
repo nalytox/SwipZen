@@ -41,17 +41,11 @@ function ownJob(userId: string, id: string): Prisma.JobOfferWhereInput {
   return { id, deletedAt: null, employer: { userId } }
 }
 
-async function findEmployer(userId: string) {
-  const employer = await prisma.employerProfile.findUnique({
+function findEmployer(userId: string) {
+  return prisma.employerProfile.findUnique({
     where: { userId },
     select: { id: true, companyName: true },
   })
-  if (!employer) {
-    throw new AppError('NOT_FOUND', {
-      message: 'Completa el perfil de tu empresa antes de crear una oferta.',
-    })
-  }
-  return employer
 }
 
 export async function createJob(
@@ -59,6 +53,11 @@ export async function createJob(
   input: JobOfferInput,
 ): Promise<JobOfferForEmployer> {
   const employer = await findEmployer(userId)
+  if (!employer) {
+    throw new AppError('NOT_FOUND', {
+      message: 'Completa el perfil de tu empresa antes de crear una oferta.',
+    })
+  }
   const job = await prisma.jobOffer.create({
     data: {
       ...input,
@@ -82,6 +81,7 @@ export async function updateJob(
   input: JobOfferInput,
 ): Promise<JobOfferForEmployer> {
   const employer = await findEmployer(userId)
+  if (!employer) throw new AppError('NOT_FOUND')
   const [job] = await prisma.jobOffer.updateManyAndReturn({
     where: ownJob(userId, id),
     data: { ...input, companyName: input.companyName ?? employer.companyName },

@@ -34,6 +34,28 @@ describe('JobOfferInputSchema', () => {
     expect(issuesOf({ [field]: undefined })).toEqual([{ path: field, message: expect.any(String) }])
   })
 
+  it.each([undefined, ''])('con la modalidad en %j pide elegir una', (modality) => {
+    expect(issuesOf({ modality })).toEqual([{ path: 'modality', message: 'Elige una modalidad.' }])
+  })
+
+  it.each([
+    ['title', 120],
+    ['companyName', 120],
+    ['location', 120],
+    ['contractType', 60],
+    ['category', 60],
+    ['summary', 300],
+    ['sectionExperience', 3000],
+    ['sectionProfile', 3000],
+    ['sectionResponsibilities', 3000],
+    ['sectionBenefits', 3000],
+  ])('%s admite hasta %i caracteres', (field, max) => {
+    expect(issuesOf({ [field]: 'a'.repeat(max) })).toEqual([])
+    expect(issuesOf({ [field]: 'a'.repeat(max + 1) })).toEqual([
+      { path: field, message: `Usa hasta ${max} caracteres.` },
+    ])
+  })
+
   it.each([
     ['el mínimo menor que el máximo', { salaryMin: 900_000, salaryMax: 1_200_000 }],
     ['el mínimo igual al máximo', { salaryMin: 900_000, salaryMax: 900_000 }],

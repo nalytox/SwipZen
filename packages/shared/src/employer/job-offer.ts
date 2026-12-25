@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { JobOfferPublicSchema, JobStatusSchema, ModalitySchema } from '../common'
+import { JobOfferPublicSchema, JobStatusSchema, MODALITIES } from '../common'
 import { optional, optionalText, requiredText } from './fields'
 
 const salary = optional(
@@ -23,7 +23,7 @@ export const JobOfferInputSchema = z
     // En null, la API usa el nombre del perfil.
     companyName: optionalText(120),
     location: requiredText(120),
-    modality: ModalitySchema,
+    modality: z.enum(MODALITIES, 'Elige una modalidad.'),
     contractType: requiredText(60),
     category: requiredText(60),
     salaryMin: salary,

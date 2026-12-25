@@ -272,6 +272,14 @@ describe('PUT /employer/jobs/:id', () => {
     expect(await storedJob(job.id)).toEqual({ ...draft, ...full, updatedAt: expect.any(Date) })
   })
 
+  it('desde una cuenta sin perfil da el mismo 404 que una oferta que no existe', async () => {
+    const { profileId, headers } = await loginAs('EMPLOYER')
+    await testPrisma.employerProfile.delete({ where: { id: profileId } })
+    const res = await update(randomUUID(), full).set(headers)
+    expect(res.status).toBe(404)
+    expect(res.body.error.message).toBe('No encontramos lo que buscas.')
+  })
+
   it.each(invalid)('da 400 con %s y la oferta no cambia', async (_case, path, changes) => {
     const { headers, job } = await createOwnJob()
     const res = await update(job.id, { ...full, ...changes }).set(headers)
