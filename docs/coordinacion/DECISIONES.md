@@ -174,3 +174,16 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Los botones del mazo llevan su texto además de ✓ y ✗, y en el celular quedan fijos sobre el menú.
   - El verde y el rojo dejan de significar aceptar y rechazar. El rojo queda para errores y para borrar.
 - **Motivo:** la base de E1.2 funcionaba, pero se veía genérica: fondo crema con verde, tarjetas redondeadas con sombra, encabezados en degradado e iniciales en cuadritos.
+
+### D-027 · Diseño "Dos mitades" y nombre SwipeZen
+- **Fecha:** 2026-12-25 · **Origen:** mockups aprobados por Arnaldo. Reemplaza a D-026.
+- **Decisión:** la interfaz sigue `docs/diseno/DISENO.md`, que trae las reglas, las medidas y cada pantalla. Vale para los dos carriles. El producto se llama **SwipeZen**, con e; el repo y los paquetes siguen siendo `SwipZen` y `@swipzen/*`.
+- **Qué cambia en el uso:**
+  - "Explorar" en vez de "Mazo", en el menú y en los textos.
+  - Al decir que sí, la tarjeta avanza hasta que su medio círculo calza con el del botón, y recién ahí sale. La decisión se guarda al soltar, no al terminar la animación.
+  - En el teléfono no hay barra superior. "Cerrar sesión" queda en Perfil.
+  - El estado de una postulación es un dibujo y una frase, en vez de una etiqueta.
+- **Motivo:** en D-026 los papeles se encimaban y cargaban la pantalla. Arnaldo pidió algo minimalista, sin figuras solapadas y propio. Con dos mitades, el logo, el gesto, el menú y los estados cuentan el Match con la misma forma.
+- **Límites:**
+  - El logo todavía puede cambiar: hay seis propuestas en estudio. El actual no tiene igual entre las marcas registradas en Chile que se revisaron, pero falta la búsqueda formal en INAPI, y la del nombre.
+  - Decir que sí toma 1,1 segundos hasta ver la tarjeta siguiente. Descartar, 0,6.
