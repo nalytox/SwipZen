@@ -4,11 +4,11 @@ import request, { type Response } from 'supertest'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { testApp } from '../helpers/app'
 import { resetDb, testPrisma } from '../helpers/db'
-import { sessionCookie } from './helpers'
+import { createSession, sessionCookie } from './helpers'
 
 const app = testApp()
 const password = 'Clave-segura-1'
-const opaqueToken = /^[\w-]{43}$/
+const refreshTokenFormat = /^[0-9a-f-]{36}\.[\w-]{43}$/
 
 function register(body: object) {
   return request(app).post('/api/v1/auth/register').send(body)
@@ -16,6 +16,10 @@ function register(body: object) {
 
 function login(body: object) {
   return request(app).post('/api/v1/auth/login').send(body)
+}
+
+function refresh(refreshToken: string) {
+  return request(app).post('/api/v1/auth/refresh').send({ refreshToken })
 }
 
 beforeAll(async () => {
@@ -42,7 +46,7 @@ describe('POST /auth/register', () => {
 
     it('deja el refresh en una cookie httpOnly de 30 días, solo para /auth', () => {
       const { token, attributes } = sessionCookie(res)
-      expect(token).toMatch(opaqueToken)
+      expect(token).toMatch(refreshTokenFormat)
       expect(attributes).toEqual(
         expect.arrayContaining([
           'HttpOnly',
@@ -68,6 +72,8 @@ describe('POST /auth/register', () => {
         .set('Cookie', `swipzen_refresh=${sessionCookie(res).token}`)
       expect(refreshed.status).toBe(200)
       expect(refreshed.body.user).toEqual(res.body.user)
+      // Crear la sesión cuenta como rotación: en los 10 segundos siguientes no se cambia.
+      expect(sessionCookie(refreshed).token).toBe(sessionCookie(res).token)
     })
 
     it('guarda la contraseña con argon2id', async () => {
@@ -86,7 +92,7 @@ describe('POST /auth/register', () => {
     expect(res.status).toBe(201)
     expect(res.body).toEqual({
       accessToken: expect.any(String),
-      refreshToken: expect.stringMatching(opaqueToken),
+      refreshToken: expect.stringMatching(refreshTokenFormat),
       user: { id: expect.any(String), email, role: 'EMPLOYER' },
     })
     expect(res.get('Set-Cookie')).toBeUndefined()
@@ -99,6 +105,28 @@ describe('POST /auth/register', () => {
     expect(res.status).toBe(409)
     expect(res.body).toEqual({ error: { code: 'EMAIL_TAKEN', message: expect.any(String) } })
     expect(res.get('Set-Cookie')).toBeUndefined()
+  })
+
+  it('cierra la sesión de la cookie que reemplaza', async () => {
+    const { refreshToken } = await createSession()
+    const res = await register({ email: 'eva@example.com', password, role: 'CANDIDATE' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(201)
+    expect((await refresh(refreshToken)).status).toBe(401)
+  })
+
+  it('con un email repetido no cierra la sesión que había', async () => {
+    const email = 'ocupado@example.com'
+    await testPrisma.user.create({ data: { email, passwordHash: 'hash', role: 'CANDIDATE' } })
+    const { refreshToken } = await createSession()
+    const res = await register({ email, password, role: 'CANDIDATE' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(409)
+    expect((await refresh(refreshToken)).status).toBe(200)
   })
 
   it.each([
@@ -135,7 +163,7 @@ describe('POST /auth/login', () => {
     const res = await login({ email: 'Luis@Example.com', password })
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ accessToken: expect.any(String), user })
-    expect(sessionCookie(res).token).toMatch(opaqueToken)
+    expect(sessionCookie(res).token).toMatch(refreshTokenFormat)
   })
 
   it('con X-Client: mobile el refresh va en el body y no hay cookie', async () => {
@@ -143,10 +171,28 @@ describe('POST /auth/login', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual({
       accessToken: expect.any(String),
-      refreshToken: expect.stringMatching(opaqueToken),
+      refreshToken: expect.stringMatching(refreshTokenFormat),
       user,
     })
     expect(res.get('Set-Cookie')).toBeUndefined()
+  })
+
+  it('cierra la sesión de la cookie que reemplaza', async () => {
+    const { refreshToken } = await createSession()
+    const res = await login({ email, password }).set('Cookie', `swipzen_refresh=${refreshToken}`)
+    expect(res.status).toBe(200)
+    expect((await refresh(refreshToken)).status).toBe(401)
+    expect((await refresh(sessionCookie(res).token)).status).toBe(200)
+  })
+
+  it('con la contraseña incorrecta no cierra la sesión que había', async () => {
+    const { refreshToken } = await createSession()
+    const res = await login({ email, password: 'Otra-clave-2' }).set(
+      'Cookie',
+      `swipzen_refresh=${refreshToken}`,
+    )
+    expect(res.status).toBe(401)
+    expect((await refresh(refreshToken)).status).toBe(200)
   })
 
   it('contraseña incorrecta y email desconocido dan el mismo 401', async () => {

@@ -67,6 +67,8 @@ model User {
   @@map("users")
 }
 
+// El id va dentro del refresh token y es secreto: con él se puede cerrar la sesión (D-024).
+// updatedAt es la hora de la última rotación: otra escritura alargaría la gracia.
 model RefreshToken {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid

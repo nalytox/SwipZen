@@ -14,15 +14,18 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 
 - Registro, login y refresh responden `AuthResponse`: `{ accessToken, user }`, más `refreshToken` en el modo móvil.
 - Refresh no mira `X-Client`: responde por donde llegó el token. Si llegan la cookie y el body, manda el body.
-- Cada refresh token sirve una vez. La respuesta trae el siguiente, con otros 30 días.
-- El refresh token anterior deja de servir apenas se usa. Si el navegador no alcanza a recibir la cookie nueva, por ejemplo al recargar dos veces seguidas o al cerrar la pestaña mientras carga, la sesión se pierde y hay que volver a entrar.
-- Si dos pestañas refrescan a la vez con la misma cookie, una recibe 200 y la otra 401. Ese 401 no toca la cookie que dejó la primera, así que la segunda se recupera al recargar.
-- Cerrar sesión o cambiar la contraseña revoca los refresh tokens, pero un access token ya entregado sirve hasta que vence: el cliente tiene que descartarlo.
+- Al refrescar, el refresh token se cambia por uno nuevo, con otros 30 días. El cliente guarda siempre el que llega.
+- Durante los 10 segundos siguientes a un cambio, el nuevo y el anterior dan 200 con ese mismo token nuevo. Es lo que permite recargar dos veces seguidas o abrir varias pestañas (D-024). Iniciar sesión también cuenta como cambio: un refresh inmediato devuelve el mismo token.
+- Después de esos 10 segundos, un refresh token que ya se cambió indica que hay dos copias: la API responde 401 y cierra esa sesión, también para quien tenga el vigente. Las demás sesiones de la cuenta siguen abiertas.
+- Un uso legítimo también puede caer en ese caso: al cerrar la pestaña mientras carga y volver más tarde, o si una petición con el token anterior llega más de 10 segundos tarde por una red muy lenta. Hay que volver a entrar.
+- Iniciar sesión o registrarse cierra la sesión de la cookie que llegue, porque la nueva la reemplaza. El móvil no manda cookie: si en ese momento ya tiene un refresh token guardado, llama antes a logout con él.
+- Un 401 no toca la cookie.
+- Cerrar sesión, cambiar la contraseña o detectar un token repetido no anula los access tokens ya entregados. Sirven hasta que vencen, así que el cliente tiene que descartarlos.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.
 
 ## Límite de intentos
 
-Por IP y cada 15 minutos, 10 intentos en cada uno de registro, login, pedir y restablecer contraseña (`AUTH_RATE_LIMIT`). Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`.
+Por IP y cada 15 minutos, 10 intentos en cada uno de registro, login, pedir y restablecer contraseña (`AUTH_RATE_LIMIT`). Refresh, logout y me comparten un límite 30 veces mayor. Al pasarse responden 429 `RATE_LIMITED`. Ninguna respuesta dice cuántos intentos quedan: a quien comparte la IP le mostraría cuándo refresca otra persona.
 
 ## Endpoints
 
@@ -82,7 +85,7 @@ HTTP/1.1 200 OK
 - Body: ninguno en la web; `RefreshInput` en móvil
 - 200: `AuthResponse`
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 401 UNAUTHENTICATED · 429 RATE_LIMITED
-- Sin token, vencido, ya usado o revocado da 401.
+- Sin token, vencido o revocado da 401. Uno que se cambió hace más de 10 segundos también, y además cierra la sesión.
 - Ejemplo:
 
 ```http
@@ -103,7 +106,7 @@ Set-Cookie: swipzen_refresh=k7Qm...; Max-Age=2592000; Path=/api/v1/auth; Expires
 ### POST /auth/logout
 - Rol: público, no exige Bearer
 - Body: ninguno en la web; `RefreshInput` en móvil
-- 204, haya o no sesión. Revoca ese refresh token y borra la cookie
+- 204, haya o no sesión. Cierra la sesión de ese refresh token, aunque ya se haya cambiado, y borra la cookie si llegó. Si llegan la cookie y el body, cierra las dos sesiones
 - Errores: 400 VALIDATION_ERROR (`refreshToken` no es texto) · 429 RATE_LIMITED
 - Ejemplo:
 

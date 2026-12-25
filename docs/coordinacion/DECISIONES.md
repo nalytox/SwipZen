@@ -140,3 +140,22 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - Login, registro, pedir y restablecer contraseña admiten 10 intentos cada 15 minutos por IP, contados por separado. `refresh`, `logout` y `me` comparten un límite 30 veces mayor.
   - El 10 se cambia con la variable `AUTH_RATE_LIMIT`.
 - **Motivo:** ni la propuesta ni C-05 fijaban estos valores. El límite de `refresh` es más amplio porque la web lo llama en cada carga de página, también sin sesión. Quienes comparten una red comparten IP, así que para una demo o para los E2E conviene subir `AUTH_RATE_LIMIT`.
+
+### D-024 · Un refresh token repetido
+- **Fecha:** 2026-12-24 · **Origen:** propuesta de Claude, aprobada por Arnaldo. Cambia un criterio de aceptación de E1.1.
+- **Decisión:**
+  - Al usar un refresh token, la API lo cambia por uno nuevo. Durante los 10 segundos siguientes no lo vuelve a cambiar: el nuevo y el anterior reciben ese mismo token nuevo.
+  - Cualquier otro refresh token que ya se cambió indica que hay dos copias. La API cierra esa sesión, responde 401 y lo deja en el log. Las demás sesiones de la cuenta siguen abiertas.
+  - Cerrar sesión con un refresh token que ya se cambió también cierra la sesión.
+  - Para que sea más difícil evitar esa señal:
+    - Iniciar sesión o registrarse cierra la sesión de la cookie que reemplaza.
+    - Cerrar sesión borra la cookie solo si llegó. Antes, un formulario en otro sitio podía borrarla.
+    - Las respuestas no dicen cuántos intentos quedan por IP. Con ese dato, alguien en la misma red sabía cuándo refrescaba el dueño.
+- **Motivo:** la rotación estricta de E1.1 perdía la sesión al recargar dos veces seguidas y, con dos pestañas a la vez, mandaba una al login. Además no sacaba a un ladrón: si usaba el token robado antes que el dueño, seguía dentro aunque el dueño volviera a iniciar sesión. Un token ya usado que reaparece indica que hay dos copias, y cerrar la sesión en ese caso es lo que recomienda el RFC 9700 (sección 4.14.2). Los 10 segundos separan ese caso de una recarga doble, y no volver a cambiar el token en ese plazo impide que un ladrón que renueva sin parar lo mantenga siempre abierto.
+- **Límites:**
+  - La API no sabe cuál de los dos es el dueño, así que él también tiene que volver a entrar en ese dispositivo.
+  - El robo se nota recién cuando se usa la segunda copia, y un access token ya entregado sirve hasta 15 minutos más.
+  - No se nota si quien copió la cookie también la borró del navegador del dueño, ni si logra usar su copia justo después de cada refresh de él. Restablecer la contraseña cierra todas las sesiones de la cuenta.
+  - Un uso legítimo también cierra la sesión si el token anterior llega a la API más de 10 segundos después del cambio. Pasa al cerrar la pestaña mientras carga y volver más tarde, o con una petición atascada en una red muy lenta, y saca también a la pestaña que ya tenía el nuevo.
+  - Los 10 segundos se miden con `updated_at` de `refresh_tokens`. Si otra función escribe en esa tabla, los alarga.
+  - Cada token nuevo se calcula con `JWT_ACCESS_SECRET`. Si esa clave se filtra, además de cambiarla hay que cerrar todas las sesiones.

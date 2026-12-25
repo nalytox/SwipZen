@@ -126,11 +126,13 @@ Además:
   - Web: cookie httpOnly `swipzen_refresh`, `SameSite=Lax`, `Secure` en producción, `Path=/api/v1/auth`.
   - Móvil: el cliente lo envía en el body `{ "refreshToken": "..." }` y lo recibe en el body.
   - `/auth/refresh` acepta ambos: si llega por cookie responde con cookie; si llega por body responde en el body.
+  - Al usarlo se cambia por uno nuevo. Durante los 10 segundos siguientes, el nuevo y el anterior devuelven ese mismo token nuevo: es lo que permite recargar dos veces o abrir varias pestañas. Después, un refresh que ya se cambió cierra la sesión (D-024).
+  - Es opaco: el cliente guarda el que llega en cada respuesta y no depende de su formato.
 - Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
-- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web.
-- Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haberla renovado recién.
+- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web. Si llegan con la cookie de otra sesión, esa sesión se cierra, porque la nueva la reemplaza. El móvil no manda cookie: si al iniciar sesión o registrarse ya tiene un refresh guardado, llama antes a `/auth/logout` con él.
+- Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haber iniciado sesión de nuevo.
 - `GET /auth/me` responde el usuario sin envolver: `{ id, email, role }`.
-- `POST /auth/logout` no exige Bearer. Revoca el refresh que llegue por cookie o por body, borra la cookie y responde 204 aunque no haya sesión.
+- `POST /auth/logout` no exige Bearer. Cierra la sesión del refresh que llegue por cookie o por body, aunque ya se haya cambiado (si llegan los dos, cierra ambas), y responde 204 aunque no haya sesión. Borra la cookie solo si llegó: si no, otro sitio podría sacar de la web a cualquiera.
 - `POST /auth/forgot-password` y `POST /auth/reset-password` responden 204 sin cuerpo. El enlace del correo es `<primer origen de WEB_ORIGIN>/recuperar?token=<token>`.
 - Registrarse no crea el perfil (D-022). Plazos y límite de intentos: D-023.
 

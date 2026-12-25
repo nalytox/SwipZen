@@ -27,6 +27,12 @@ describe('createRateLimit', () => {
     expect(res.body).toEqual({ error: { code: 'RATE_LIMITED', message: expect.any(String) } })
   })
 
+  it('no dice cuántas peticiones quedan', async () => {
+    const res = await request(limitedApp(2)).get('/limitada')
+    const headers = Object.keys(res.headers)
+    expect(headers.filter((name) => name.includes('ratelimit'))).toEqual([])
+  })
+
   it('el límite se levanta a los 15 minutos, no antes', async () => {
     const start = Date.now()
     vi.useFakeTimers({ toFake: ['Date'], now: start })

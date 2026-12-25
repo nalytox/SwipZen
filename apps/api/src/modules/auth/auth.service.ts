@@ -9,13 +9,18 @@ import { env } from '../../config/env'
 import { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { signAccessToken } from '../../lib/jwt'
+import { logger } from '../../lib/logger'
 import { mailer } from '../../lib/mailer'
 import { prisma } from '../../lib/prisma'
 import {
   createOpaqueToken,
+  createRefreshToken,
   hashToken,
+  nextRefreshToken,
+  REFRESH_GRACE_MS,
   REFRESH_TOKEN_TTL_MS,
   RESET_TOKEN_TTL_MS,
+  sessionIdOf,
 } from './auth.tokens'
 
 export type Session = { accessToken: string; refreshToken: string; user: AuthUser }
@@ -31,14 +36,15 @@ function toSession({ id, email, role }: AuthUser, refreshToken: string): Session
   return { accessToken: signAccessToken({ id, role }), refreshToken, user: { id, email, role } }
 }
 
-function newRefreshToken() {
-  const { token, tokenHash } = createOpaqueToken()
-  return { token, row: { tokenHash, expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS) } }
+function refreshTokenRow(token: string) {
+  return { tokenHash: hashToken(token), expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS) }
 }
 
 async function startSession(user: AuthUser): Promise<Session> {
-  const { token, row } = newRefreshToken()
-  await prisma.refreshToken.create({ data: { ...row, userId: user.id } })
+  const { sessionId, token } = createRefreshToken()
+  await prisma.refreshToken.create({
+    data: { ...refreshTokenRow(token), id: sessionId, userId: user.id },
+  })
   return toSession(user, token)
 }
 
@@ -63,24 +69,49 @@ export async function login({ email, password }: LoginInput): Promise<Session> {
 }
 
 export async function refresh(refreshToken: string | undefined): Promise<Session> {
-  if (!refreshToken) throw new AppError('UNAUTHENTICATED')
-  const { token, row } = newRefreshToken()
+  const id = refreshToken && sessionIdOf(refreshToken)
+  if (!id) throw new AppError('UNAUTHENTICATED')
+  const next = nextRefreshToken(refreshToken)
+  const now = new Date()
+  const graceStart = new Date(now.getTime() - REFRESH_GRACE_MS)
+  const open = { id, revokedAt: null, expiresAt: { gt: now } }
+
   // Un solo UPDATE: de dos llamadas simultáneas con el mismo token, solo una encuentra la fila.
   const [rotated] = await prisma.refreshToken.updateManyAndReturn({
-    where: { tokenHash: hashToken(refreshToken), revokedAt: null, expiresAt: { gt: new Date() } },
-    data: row,
+    where: { ...open, tokenHash: hashToken(refreshToken), updatedAt: { lte: graceStart } },
+    data: refreshTokenRow(next),
     select: { user: { select: userFields } },
   })
-  if (!rotated) throw new AppError('UNAUTHENTICATED')
-  return toSession(rotated.user, token)
+  if (rotated) return toSession(rotated.user, next)
+
+  // No escribe: si moviera updatedAt, repetir el token alargaría el plazo.
+  const recent = await prisma.refreshToken.findFirst({
+    where: {
+      ...open,
+      tokenHash: { in: [hashToken(refreshToken), hashToken(next)] },
+      updatedAt: { gt: graceStart },
+    },
+    select: { tokenHash: true, user: { select: userFields } },
+  })
+  if (recent) {
+    const isCurrent = recent.tokenHash === hashToken(refreshToken)
+    return toSession(recent.user, isCurrent ? refreshToken : next)
+  }
+
+  // Entre dos rotaciones pasan 10 segundos o más: cualquier otro token ya es una copia (D-024).
+  const [closed] = await prisma.refreshToken.updateManyAndReturn({
+    where: open,
+    data: { revokedAt: now },
+    select: { userId: true },
+  })
+  if (closed) logger.warn({ userId: closed.userId }, 'Refresh token repetido: se cerró la sesión')
+  throw new AppError('UNAUTHENTICATED')
 }
 
 export async function logout(refreshToken: string | undefined): Promise<void> {
-  if (!refreshToken) return
-  await prisma.refreshToken.updateMany({
-    where: { tokenHash: hashToken(refreshToken) },
-    data: { revokedAt: new Date() },
-  })
+  const id = refreshToken && sessionIdOf(refreshToken)
+  if (!id) return
+  await prisma.refreshToken.updateMany({ where: { id }, data: { revokedAt: new Date() } })
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
