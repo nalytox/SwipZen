@@ -20,7 +20,7 @@ export function requiredText(max: number) {
   return text(max).min(1, REQUIRED)
 }
 
-// Un campo que se deja vacío llega como '' desde un formulario. Se guarda como null, igual que si no viene.
+// Un formulario manda '' en lo que se deja vacío: queda en null, igual que si no viene.
 export function optional<T extends z.ZodType>(schema: T) {
   return z.preprocess(
     (value) =>
