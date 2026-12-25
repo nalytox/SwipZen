@@ -15,7 +15,7 @@ Etapa 2. La Etapa 1 está cerrada: E1.2, sus correcciones y E1.3 están fusionad
 | E1.2 | Fusionada | feat/e1.2-web-base | #2 |
 | Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
-| A2.1 | En revisión (PR abierto) | feat/a2.1-perfil-candidato | #PRNUM |
+| A2.1 | En revisión (PR abierto) | feat/a2.1-perfil-candidato | #13 |
 | A2.2 | Bloqueada por A2.1 | | |
 | A2.3 | Lista | | |
 
