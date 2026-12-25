@@ -45,6 +45,12 @@ Para ver los correos de prueba: `docker compose up -d mailpit` y abre http://loc
 
 Otros comandos: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run db:reset`.
 
+### Pruebas de punta a punta
+
+`npm run test:e2e` levanta la web y la API, y usa la base `swipzen` con los usuarios del seed: corre antes `npm run db:migrate` y `npm run db:seed`. La primera vez instala el navegador con `npx playwright install chromium`.
+
+Si ya tienes `npm run dev` andando, reutiliza esos servidores. En ese caso sube `AUTH_RATE_LIMIT` en tu `.env`, porque con 10 intentos los ingresos empiezan a responder 429. Cada corrida deja en la base algunas cuentas `e2e-...@example.com`.
+
 ### Usuarios de prueba
 
 Los crea `npm run db:seed` y todos entran con la contraseña `Demo1234!`.

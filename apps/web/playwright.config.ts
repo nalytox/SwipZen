@@ -28,10 +28,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
   ],
-  // Only the web for now: the API joins webServer once its dev script lands (E1.1, wired in E1.3).
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'npm run dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'npm run dev -w @swipzen/api',
+      cwd: '../..',
+      // Without a session it answers 401, which Playwright accepts as a server that is ready.
+      url: 'http://localhost:3000/api/v1/auth/me',
+      reuseExistingServer: !process.env.CI,
+      // Every test logs in from the same IP, so the default limit of 10 would answer 429 (D-023).
+      env: { AUTH_RATE_LIMIT: '1000', MAIL_TRANSPORT: 'memory' },
+    },
+  ],
 })
