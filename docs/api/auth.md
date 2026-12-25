@@ -18,7 +18,7 @@ El access token dura 15 minutos y va en `Authorization: Bearer <token>`. El refr
 - Durante los 10 segundos siguientes a un cambio, el nuevo y el anterior dan 200 con ese mismo token nuevo. Es lo que permite recargar dos veces seguidas o abrir varias pestañas (D-024). Iniciar sesión también cuenta como cambio: un refresh inmediato devuelve el mismo token.
 - Después de esos 10 segundos, un refresh token que ya se cambió indica que hay dos copias: la API responde 401 y cierra esa sesión, también para quien tenga el vigente. Las demás sesiones de la cuenta siguen abiertas.
 - Un uso legítimo también puede caer en ese caso: al cerrar la pestaña mientras carga y volver más tarde, o si una petición con el token anterior llega más de 10 segundos tarde por una red muy lenta. Hay que volver a entrar.
-- Iniciar sesión o registrarse cierra la sesión de la cookie que llegue, porque la nueva la reemplaza. El móvil no manda cookie: antes de reemplazar un refresh token guardado, llama a logout con él.
+- Iniciar sesión o registrarse cierra la sesión de la cookie que llegue, porque la nueva la reemplaza. El móvil no manda cookie: si en ese momento ya tiene un refresh token guardado, llama antes a logout con él.
 - Un 401 no toca la cookie.
 - Cerrar sesión, cambiar la contraseña o detectar un token repetido no anula los access tokens ya entregados. Sirven hasta que vencen, así que el cliente tiene que descartarlos.
 - La cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` de 30 días y, en producción, `Secure`.

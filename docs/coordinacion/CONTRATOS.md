@@ -129,7 +129,7 @@ Además:
   - Al usarlo se cambia por uno nuevo. Durante los 10 segundos siguientes, el nuevo y el anterior devuelven ese mismo token nuevo: es lo que permite recargar dos veces o abrir varias pestañas. Después, un refresh que ya se cambió cierra la sesión (D-024).
   - Es opaco: el cliente guarda el que llega en cada respuesta y no depende de su formato.
 - Login, registro y refresh responden `{ accessToken, user: { id, email, role } }`, más `refreshToken` en el modo móvil.
-- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web. Si llegan con la cookie de otra sesión, esa sesión se cierra, porque la nueva la reemplaza. El móvil no manda cookie: antes de reemplazar un refresh guardado, llama a `/auth/logout` con él.
+- En login y registro, el modo móvil se pide con el header `X-Client: mobile` (D-021). Sin él, modo web. Si llegan con la cookie de otra sesión, esa sesión se cierra, porque la nueva la reemplaza. El móvil no manda cookie: si al iniciar sesión o registrarse ya tiene un refresh guardado, llama antes a `/auth/logout` con él.
 - Un refresh rechazado responde 401 y no toca la cookie: otra pestaña puede haber iniciado sesión de nuevo.
 - `GET /auth/me` responde el usuario sin envolver: `{ id, email, role }`.
 - `POST /auth/logout` no exige Bearer. Cierra la sesión del refresh que llegue por cookie o por body, aunque ya se haya cambiado (si llegan los dos, cierra ambas), y responde 204 aunque no haya sesión. Borra la cookie solo si llegó: si no, otro sitio podría sacar de la web a cualquiera.
