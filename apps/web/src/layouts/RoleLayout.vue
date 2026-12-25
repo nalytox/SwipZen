@@ -48,7 +48,7 @@ async function logout() {
             <RouterLink
               :to="{ name: item.name }"
               class="relative flex min-h-12 items-center gap-3 px-6 text-sm font-semibold text-ink before:absolute before:inset-y-0 before:left-0 before:mix-blend-multiply hover:before:right-0 hover:before:bg-brand-100"
-              exact-active-class="before:-right-3 before:bg-brand-200!"
+              exact-active-class="before:-right-3! before:bg-brand-200!"
             >
               <AppIcon :name="item.icon" :size="22" class="relative" />
               <span class="relative">{{ item.label }}</span>
@@ -60,16 +60,16 @@ async function logout() {
 
     <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
       <header
-        class="sticky top-0 z-30 flex items-center justify-between gap-3 bg-surface px-4 pt-[env(safe-area-inset-top)] md:static md:px-10"
+        class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 bg-surface px-4 pt-[env(safe-area-inset-top)] md:px-10"
       >
-        <p class="flex min-h-14 items-center gap-2 text-ink">
+        <p class="flex min-h-14 flex-wrap items-center gap-x-2 text-ink">
           <BrandMark class="size-6 md:hidden" />
           <span class="text-lg font-bold tracking-tight md:hidden">SwipZen</span>
           <span class="text-sm text-ink-muted max-[22rem]:sr-only">{{ areaLabel }}</span>
         </p>
         <button
           type="button"
-          class="-mr-3 min-h-11 px-3 text-sm font-semibold whitespace-nowrap text-ink hover:bg-brand-200 disabled:opacity-60"
+          class="-mr-3 ml-auto min-h-11 px-3 text-sm font-semibold whitespace-nowrap text-ink hover:bg-brand-200 disabled:opacity-60"
           :disabled="loggingOut"
           @click="logout"
         >
@@ -88,11 +88,12 @@ async function logout() {
       :aria-label="`Menú de ${areaLabel}`"
       class="fixed inset-x-0 bottom-0 z-30 bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul class="flex">
+      <!-- With a large text size it does not fit, so it scrolls sideways. -->
+      <ul class="flex overflow-x-auto">
         <li v-for="item in items" :key="item.name" class="flex-1">
           <RouterLink
             :to="{ name: item.name }"
-            class="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold font-stretch-condensed whitespace-nowrap text-ink-muted"
+            class="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold font-stretch-condensed whitespace-nowrap text-ink-muted -outline-offset-3"
             exact-active-class="bg-brand-200 !text-ink"
           >
             <AppIcon :name="item.icon" :size="22" />

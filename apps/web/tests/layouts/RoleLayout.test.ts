@@ -51,7 +51,10 @@ describe('RoleLayout', () => {
     const menus = wrapper.findAll('nav')
     expect(menus).toHaveLength(2)
     for (const menu of menus) {
-      const highlighted = menu.findAll('a[aria-current="page"]')
+      // By its color and not by aria-current, which RouterLink always sets.
+      const highlighted = menu
+        .findAll('a')
+        .filter((a) => a.classes().some((name) => /^(before:)?bg-brand-200/.test(name)))
       expect(highlighted.map((a) => a.text())).toEqual([label])
     }
   })

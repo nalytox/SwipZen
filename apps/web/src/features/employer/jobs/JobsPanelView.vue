@@ -24,7 +24,7 @@ const COUNTS: { status: ApplicationStatus; label: string }[] = [
 
 <template>
   <div class="mx-auto flex w-full max-w-4xl flex-col gap-4">
-    <header class="flex items-center justify-between gap-4">
+    <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h1 class="text-2xl font-bold text-ink">Ofertas</h1>
       <LinkButton :to="{ name: 'employer.job.new' }">Nueva oferta</LinkButton>
     </header>
@@ -32,8 +32,8 @@ const COUNTS: { status: ApplicationStatus; label: string }[] = [
 
     <ul class="flex flex-col gap-3">
       <AppCard v-for="job in SAMPLE_JOBS" :key="job.id" as="li">
-        <div class="flex items-start justify-between gap-3">
-          <h2 class="text-lg font-bold text-ink">{{ job.title }}</h2>
+        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <h2 class="max-w-full flex-1 basis-40 text-lg font-bold text-ink">{{ job.title }}</h2>
           <AppBadge :tone="JOB_STATUS[job.status].tone" class="shrink-0">
             {{ JOB_STATUS[job.status].label }}
           </AppBadge>
@@ -50,8 +50,10 @@ const COUNTS: { status: ApplicationStatus; label: string }[] = [
             <dd
               class="tabular-nums"
               :class="[
-                { 'text-3xl font-bold': status === 'PENDING' },
-                { 'font-semibold text-ink': job.counts[status] > 0 },
+                status === 'PENDING'
+                  ? 'text-3xl font-bold'
+                  : { 'font-semibold': job.counts[status] > 0 },
+                { 'text-ink': job.counts[status] > 0 },
               ]"
             >
               {{ job.counts[status] }}

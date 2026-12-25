@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ApplicationStatus, Role } from '@swipzen/shared/common'
+import { computed } from 'vue'
 import PairGlyph, { type PairDistance, type PairSide } from './PairGlyph.vue'
 
-withDefaults(defineProps<{ status: ApplicationStatus; audience?: Role }>(), {
+const props = withDefaults(defineProps<{ status: ApplicationStatus; audience?: Role }>(), {
   audience: 'CANDIDATE',
 })
 
@@ -26,15 +27,13 @@ const BADGES: Record<Role, Record<ApplicationStatus, Badge>> = {
     MATCH: { label: 'Match', you: 'sheet', them: 'sheet', distance: 'crossed' },
   },
 }
+
+const badge = computed(() => BADGES[props.audience][props.status])
 </script>
 
 <template>
   <span class="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-    <PairGlyph
-      :you="BADGES[audience][status].you"
-      :them="BADGES[audience][status].them"
-      :distance="BADGES[audience][status].distance"
-    />
-    {{ BADGES[audience][status].label }}
+    <PairGlyph :you="badge.you" :them="badge.them" :distance="badge.distance" />
+    {{ badge.label }}
   </span>
 </template>

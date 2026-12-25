@@ -55,7 +55,7 @@ function onRequiredChange(key: number, event: Event) {
             required
             @update:model-value="update(question.key, { text: $event })"
           />
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
             <label class="flex min-h-11 items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"

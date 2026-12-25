@@ -33,7 +33,7 @@ const { id, errorId, hintId, describedBy, invalid } = useFieldIds(
         v-bind="$attrs"
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
-        class="block w-full appearance-none border-[1.5px] bg-white py-2.5 pr-11 pl-3.5 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-60 min-h-12"
+        class="block w-full appearance-none border-[1.5px] bg-white py-2.5 pr-11 pl-3.5 text-base text-ink transition-colors focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-60 min-h-12"
         :class="error ? 'border-reject' : 'border-brand-400'"
       >
         <option value="" disabled>{{ placeholder }}</option>

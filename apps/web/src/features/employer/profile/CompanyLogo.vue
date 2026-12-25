@@ -38,7 +38,7 @@ async function onFileChange(event: Event) {
 
 <template>
   <div>
-    <div class="flex items-start gap-4 sm:gap-6">
+    <div class="flex flex-wrap items-start gap-4 sm:gap-6">
       <img
         v-if="profile.logoFileId"
         :src="fileUrl(profile.logoFileId)"
@@ -46,7 +46,7 @@ async function onFileChange(event: Event) {
         class="size-20 shrink-0 bg-white object-contain sm:size-28"
       />
       <PaperEmblem v-else :seed="profile.companyName" own class="size-20 sm:size-28" />
-      <div class="min-w-0">
+      <div class="max-w-full flex-1 basis-32">
         <slot />
         <label
           class="mt-3 cursor-pointer tabular-nums has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-disabled:pointer-events-none"

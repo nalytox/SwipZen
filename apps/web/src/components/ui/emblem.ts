@@ -48,7 +48,7 @@ const COMPANY: EmblemLayer[][] = [
   ],
 ]
 
-// People have the only curve: a head that crosses the cut of the shoulders.
+// People have the only curves: a head that crosses the cut of the shoulders.
 const PERSON: EmblemLayer[][] = [
   { shoulders: 'M0 100 50 42 100 100z', head: circle(50, 36, 20) },
   { shoulders: 'M0 58H100V100H0z', head: circle(50, 42, 23) },

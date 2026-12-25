@@ -21,6 +21,8 @@ Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un 
 
 Fuera de tarjeta: el `chore(shared)` del email en un Match (D-020) está fusionado ([#3](https://github.com/nalytox/SwipZen/pull/3)).
 
+La identidad visual (D-026) va en otro `chore(shared)`, en revisión ([#11](https://github.com/nalytox/SwipZen/pull/11)). Toca pantallas del carril A.
+
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
 ## Bloqueos

@@ -26,14 +26,6 @@ export function formatSalary({
   return `Hasta ${money.format(salaryMax ?? 0)}`
 }
 
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-}
-
 export function formatDate(datetime: string): string {
   return new Date(datetime).toLocaleDateString(LOCALE, { dateStyle: 'long' })
 }

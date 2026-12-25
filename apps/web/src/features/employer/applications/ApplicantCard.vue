@@ -13,9 +13,9 @@ const place = computed(() => formatPlace(candidate.value.city, candidate.value.c
 
 <template>
   <article class="sheet flex h-full flex-col">
-    <div class="flex items-end gap-4 bg-brand-200">
+    <div class="flex flex-wrap items-end bg-brand-200">
       <PaperEmblem :seed="name" kind="person" class="size-32" />
-      <div class="min-w-0 py-4 pr-4">
+      <div class="max-w-full flex-1 basis-32 px-5 py-4">
         <h2 class="text-xl font-bold text-ink">{{ name }}</h2>
         <p v-if="candidate.profession" class="mt-1 text-sm text-ink">{{ candidate.profession }}</p>
       </div>

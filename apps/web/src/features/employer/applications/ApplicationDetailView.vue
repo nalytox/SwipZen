@@ -44,9 +44,9 @@ function formatPeriod(start: string, end: string | null) {
 
     <AppCard v-if="application" class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
       <section>
-        <div class="flex items-start gap-4 sm:gap-6">
+        <div class="flex flex-wrap items-start gap-4 sm:gap-6">
           <PaperEmblem :seed="name" kind="person" class="size-20 sm:size-28" />
-          <div class="min-w-0 flex-1">
+          <div class="max-w-full flex-1 basis-32">
             <StatusBadge :status="application.status" audience="EMPLOYER" />
             <h2 class="mt-1 text-xl font-bold text-ink">{{ name }}</h2>
             <p v-if="application.candidate.profession" class="mt-1 text-sm text-ink">
@@ -99,7 +99,7 @@ function formatPeriod(start: string, end: string | null) {
             :key="questionId"
             class="flex items-baseline justify-between gap-6"
           >
-            <dt>{{ questionText }}</dt>
+            <dt class="min-w-0">{{ questionText }}</dt>
             <dd class="shrink-0 font-bold">{{ answer ? 'Sí' : 'No' }}</dd>
           </div>
         </dl>

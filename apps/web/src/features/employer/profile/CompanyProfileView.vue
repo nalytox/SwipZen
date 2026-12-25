@@ -95,14 +95,14 @@ void load()
     >
       <section>
         <CompanyLogo :profile="profile" @updated="profile = $event">
-          <h2 class="text-xl font-bold wrap-break-word text-ink">{{ profile.companyName }}</h2>
-          <p class="mt-1 text-sm wrap-break-word text-ink-muted">
+          <h2 class="text-xl font-bold text-ink">{{ profile.companyName }}</h2>
+          <p class="mt-1 text-sm text-ink-muted">
             {{ formatPlace(profile.city, profile.country) || 'Ciudad y país sin completar' }}
           </p>
         </CompanyLogo>
         <p
           v-if="profile.description"
-          class="mt-5 max-w-prose text-base wrap-break-word whitespace-pre-line text-ink"
+          class="mt-5 max-w-prose text-base whitespace-pre-line text-ink"
         >
           {{ profile.description }}
         </p>
@@ -114,7 +114,7 @@ void load()
               :href="profile.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="font-semibold wrap-anywhere text-brand-700 underline decoration-brand-300 hover:decoration-current"
+              class="font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
               >{{ profile.website }}</a
             >
           </dd>
@@ -130,7 +130,7 @@ void load()
         <dl class="mt-4 flex flex-col gap-3">
           <div v-for="{ label, value } in contact" :key="label">
             <dt class="text-sm text-ink-muted">{{ label }}</dt>
-            <dd class="wrap-anywhere text-ink" :class="{ 'font-semibold': value }">
+            <dd class="text-ink" :class="{ 'font-semibold': value }">
               {{ value ?? 'Sin completar' }}
             </dd>
           </div>

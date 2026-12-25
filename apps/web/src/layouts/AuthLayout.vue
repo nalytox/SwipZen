@@ -19,7 +19,7 @@ import BrandMark from '../components/ui/BrandMark.vue'
         <path d="M34 0H72L100 72V100H92z" class="fill-brand-200 mix-blend-multiply" />
         <path d="M0 72H100V100H0z" class="fill-match mix-blend-multiply" />
       </svg>
-      <p class="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink">
+      <p class="flex flex-wrap items-center gap-x-3 text-2xl font-bold tracking-tight text-ink">
         <BrandMark class="size-9" />
         SwipZen
       </p>
