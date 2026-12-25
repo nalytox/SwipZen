@@ -41,8 +41,6 @@ async function load() {
 async function closeForm() {
   editing.value = false
   await nextTick()
-  // The form is much longer: on a phone, the top of the sheet would stay under the sticky header.
-  window.scrollTo(0, 0)
   header.value?.querySelector('button')?.focus()
 }
 

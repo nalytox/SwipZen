@@ -67,8 +67,6 @@ async function mountProfile() {
   }
 }
 
-const scrollTo = vi.fn()
-
 const upload = vi.fn()
 const progress = ref(0)
 const uploading = ref(false)
@@ -76,7 +74,6 @@ const uploadError = ref<string | null>(null)
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.stubGlobal('scrollTo', scrollTo)
   vi.mocked(getOwnProfile).mockResolvedValue(PROFILE)
   progress.value = 0
   uploading.value = false
@@ -88,7 +85,6 @@ enableAutoUnmount(afterEach)
 
 afterEach(() => {
   for (const toast of toasts.value) dismiss(toast.id)
-  vi.unstubAllGlobals()
 })
 
 describe('ficha de la empresa', () => {
@@ -329,21 +325,6 @@ describe('editar el perfil', () => {
     expect(value('Teléfono')).toBe('+56 9 1111 1111')
     expect(document.activeElement).toBe(button('Editar perfil').element)
   })
-
-  it.each(['Guardar perfil', 'Cancelar'])(
-    'al salir con %s la página parte de arriba, porque el formulario es más largo que la ficha',
-    async (action) => {
-      vi.mocked(saveOwnProfile).mockResolvedValue(PROFILE)
-      const { button, edit } = await mountProfile()
-      await edit()
-      expect(scrollTo).not.toHaveBeenCalled()
-
-      await button(action).trigger('click')
-      await flushPromises()
-
-      expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0)
-    },
-  )
 
   it('Cancelar vuelve a la ficha y descarta los cambios', async () => {
     const { main, button, field, edit } = await mountProfile()
