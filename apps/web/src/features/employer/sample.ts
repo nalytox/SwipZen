@@ -1,17 +1,12 @@
 import type {
   ApplicationForEmployer,
   ApplicationStatus,
-  EmployerPublic,
   JobStatus,
   MatchDetail,
 } from '@swipzen/shared/common'
+import type { EmployerProfile } from '@swipzen/shared/employer'
 
 // Invented people and companies. Each screen drops its import when its card connects the API.
-
-export type OwnCompanyProfile = EmployerPublic & {
-  contactEmail: string | null
-  phone: string | null
-}
 
 export type JobPanelItem = {
   id: string
@@ -20,7 +15,7 @@ export type JobPanelItem = {
   counts: Record<ApplicationStatus, number>
 }
 
-export const SAMPLE_COMPANY: OwnCompanyProfile = {
+export const SAMPLE_COMPANY: EmployerProfile = {
   id: 'ecbd9c6a-62e9-4167-a220-ffad88cd5c34',
   companyName: 'Nubetrigo Software',
   description:
