@@ -18,6 +18,12 @@ function withoutRepeated(skills: string[]): string[] {
   })
 }
 
+const skill = requiredText(40)
+  // El formulario las separa por comas: una con coma quedaría partida al volver a guardar.
+  .refine((value) => !value.includes(','), 'Escribe una habilidad sin comas.')
+  // Postgres no guarda un emoji partido dentro de un arreglo: sin esto la API respondería 500.
+  .refine((value) => !/\p{Surrogate}/u.test(value), 'La habilidad tiene un carácter inválido.')
+
 export const CandidateProfileInputSchema = z.object({
   firstName: requiredText(80),
   lastName: requiredText(80),
@@ -28,7 +34,7 @@ export const CandidateProfileInputSchema = z.object({
   profession: optionalText(120),
   areaOfInterest: optional(JobCategorySchema),
   skills: z
-    .array(requiredText(40))
+    .array(skill)
     .max(MAX_SKILLS, `Agrega hasta ${MAX_SKILLS} habilidades.`)
     .default([])
     .transform(withoutRepeated),

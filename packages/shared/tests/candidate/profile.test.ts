@@ -69,6 +69,8 @@ describe('CandidateProfileInputSchema', () => {
   it.each([
     ['vacía', ['']],
     ['de 41 caracteres', ['a'.repeat(41)]],
+    ['con coma', ['C, C++']],
+    ['con un emoji partido', ['a\ud83d']],
     ['número 21', Array.from({ length: 21 }, (_, i) => `h${i}`)],
   ])('rechaza una habilidad %s', (_case, skills) => {
     expect(CandidateProfileInputSchema.safeParse({ ...NAME, skills }).success).toBe(false)

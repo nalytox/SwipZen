@@ -15,7 +15,7 @@ Rutas bajo `/api/v1/candidates`, todas con rol CANDIDATE y siempre sobre los dat
 | `city`, `region`, `country` | No | Hasta 100 caracteres cada uno |
 | `profession` | No | Hasta 120 caracteres |
 | `areaOfInterest` | No | Un valor de `JOB_CATEGORIES` (D-025) |
-| `skills` | No | Hasta 20 habilidades de hasta 40 caracteres. Las repetidas se guardan una vez, sin distinguir mayúsculas |
+| `skills` | No | Hasta 20 habilidades de hasta 40 caracteres, sin comas. Las repetidas se guardan una vez, sin distinguir mayúsculas |
 | `bio` | No | Hasta 2000 caracteres |
 
 Para postular hacen falta más campos que para guardar: los que revisa `isProfileComplete` (C-08).
