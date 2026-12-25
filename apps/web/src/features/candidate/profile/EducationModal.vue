@@ -22,6 +22,7 @@ const form = reactive({
   startDate: props.education?.startDate ?? '',
   endDate: props.education?.endDate ?? '',
 })
+const initial = JSON.stringify(form)
 const errors = ref<FieldErrors>({})
 const apiError = ref<string | null>(null)
 const submitting = ref(false)
@@ -31,6 +32,12 @@ const root = useTemplateRef<HTMLFormElement>('root')
 // Closing while it saves would lose what was written if the API then fails.
 function close() {
   if (!submitting.value) emit('close')
+}
+
+// Escape, the backdrop or the X can be an accident, unlike the cancel button.
+function dismiss() {
+  const isUntouched = JSON.stringify(form) === initial
+  if (submitting.value || isUntouched || window.confirm('¿Descartar lo que escribiste?')) close()
 }
 
 async function submit() {
@@ -73,7 +80,7 @@ async function submit() {
   <AppModal
     :open="true"
     :title="education ? 'Editar formación' : 'Agregar formación'"
-    @update:open="close"
+    @update:open="dismiss"
   >
     <form ref="root" class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <p class="text-sm text-ink-muted">Los campos con * son obligatorios.</p>

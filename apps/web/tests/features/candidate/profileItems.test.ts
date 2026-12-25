@@ -16,6 +16,11 @@ import { mountProfile, NOT_FOUND, OFFLINE, PROFILE } from './mountProfile'
 
 vi.mock('../../../src/api/candidate/profile')
 
+// West of UTC, where a plain date read in the local zone falls on the previous day.
+vi.hoisted(() => {
+  process.env.TZ = 'America/Santiago'
+})
+
 const [CURRENT, FIRST] = PROFILE.experiences as [Experience, Experience]
 const [SCHOOL] = PROFILE.educations as [Education]
 const EDIT_CURRENT = 'Editar Jefa de mantención en Frigorífico Sur'
@@ -358,5 +363,42 @@ describe('formación', () => {
 
     expect(dialog().exists()).toBe(false)
     expect(getOwnProfile).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe.each([
+  ['experiencia', EDIT_CURRENT, 'Cargo *'],
+  ['formación', EDIT_SCHOOL, 'Título o curso *'],
+])('cerrar sin guardar el formulario de %s', (_name, edit, label) => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sin cambios se cierra sin preguntar', async () => {
+    const confirm = vi.fn()
+    vi.stubGlobal('confirm', confirm)
+    const { dialog, click } = await mountItems()
+    await click(edit)
+
+    await pressEscape()
+
+    expect(confirm).not.toHaveBeenCalled()
+    expect(dialog().exists()).toBe(false)
+  })
+
+  it('con cambios pregunta antes, y si se arrepiente conserva lo escrito', async () => {
+    const confirm = vi.fn(() => false)
+    vi.stubGlobal('confirm', confirm)
+    const { dialog, click, field } = await mountItems()
+    await click(edit)
+    await field(label).setValue('Otro título')
+
+    await pressEscape()
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(field(label).element.value).toBe('Otro título')
+
+    confirm.mockReturnValue(true)
+    await pressEscape()
+    expect(dialog().exists()).toBe(false)
   })
 })

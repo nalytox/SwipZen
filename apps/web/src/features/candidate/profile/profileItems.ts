@@ -1,6 +1,6 @@
 import { ApiRequestError } from '../../../api/client'
 
-// Same order as the API: the latest start first and, on a tie, the last one added.
+// Same order as the API, except on a tie after editing: only the API knows which one was added last.
 export function withItem<T extends { id: string; startDate: string }>(items: T[], saved: T): T[] {
   const exists = items.some((item) => item.id === saved.id)
   const next = exists
