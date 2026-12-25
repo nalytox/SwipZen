@@ -3,12 +3,12 @@
 Límites y visibilidad: C-06 y D-008 (`docs/coordinacion/`).
 
 ### GET /files/:id
-- Rol: ninguno para `LOGO` y `JOB_IMAGE`. `CV` y `PHOTO`, solo su dueño, con `Authorization: Bearer`. El acceso del empleador lo agrega A3.3.
+- Rol: ninguno para `LOGO`, `COMPANY_IMAGE` y `JOB_IMAGE`. `CV` y `PHOTO`, solo su dueño, con `Authorization: Bearer`. El acceso del empleador lo agrega A3.3.
 - 200: el contenido del archivo, con su `Content-Type` y `Content-Length`, y además:
 
 | Tipo | Cabeceras |
 |---|---|
-| `LOGO`, `JOB_IMAGE` | `Content-Disposition: inline` y `Cross-Origin-Resource-Policy: cross-origin`, para que un `<img>` de la web los cargue directo |
+| `LOGO`, `COMPANY_IMAGE`, `JOB_IMAGE` | `Content-Disposition: inline` y `Cross-Origin-Resource-Policy: cross-origin`, para que un `<img>` de la web los cargue directo |
 | `PHOTO` | `Content-Disposition: inline` y `Cache-Control: private, no-store` |
 | `CV` | `Content-Disposition: attachment` con el nombre original y `Cache-Control: private, no-store` |
 
@@ -33,7 +33,8 @@ Cache-Control: private, no-store
 No hay un endpoint general: cada módulo tiene el suyo, y todos comparten el formato y los errores que siguen.
 
 - Body: `multipart/form-data` con un solo campo, `file`. Un segundo archivo o un campo de texto da 400.
-- Límites: `CV`, PDF de hasta 5 MB; `PHOTO`, `LOGO` y `JOB_IMAGE`, JPG, PNG o WebP de hasta 3 MB. El tipo se decide por los primeros bytes, no por la extensión.
+- Límites: `CV`, PDF de hasta 5 MB; `PHOTO`, `LOGO`, `COMPANY_IMAGE` y `JOB_IMAGE`, JPG, PNG o WebP de hasta 3 MB. El tipo se decide por los primeros bytes, no por la extensión.
+- `COMPANY_IMAGE`, la imagen de la empresa (D-028), todavía no tiene endpoint para subirla: llega con B2.1.
 - Errores: 400 VALIDATION_ERROR (sin archivo o con el formulario mal armado) · 413 FILE_TOO_LARGE · 415 UNSUPPORTED_FILE_TYPE
 
 En la API, la ruta usa `upload(kind)`, siempre después de `requireRole`:

@@ -1,6 +1,6 @@
 # Modelo de datos
 
-La fuente de verdad es `apps/api/prisma/schema.prisma` (Prisma 7, D-013), junto con su migración en `apps/api/prisma/migrations/`. Este diagrama sale de ese schema tal como quedó en E1.0. Quien cambie el schema actualiza este archivo en el mismo `chore(shared)`.
+La fuente de verdad es `apps/api/prisma/schema.prisma` (Prisma 7, D-013), junto con sus migraciones en `apps/api/prisma/migrations/`. Este diagrama sale de ese schema tal como quedó con D-028. Quien cambie el schema actualiza este archivo en el mismo `chore(shared)`.
 
 Las tablas van en snake_case plural y las columnas en snake_case. Todas usan ids `uuid` y tienen `created_at` y `updated_at`, y cada clave foránea tiene su índice. Son las 16 tablas de la sección 6 de la propuesta, sin `conversations` ni `messages`, que quedan para la Etapa 5.
 
@@ -54,6 +54,7 @@ erDiagram
         string city "opcional"
         string region "opcional"
         string country "opcional"
+        char comuna_code "opcional"
         string profession "opcional"
         string area_of_interest "opcional"
         string_list skills
@@ -103,6 +104,8 @@ erDiagram
         string phone "opcional"
         string website "opcional"
         uuid logo_file_id FK, UK "opcional"
+        uuid image_file_id FK, UK "opcional"
+        ImageShape image_shape "opcional"
         datetime created_at
         datetime updated_at
     }
@@ -112,8 +115,14 @@ erDiagram
         string title
         string company_name
         string location
+        char comuna_code "opcional"
         Modality modality
         string contract_type
+        string work_schedule "opcional"
+        string experience_level "opcional"
+        string education_level "opcional"
+        string language "opcional"
+        bool is_inclusive
         int salary_min "opcional"
         int salary_max "opcional"
         char salary_currency "opcional"
@@ -196,6 +205,7 @@ erDiagram
     files ||--o| resumes : "file_id"
     users ||--o| employer_profiles : "user_id"
     files |o--o| employer_profiles : "logo_file_id"
+    files |o--o| employer_profiles : "image_file_id"
     employer_profiles ||--o{ job_offers : "employer_id"
     files |o--o| job_offers : "image_file_id"
     job_offers ||--o{ job_questions : "job_offer_id"
@@ -220,6 +230,8 @@ erDiagram
 - **Mazo de ofertas:** índice `job_offers (status, published_at)`.
 - **Un CV vigente por candidato:** índice único parcial `resumes_one_current_per_candidate` sobre `resumes (candidate_id) WHERE is_current`.
 - **Matches (D-001):** el trigger de restricción diferido `matches_require_match_status` exige que la postulación esté en `MATCH` al confirmar la transacción. Si no lo está, la transacción falla con el código 23514.
+- **Imagen de la empresa (D-028):** el `CHECK` `employer_profiles_image_pair` exige que `image_file_id` e `image_shape` vengan las dos o ninguna.
+- **Listas en español (D-025, D-028):** `category`, `contract_type`, `work_schedule`, `experience_level`, `education_level` y `language` guardan el texto de su lista, y `comuna_code`, el código oficial de `COMUNAS`. Las listas están en `@swipzen/shared/common` y las valida la API, no la base.
 - **Borrado:** en cascada desde `users` a perfiles y tokens, desde `candidate_profiles` a experiencias, formación, CVs y swipes, desde `job_offers` a preguntas y swipes, y desde `applications` a respuestas y evaluación. Las demás claves foráneas usan Restrict. Por eso no se puede borrar un perfil o una oferta con postulaciones o matches, ni un archivo en uso, ni un usuario dueño de archivos.
 
 ## Enums
@@ -233,5 +245,6 @@ Tienen los mismos nombres y valores que en `@swipzen/shared/common`.
 | `JobStatus` | `DRAFT`, `ACTIVE`, `PAUSED`, `CLOSED` |
 | `Modality` | `ONSITE`, `HYBRID`, `REMOTE` |
 | `SwipeDirection` | `LEFT`, `RIGHT` |
-| `FileKind` | `CV`, `PHOTO`, `LOGO`, `JOB_IMAGE` |
+| `FileKind` | `CV`, `PHOTO`, `LOGO`, `COMPANY_IMAGE`, `JOB_IMAGE` |
+| `ImageShape` | `WIDE` (3 a 1), `SQUARE` (1 a 1) |
 | `ReviewDecision` | `ACCEPT`, `REJECT` |
