@@ -2,7 +2,7 @@
 
 Dueño: Arnaldo González (@nalytox). Solo el orquestador de B edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, al abrir los PR de las API de B2.1 y B2.2.
+**Última actualización:** 2026-12-25, con la pantalla de B2.1 terminada.
 
 ## Etapa actual
 
@@ -15,7 +15,7 @@ Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un 
 | E1.0 | Fusionada | feat/e1.0-monorepo | [#1](https://github.com/nalytox/SwipZen/pull/1) |
 | E1.1 | Fusionada | feat/e1.1-api-base | [#4](https://github.com/nalytox/SwipZen/pull/4) |
 | D-024, refresh token repetido (`chore(shared)`) | Fusionada | chore/shared-deteccion-refresh | [#6](https://github.com/nalytox/SwipZen/pull/6) |
-| B2.1 | API en revisión (PR abierto). Pantalla bloqueada por E1.3 | feat/b2.1-api-perfil-empresa | [#8](https://github.com/nalytox/SwipZen/pull/8) |
+| B2.1 | API en revisión (PR abierto). Pantalla en curso: terminada, falta abrir su PR | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8) |
 | B2.2 | API en revisión (PR abierto). Formulario bloqueado por E1.3 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
 | B2.3 | Bloqueada por B2.2 (API) y E1.3 (panel) | | |
 
