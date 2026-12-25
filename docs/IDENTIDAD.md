@@ -53,7 +53,7 @@ Para usar la marca fuera de la web, en `docs/marca/` están el logo, el símbolo
 
 ## Mazo
 
-Al arrastrar a la derecha, tu papel entra por la izquierda y cruza la tarjeta; a la izquierda, la tarjeta pierde el color. La tarjeta no gira. Los dos botones son una tira de dos papeles y en el celular quedan fijos sobre el menú. Con mucho zoom dejan de estar fijos, para que quede espacio donde leer la tarjeta.
+Al arrastrar a la derecha, tu papel entra por la izquierda y cruza la tarjeta; a la izquierda, la tarjeta pierde el color. La tarjeta no gira. Los dos botones son una tira de dos papeles y en el celular quedan fijos sobre el menú. En una ventana muy baja, con el celular de lado o con mucho zoom, se sueltan ellos y la cabecera, para que quede espacio donde leer.
 
 ## Movimiento
 

@@ -60,11 +60,13 @@ async function logout() {
 
     <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
       <header
-        class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 bg-surface px-4 pt-[env(safe-area-inset-top)] md:px-10"
+        class="top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 bg-surface px-4 pt-[env(safe-area-inset-top)] md:px-10 tall:sticky"
       >
         <p class="flex min-h-14 flex-wrap items-center gap-x-2 text-ink">
           <BrandMark class="size-6 md:hidden" />
-          <span class="text-lg font-bold tracking-tight md:hidden">SwipZen</span>
+          <span class="text-lg font-bold tracking-tight max-[17rem]:sr-only md:hidden"
+            >SwipZen</span
+          >
           <span class="text-sm text-ink-muted max-[22rem]:sr-only">{{ areaLabel }}</span>
         </p>
         <button
@@ -77,9 +79,7 @@ async function logout() {
         </button>
       </header>
 
-      <main
-        class="flex-1 px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:pt-4 md:pb-10"
-      >
+      <main class="flex-1 px-4 pt-2 pb-[calc(var(--spacing-menu)+2rem)] md:px-10 md:pt-4 md:pb-10">
         <RouterView />
       </main>
     </div>
@@ -88,12 +88,12 @@ async function logout() {
       :aria-label="`Menú de ${areaLabel}`"
       class="fixed inset-x-0 bottom-0 z-30 bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <!-- With a large text size it does not fit, so it scrolls sideways. -->
-      <ul class="flex overflow-x-auto">
+      <ul class="flex">
         <li v-for="item in items" :key="item.name" class="flex-1">
+          <!-- The text grows with the text size only as far as the five labels fit. -->
           <RouterLink
             :to="{ name: item.name }"
-            class="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold font-stretch-condensed whitespace-nowrap text-ink-muted -outline-offset-3"
+            class="flex min-h-16 flex-col items-center justify-center gap-1 px-[1vw] text-[min(var(--text-xs),4.3vw)] font-semibold font-stretch-condensed whitespace-nowrap text-ink-muted -outline-offset-3"
             exact-active-class="bg-brand-200 !text-ink"
           >
             <AppIcon :name="item.icon" :size="22" />
