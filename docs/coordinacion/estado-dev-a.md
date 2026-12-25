@@ -2,20 +2,22 @@
 
 Dueño: Felipe Scanda (@FelipeScanda). Solo el orquestador de A edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, al abrir el PR de E1.3.
+**Última actualización:** 2026-12-25, al abrir el PR de A2.1.
 
 ## Etapa actual
 
-Etapa 1. E1.2 y sus correcciones están fusionadas y E1.3 está en revisión: es la última tarjeta de la etapa. Después siguen A2.1 y A2.3.
+Etapa 2. La Etapa 1 está cerrada: E1.2, sus correcciones y E1.3 están fusionadas. A2.1 está en revisión. Después siguen A2.2, que depende de A2.1, y A2.3.
 
 ## Tarjetas
 
-| ID                   | Estado                   | Rama                     | PR     |
-| -------------------- | ------------------------ | ------------------------ | ------ |
-| E1.2                 | Fusionada                | feat/e1.2-web-base       | #2     |
-| Correcciones de E1.2 | Fusionada                | chore/shared-ajustes-web | #5     |
-| E1.3                 | En revisión (PR abierto) | feat/e1.3-integracion    | #7 |
-| A2.1, A2.3           | Bloqueadas por E1.3      |                          |        |
+| ID | Estado | Rama | PR |
+|---|---|---|---|
+| E1.2 | Fusionada | feat/e1.2-web-base | #2 |
+| Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
+| E1.3 | Fusionada | feat/e1.3-integracion | #7 |
+| A2.1 | En revisión (PR abierto) | feat/a2.1-perfil-candidato | #PRNUM |
+| A2.2 | Bloqueada por A2.1 | | |
+| A2.3 | Lista | | |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
@@ -25,7 +27,7 @@ Ninguno.
 
 ## Solicitudes al carril B
 
-Ninguna. Los pedidos para E1.1 quedaron resueltos en #4, y los de B para E1.3 (descartar el refresh en curso al cerrar sesión) están en E1.3.
+- Propuesta de `chore(shared)`: mover `employer/fields.ts` y la regla del teléfono a `common`. A2.1 las importa desde `employer/`, solo para leer, y así las dos fichas validan igual. Conviene hacerlo cuando #9 y #12 estén fusionados, porque también usan ese archivo. En el mismo PR pueden ir a `tests/helpers/` los helpers `loginWithoutProfile` y `raceOnProfiles`, que hoy están repetidos.
 
 ## Pendientes conocidos
 
@@ -36,6 +38,7 @@ Ninguna. Los pedidos para E1.1 quedaron resueltos en #4, y los de B para E1.3 (d
 
 ## Notas
 
+- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. A2.2 debe cambiar el texto "pronto podrás subirlo" de `ProfileView.vue`.
 - La web arranca con `npm run dev -w @swipzen/web`. La demo del mazo está en `/demo/mazo`, solo en desarrollo.
 - `SwipeDeck` es común: el carril B lo puede usar para el mazo de postulantes cambiando `acceptLabel` y `rejectLabel` ("Aceptar" y "Rechazar").
   - Recuerda los ids ya decididos: la pantalla puede agregar, quitar o filtrar ítems sin que se salten ni se repitan tarjetas. Un arreglo nuevo con los mismos ítems ya no reinicia el mazo.
