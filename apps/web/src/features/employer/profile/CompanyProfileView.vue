@@ -7,9 +7,9 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppCard from '../../../components/ui/AppCard.vue'
 import AppSpinner from '../../../components/ui/AppSpinner.vue'
 import ErrorState from '../../../components/ui/ErrorState.vue'
-import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
 import { apiErrorMessage } from '../../auth/formErrors'
 import { formatPlace } from '../format'
+import CompanyLogo from './CompanyLogo.vue'
 import CompanyProfileForm from './CompanyProfileForm.vue'
 
 const profile = ref<EmployerProfile | null>(null)
@@ -87,17 +87,19 @@ void load()
       @saved="onSaved"
       @cancel="closeForm"
     />
-    <AppCard v-else class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0">
+    <!-- Hidden and not removed while editing: a logo that is still uploading has to end up here. -->
+    <AppCard
+      v-if="profile"
+      v-show="!editing"
+      class="divide-y divide-line *:py-6 *:first:pt-0 *:last:pb-0"
+    >
       <section>
-        <div class="flex items-center gap-4 sm:gap-6">
-          <PaperEmblem :seed="profile.companyName" own class="size-20 sm:size-28" />
-          <div class="min-w-0">
-            <h2 class="text-xl font-bold wrap-break-word text-ink">{{ profile.companyName }}</h2>
-            <p class="mt-1 text-sm wrap-break-word text-ink-muted">
-              {{ formatPlace(profile.city, profile.country) || 'Ciudad y país sin completar' }}
-            </p>
-          </div>
-        </div>
+        <CompanyLogo :profile="profile" @updated="profile = $event">
+          <h2 class="text-xl font-bold wrap-break-word text-ink">{{ profile.companyName }}</h2>
+          <p class="mt-1 text-sm wrap-break-word text-ink-muted">
+            {{ formatPlace(profile.city, profile.country) || 'Ciudad y país sin completar' }}
+          </p>
+        </CompanyLogo>
         <p
           v-if="profile.description"
           class="mt-5 max-w-prose text-base wrap-break-word whitespace-pre-line text-ink"

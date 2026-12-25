@@ -1,14 +1,16 @@
-import type { EmployerProfile } from '@swipzen/shared/employer'
+import { EmployerProfileSchema, type EmployerProfile } from '@swipzen/shared/employer'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import { ApiRequestError } from '../../../src/api/client'
 import { getOwnProfile, saveOwnProfile } from '../../../src/api/employer/profile'
 import { useToast } from '../../../src/composables/useToast'
+import { useUpload } from '../../../src/composables/useUpload'
 import { deferred } from '../../deferred'
 import { mountEmployer } from './mountEmployer'
 
 vi.mock('../../../src/api/employer/profile')
+vi.mock('../../../src/composables/useUpload')
 
 const PROFILE: EmployerProfile = {
   id: '2f1c6a4e-8f0b-4b6e-9a53-1d2f3c4b5a69',
@@ -67,10 +69,18 @@ async function mountProfile() {
 
 const scrollTo = vi.fn()
 
+const upload = vi.fn()
+const progress = ref(0)
+const uploading = ref(false)
+const uploadError = ref<string | null>(null)
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.stubGlobal('scrollTo', scrollTo)
   vi.mocked(getOwnProfile).mockResolvedValue(PROFILE)
+  uploading.value = false
+  uploadError.value = null
+  vi.mocked(useUpload).mockReturnValue({ upload, progress, uploading, error: uploadError })
 })
 
 enableAutoUnmount(afterEach)
@@ -278,11 +288,13 @@ describe('completar el perfil por primera vez', () => {
 })
 
 describe('editar el perfil', () => {
-  it('parte de lo guardado, con el foco en el primer campo', async () => {
-    const { field, edit } = await mountProfile()
+  it('el formulario reemplaza a la ficha, parte de lo guardado y toma el foco', async () => {
+    const { main, field, edit } = await mountProfile()
+    expect(main.get('dl').isVisible()).toBe(true)
 
     await edit()
 
+    expect(main.get('dl').isVisible()).toBe(false)
     expect(field('Nombre de la empresa *').element.value).toBe('Panadería Tres Hornos')
     expect(field('Descripción').element.value).toBe(
       'Pan de masa madre para cafeterías y almacenes.',
@@ -361,5 +373,127 @@ describe('editar el perfil', () => {
     answer.reject(new ApiRequestError(0, 'INTERNAL', 'No pudimos conectar con el servidor.'))
     await flushPromises()
     expect(button('Cancelar').attributes('disabled')).toBeUndefined()
+  })
+})
+
+describe('logo', () => {
+  const LOGO_ID = '7b0e1d52-3c8a-4f7e-8d14-5a9c2e6f0b31'
+  const NEW_LOGO_ID = 'c94f2a17-6d3b-4e08-b5a1-0f7e8d2c6b93'
+  const PNG = new File(['png'], 'logo.png', { type: 'image/png' })
+
+  async function mountLogo(profile: EmployerProfile = PROFILE) {
+    vi.mocked(getOwnProfile).mockResolvedValue(profile)
+    const mounted = await mountProfile()
+    const input = mounted.main.get<HTMLInputElement>('input[type="file"]')
+
+    // jsdom has no file dialog. As in a browser, choosing the file that is already there fires
+    // nothing, and clearing the value forgets it.
+    let chosen: File[] = []
+    Object.defineProperties(input.element, {
+      files: { get: () => chosen },
+      value: { get: () => chosen[0]?.name ?? '', set: () => (chosen = []) },
+    })
+    return {
+      ...mounted,
+      input,
+      control: () => input.element.closest('label')?.textContent?.trim(),
+      choose: async (file: File) => {
+        if (chosen[0] === file) return
+        chosen = [file]
+        await input.trigger('change')
+        await flushPromises()
+      },
+    }
+  }
+
+  // The real one leaves the reason in `error` and rejects with it.
+  function rejectUpload() {
+    upload.mockImplementationOnce(async () => {
+      uploadError.value = 'Ese tipo de archivo no está permitido.'
+      throw new ApiRequestError(415, 'UNSUPPORTED_FILE_TYPE', uploadError.value)
+    })
+  }
+
+  it('sin logo muestra el emblema y ofrece subir uno', async () => {
+    const { main, input, control } = await mountLogo()
+
+    expect(main.find('img').exists()).toBe(false)
+    expect(main.find('svg[viewBox="0 0 100 100"]').exists()).toBe(true)
+    expect(control()).toBe('Subir logo')
+    expect(input.attributes('accept')).toBe('image/png,image/jpeg,image/webp')
+  })
+
+  it('con logo muestra la imagen de la API y ofrece cambiarlo', async () => {
+    const { main, control } = await mountLogo({ ...PROFILE, logoFileId: LOGO_ID })
+
+    const image = main.get('img')
+    expect(image.attributes('src')).toMatch(new RegExp(`/api/v1/files/${LOGO_ID}$`))
+    expect(image.attributes('alt')).toBe('Logo de Panadería Tres Hornos')
+    expect(main.find('svg[viewBox="0 0 100 100"]').exists()).toBe(false)
+    expect(control()).toBe('Cambiar logo')
+  })
+
+  it('al subirlo muestra el nuevo', async () => {
+    upload.mockResolvedValue({ ...PROFILE, logoFileId: NEW_LOGO_ID })
+    const { main, control, choose } = await mountLogo()
+
+    await choose(PNG)
+
+    expect(upload).toHaveBeenCalledExactlyOnceWith('/employers/me/logo', PNG, {
+      schema: EmployerProfileSchema,
+    })
+    expect(main.get('img').attributes('src')).toContain(NEW_LOGO_ID)
+    expect(control()).toBe('Cambiar logo')
+    expect(toasts.value).toMatchObject([{ kind: 'success', message: 'Actualizaste el logo.' }])
+  })
+
+  it('si lo rechaza, dice por qué y deja el anterior', async () => {
+    rejectUpload()
+    const { main, control, choose } = await mountLogo({ ...PROFILE, logoFileId: LOGO_ID })
+
+    await choose(PNG)
+
+    expect(main.get('[role="alert"]').text()).toBe('Ese tipo de archivo no está permitido.')
+    expect(main.get('img').attributes('src')).toContain(LOGO_ID)
+    expect(control()).toBe('Cambiar logo')
+    expect(toasts.value).toEqual([])
+  })
+
+  it('se puede elegir otra vez el mismo archivo después de un error', async () => {
+    rejectUpload()
+    const { choose } = await mountLogo()
+
+    await choose(PNG)
+    await choose(PNG)
+
+    expect(upload).toHaveBeenCalledTimes(2)
+  })
+
+  it('mientras sube dice cuánto lleva y no acepta otro archivo', async () => {
+    const { input, control } = await mountLogo()
+
+    uploading.value = true
+    progress.value = 45
+    await nextTick()
+
+    expect(control()).toBe('Subiendo, 45 %')
+    expect(input.attributes('disabled')).toBeDefined()
+  })
+
+  it('si termina de subir mientras editas, la ficha vuelve con el nuevo', async () => {
+    const answer = deferred<EmployerProfile>()
+    upload.mockReturnValue(answer.promise)
+    const { main, button, field, choose, edit } = await mountLogo()
+
+    await choose(PNG)
+    await edit()
+    await field('Ciudad').setValue('Rancagua')
+    answer.resolve({ ...PROFILE, logoFileId: NEW_LOGO_ID })
+    await flushPromises()
+    expect(field('Ciudad').element.value).toBe('Rancagua')
+
+    await button('Cancelar').trigger('click')
+    await flushPromises()
+    expect(main.get('img').attributes('src')).toContain(NEW_LOGO_ID)
   })
 })
