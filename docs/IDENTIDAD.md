@@ -9,7 +9,7 @@ Los colores están en `apps/web/src/styles/main.css` y las piezas en `apps/web/s
 1. **Un solo papel morado, en capas.** Cada tono es el papel base puesto sobre sí mismo dos, tres o más veces. La profundidad son capas: no hay degradados, sombras ni vidrio.
 2. **Donde dos papeles se cruzan, el color se carga.** El cruce siempre dice algo: el gesto del mazo, el estado de una postulación, un Match, la página actual del menú. No se usa de adorno.
 3. **Lila eres tú, amarillo es la otra parte.** Para quien postula, la empresa es amarilla; para la empresa, lo es la persona. El amarillo pleno (`match`) no se usa para otra cosa.
-4. **Cortes rectos.** Sin esquinas redondeadas. Las únicas curvas son la cabeza de una persona, el reloj y el hilo del volantín.
+4. **Cortes rectos.** Sin esquinas redondeadas. Las únicas curvas son las de una persona, el reloj y el hilo del volantín.
 5. **Rojo solo para errores y para borrar.** Rechazar una oferta o a una persona no es un error, así que va neutro.
 
 ## Colores
@@ -33,6 +33,8 @@ Los colores están en `apps/web/src/styles/main.css` y las piezas en `apps/web/s
 
 Encode Sans, variable y con licencia abierta. Viene en el sitio con `@fontsource-variable/encode-sans`, sin pedirla a otro servidor. Títulos en 700, botones y etiquetas en 600, texto en 430. La escala está en `main.css`, de `text-xs` (13 px) a `text-3xl` (36 px). El ancho condensado se usa solo en el menú móvil.
 
+Hay quien agranda la letra en su navegador. Una fila con emblema, logo, insignia o botón lleva `flex-wrap`, para que un nombre largo pase a la línea siguiente en vez de cortarse.
+
 ## Piezas
 
 | Pieza | Para qué |
@@ -47,9 +49,11 @@ Encode Sans, variable y con licencia abierta. Viene en el sitio con `@fontsource
 
 Cuando hay logo o foto, reemplaza al emblema en el mismo cuadro, sin filtros encima.
 
+Para usar la marca fuera de la web, en `docs/marca/` están el logo, el símbolo, sus versiones a una tinta y el ícono de la app.
+
 ## Mazo
 
-Al arrastrar a la derecha, tu papel entra por la izquierda y cruza la tarjeta; a la izquierda, la tarjeta pierde el color. La tarjeta no gira. Los dos botones son una tira de dos papeles y quedan siempre a la vista sobre el menú.
+Al arrastrar a la derecha, tu papel entra por la izquierda y cruza la tarjeta; a la izquierda, la tarjeta pierde el color. La tarjeta no gira. Los dos botones son una tira de dos papeles y en el celular quedan fijos sobre el menú. Con mucho zoom dejan de estar fijos, para que quede espacio donde leer la tarjeta.
 
 ## Movimiento
 
