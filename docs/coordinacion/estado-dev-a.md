@@ -2,11 +2,11 @@
 
 Dueño: Felipe Scanda (@FelipeScanda). Solo el orquestador de A edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-26, al abrir los PR de las pantallas de A2.3 y A2.2.
+**Última actualización:** 2026-12-26, al abrir el PR de los filtros que faltaban.
 
 ## Etapa actual
 
-Etapa 2. Las API de A2.3 y A2.2 están fusionadas y sus pantallas, en revisión: Explorar, Filtros y Detalle (A2.3), y Perfil con foto y CV (A2.2). Después siguen los filtros que faltan y la imagen de la empresa, cuando entre el #18, y la API de A2.4.
+Etapa 2. A2.2 está fusionada. De A2.3 queda en revisión el último PR: los filtros que faltaban, la comuna del candidato y la imagen de la empresa. Sigue A2.4, "Por completar".
 
 ## Tarjetas
 
@@ -16,14 +16,15 @@ Etapa 2. Las API de A2.3 y A2.2 están fusionadas y sus pantallas, en revisión:
 | Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
 | A2.1 | Fusionada | feat/a2.1-perfil-candidato | #13 |
-| A2.2 | API fusionada (#16). Pantallas en revisión (PR abierto) | feat/a2.2-pantallas | #19 |
-| A2.3 | API fusionada (#15). Pantallas en revisión (PR abierto) | feat/a2.3-pantallas | #20 |
+| A2.2 | Fusionada (API #16, pantallas #19) | feat/a2.2-pantallas | #19 |
+| A2.3 | API (#15) y pantallas (#20) fusionadas. Filtros que faltaban e imagen de la empresa, en revisión (PR abierto) | feat/a2.3-filtros-imagen | #PRF |
+| A2.4 | Lista | | |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
 ## Bloqueos
 
-- Los filtros que faltan (distancia, contrato, jornada, experiencia, estudios, idioma, inclusión, ocultar mi empresa) y la imagen de la empresa esperan el #18.
+- Ninguno.
 
 ## Solicitudes al carril B
 
@@ -34,6 +35,8 @@ Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusiona
   - En 360×640, el menú corta el contorno del foco de "Me interesa".
   - La regla de "Contrato indefinido" está dentro de `OfferCard` y el detalle la repite: conviene llevarla a `format.ts`.
   - `scrollBehavior`, en `router/index.ts`, sube la página también cuando solo cambia la query. Explorar lo compensa al filtrar.
+  - `AppSelect` guarda mucho espacio a la derecha: en dos columnas corta "Universitarios" y "Por obra o faena".
+  - A 320×568, una tarjeta con cargo y lugar muy largos deja los botones 44 px bajo el menú.
 - Propuesta de `chore(shared)`: mover `employer/fields.ts` y la regla del teléfono a `common`. A2.1 las importa desde `employer/`, solo para leer, y así las dos fichas validan igual. Conviene hacerlo cuando #9 y #12 estén fusionados, porque también usan ese archivo. En el mismo PR pueden ir a `tests/helpers/` los helpers `loginWithoutProfile` y `raceOnProfiles`, que hoy están repetidos.
 
 ## Pendientes conocidos
@@ -45,8 +48,8 @@ Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusiona
 
 ## Notas
 
-- Explorar (A2.3): los endpoints están en `docs/api/feed.md`. El feed filtra por modalidad (una o varias), área, sueldo desde con su moneda, con sueldo publicado y fecha de publicación. Felipe pidió adelantar los tres últimos, que la propuesta dejaba para la Etapa 5. La web manda solo los filtros en uso y repite el parámetro para varias modalidades (`modality=HYBRID&modality=REMOTE`). En la web, los filtros viven en la URL de `/candidato`. Los E2E insertan sus ofertas con `e2e/pages/candidate/offers.ts`, solo en localhost, y las borran al terminar.
-- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. Las fotos y los CV exigen la sesión, así que la web los pide con `fetchFile` (`api/candidate/files.ts`), no con un `<img>` ni un enlace directo.
+- Explorar (A2.3): los endpoints están en `docs/api/feed.md`. El feed filtra por modalidad (una o varias), área, sueldo desde con su moneda, con sueldo publicado y fecha de publicación. Felipe pidió adelantar los tres últimos, que la propuesta dejaba para la Etapa 5. La web manda solo los filtros en uso y repite el parámetro para varias modalidades (`modality=HYBRID&modality=REMOTE`). En la web, los filtros viven en la URL de `/candidato`. Los E2E insertan sus ofertas con `e2e/pages/candidate/offers.ts`, solo en localhost, y las borran al terminar. La imagen de la empresa se arma en `OfferCard.vue`, alrededor de `CardFace`: la vista previa de B2.1 puede usar esa misma tarjeta. En pantallas de menos de 640 px de alto no se muestra.
+- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone` y `comunaCode`, que la empresa no recibe, y el email de la cuenta viene de `auth.user`. Las fotos y los CV exigen la sesión, así que la web los pide con `fetchFile` (`api/candidate/files.ts`), no con un `<img>` ni un enlace directo.
 - La web arranca con `npm run dev -w @swipzen/web`. La demo del mazo está en `/demo/explorar`, solo en desarrollo.
 - `SwipeDeck` es común: el carril B lo puede usar para el mazo de postulantes cambiando `acceptLabel` y `rejectLabel` ("Aceptar" y "Rechazar").
   - Recuerda los ids ya decididos: la pantalla puede agregar, quitar o filtrar ítems sin que se salten ni se repitan tarjetas. Un arreglo nuevo con los mismos ítems ya no reinicia el mazo.
