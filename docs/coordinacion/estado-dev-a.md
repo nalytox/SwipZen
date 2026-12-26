@@ -16,8 +16,8 @@ Etapa 2. Las API de A2.3 y A2.2 están fusionadas y sus pantallas, en revisión:
 | Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
 | A2.1 | Fusionada | feat/a2.1-perfil-candidato | #13 |
-| A2.2 | API fusionada (#16). Pantallas en revisión (PR abierto) | feat/a2.2-pantallas | #PR22 |
-| A2.3 | API fusionada (#15). Pantallas en revisión (PR abierto) | feat/a2.3-pantallas | #PR23 |
+| A2.2 | API fusionada (#16). Pantallas en revisión (PR abierto) | feat/a2.2-pantallas | #19 |
+| A2.3 | API fusionada (#15). Pantallas en revisión (PR abierto) | feat/a2.3-pantallas | #20 |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
