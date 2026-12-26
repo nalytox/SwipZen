@@ -47,7 +47,7 @@ En este orden:
 
    | Qué | Para qué | Licencia |
    |---|---|---|
-   | [ESCO](https://esco.ec.europa.eu/es) | 3.039 ocupaciones con sus otros nombres en español, y las habilidades esenciales y opcionales de cada una | Libre para cualquier uso, citando a la Comisión Europea |
+   | [ESCO](https://esco.ec.europa.eu/es) | Unas 3.000 ocupaciones con sus otros nombres en español, y las habilidades esenciales y opcionales de cada una | Libre para cualquier uso, citando a la Comisión Europea |
    | [JobBERT-v3](https://huggingface.co/TechWolf/JobBERT-v3) | Comparar cargos y habilidades. Lee hasta 64 tokens: sirve para un título, no para un aviso entero | MIT |
    | [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) | Comparar textos más largos | MIT |
 
