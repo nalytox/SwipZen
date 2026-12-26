@@ -368,7 +368,7 @@ Aceptación: el E2E pasa en 375×812 y escritorio. El orquestador de A entrega e
 
 ### Etapa 5: después del MVP
 
-No tiene tarjetas. Chat entre Matches, notificaciones en tiempo real, correos, filtros avanzados, estadísticas, migración a S3 o R2, preguntas eliminatorias y deshacer el último swipe se planifican entre los dos cuando la Etapa 4 esté cerrada. Ningún orquestador empieza nada de esta lista por su cuenta.
+No tiene tarjetas. Niveles de afinidad (D-029, `docs/AFINIDAD.md`), chat entre Matches, notificaciones en tiempo real, correos, filtros avanzados, estadísticas, migración a S3 o R2, preguntas eliminatorias y deshacer el último swipe se planifican entre los dos cuando la Etapa 4 esté cerrada. Ningún orquestador empieza nada de esta lista por su cuenta.
 
 ---
 
