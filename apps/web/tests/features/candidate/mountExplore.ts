@@ -1,13 +1,19 @@
-import type { JobOfferCard, JobOfferPublic } from '@swipzen/shared/common'
+import { JobOfferCardSchema, type JobOfferCard, type JobOfferPublic } from '@swipzen/shared/common'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
 import { createRouter, createWebHistory, RouterView, type RouterHistory } from 'vue-router'
 import { ApiRequestError } from '../../../src/api/client'
+import { SAMPLE_OFFERS } from '../../../src/features/candidate/sample'
 import { routes } from '../../../src/router'
+
+// Under each fixture, for the fields that these screens do not use.
+const SAMPLE = SAMPLE_OFFERS[0]!
+const SAMPLE_CARD = JobOfferCardSchema.parse(SAMPLE)
 
 export function offerCard(number: number, changes: Partial<JobOfferCard> = {}): JobOfferCard {
   return {
+    ...SAMPLE_CARD,
     id: `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`,
     title: `Cargo ${number}`,
     companyName: 'Nube Canela Software',
@@ -28,12 +34,14 @@ export function offerCard(number: number, changes: Partial<JobOfferCard> = {}): 
 
 export function publicOffer(number: number, changes: Partial<JobOfferPublic> = {}): JobOfferPublic {
   return {
+    ...SAMPLE,
     ...offerCard(number),
     sectionResponsibilities: `Funciones ${number}`,
     sectionExperience: 'Un año con SQL.',
     sectionProfile: 'Explicas lo técnico en simple.',
     sectionBenefits: 'Viernes corto.',
     employer: {
+      ...SAMPLE.employer,
       id: '7a9d2c1b-3e4f-4a5b-8c6d-0e1f2a3b4c5d',
       companyName: 'Nube Canela Software',
       description: 'Hacemos reservas en línea.',
