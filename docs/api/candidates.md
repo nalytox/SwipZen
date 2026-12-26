@@ -2,7 +2,7 @@
 
 Rutas bajo `/api/v1/candidates`, todas con rol CANDIDATE y siempre sobre los datos propios. Los esquemas están en `@swipzen/shared/candidate`.
 
-`CandidateProfile` es lo que verá la empresa (`CandidateForEmployer`, C-03) más `phone`. No trae el email de la cuenta: ese viene en `GET /auth/me`.
+`CandidateProfile` es lo que verá la empresa (`CandidateForEmployer`, C-03) más `phone` y `comunaCode`, que la empresa no recibe. No trae el email de la cuenta: ese viene en `GET /auth/me`.
 
 ## Perfil
 
@@ -13,6 +13,7 @@ Rutas bajo `/api/v1/candidates`, todas con rol CANDIDATE y siempre sobre los dat
 | `firstName`, `lastName` | Sí | Hasta 80 caracteres cada uno |
 | `phone` | No | De 8 a 20 caracteres entre dígitos, espacios, guiones y paréntesis, con al menos 8 dígitos y un `+` opcional al inicio |
 | `city`, `region`, `country` | No | Hasta 100 caracteres cada uno |
+| `comunaCode` | No | Código de cinco dígitos de `COMUNAS` (`06101`). Sirve para filtrar ofertas por distancia (C-09) |
 | `profession` | No | Hasta 120 caracteres |
 | `areaOfInterest` | No | Un valor de `JOB_CATEGORIES` (D-025) |
 | `skills` | No | Hasta 20 habilidades de hasta 40 caracteres, sin comas. Las repetidas se guardan una vez, sin distinguir mayúsculas |
@@ -70,6 +71,7 @@ HTTP/1.1 200 OK
   "firstName": "Camila",
   "lastName": "Rojas",
   "phone": "+56 9 0000 0000",
+  "comunaCode": "06101",
   "city": "Rancagua",
   "region": null,
   "country": "Chile",
@@ -119,6 +121,7 @@ Content-Type: application/json
   "firstName": "Camila",
   "lastName": "Rojas",
   "phone": "+56 9 0000 0000",
+  "comunaCode": "06101",
   "city": "Rancagua",
   "country": "Chile",
   "profession": "Contadora",

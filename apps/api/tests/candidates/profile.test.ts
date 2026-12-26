@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { CandidateProfileSchema } from '@swipzen/shared/candidate'
+import { CandidateForEmployerSchema } from '@swipzen/shared/common'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { testApp } from '../helpers/app'
@@ -111,6 +112,16 @@ describe('GET /candidates/me', () => {
   })
 })
 
+// Hoy ninguna ruta de empleador muestra candidatos: la vista estricta es lo que protege a las que vengan.
+it('la vista que recibe la empresa rechaza la comuna', async () => {
+  const { headers } = await loginAs('CANDIDATE')
+  const { phone, comunaCode, ...visible } = (await putMe(headers, form)).body
+  expect(phone).toBe(form.phone)
+  expect(CandidateForEmployerSchema.safeParse(visible).success).toBe(true)
+  expect(comunaCode).toBe('06101')
+  expect(CandidateForEmployerSchema.safeParse({ ...visible, comunaCode }).success).toBe(false)
+})
+
 describe('PUT /candidates/me', () => {
   it('el primer PUT crea el perfil', async () => {
     const { headers } = await loginWithoutProfile()
@@ -136,6 +147,7 @@ describe('PUT /candidates/me', () => {
       firstName: 'Camila',
       lastName: 'Rojas',
       phone: null,
+      comunaCode: null,
       city: null,
       region: null,
       country: null,
@@ -183,6 +195,7 @@ describe('PUT /candidates/me', () => {
     ['un apellido de espacios', 'lastName', { lastName: '   ' }],
     ['un teléfono con letras', 'phone', { phone: '9 0000 0000 anexo 2' }],
     ['una ciudad de 101 caracteres', 'city', { city: 'a'.repeat(101) }],
+    ['una comuna que no existe', 'comunaCode', { comunaCode: '99999' }],
     ['una región de 101 caracteres', 'region', { region: 'a'.repeat(101) }],
     ['un país de 101 caracteres', 'country', { country: 'a'.repeat(101) }],
     ['una profesión de 121 caracteres', 'profession', { profession: 'a'.repeat(121) }],
