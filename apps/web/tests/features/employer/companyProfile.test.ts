@@ -20,6 +20,8 @@ const PROFILE: EmployerProfile = {
   country: 'Chile',
   website: 'https://treshornos.example',
   logoFileId: null,
+  imageFileId: null,
+  imageShape: null,
   contactEmail: 'personas@treshornos.example',
   phone: '+56 9 0000 0000',
 }
