@@ -27,7 +27,9 @@ test('una cuenta nueva completa su perfil y su experiencia, y todo sigue ahí al
   await page.getByLabel('Teléfono').fill('+56 9 0000 0000')
   await page.getByLabel('País').fill('Chile')
   await page.getByRole('button', { name: 'Guardar perfil' }).click()
-  await expect(page.getByText('Tienes los datos mínimos para postular')).toBeVisible()
+  await expect(
+    page.getByText('Para postular solo te falta subir tu CV.', { exact: true }),
+  ).toBeVisible()
 
   const dialog = page.getByRole('dialog')
   const add = page.getByRole('button', { name: 'Agregar experiencia' })
