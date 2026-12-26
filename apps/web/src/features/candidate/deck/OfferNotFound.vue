@@ -8,6 +8,6 @@ import LinkButton from '../../../components/ui/LinkButton.vue'
     title="No encontramos esta oferta"
     description="Puede que ya no esté publicada o que el enlace esté incompleto."
   >
-    <LinkButton :to="{ name: 'candidate.home' }">Volver a explorar</LinkButton>
+    <LinkButton :to="{ name: 'candidate.home', query: $route.query }">Volver a explorar</LinkButton>
   </EmptyState>
 </template>

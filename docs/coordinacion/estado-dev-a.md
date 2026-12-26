@@ -2,11 +2,11 @@
 
 Dueño: Felipe Scanda (@FelipeScanda). Solo el orquestador de A edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, al abrir el PR de la API de A2.3.
+**Última actualización:** 2026-12-26, al abrir los PR de las pantallas de A2.3 y A2.2.
 
 ## Etapa actual
 
-Etapa 2. De A2.3 y A2.2 va primero la API, en un PR cada una. Sus pantallas esperan el kit "Dos mitades", que hace Arnaldo, y van en otros dos PR: Explorar, Filtros y Detalle (A2.3), y foto, CV y el rediseño del perfil de A2.1 (A2.2).
+Etapa 2. Las API de A2.3 y A2.2 están fusionadas y sus pantallas, en revisión: Explorar, Filtros y Detalle (A2.3), y Perfil con foto y CV (A2.2). Después siguen los filtros que faltan y la imagen de la empresa, cuando entre el #18, y la API de A2.4.
 
 ## Tarjetas
 
@@ -16,45 +16,48 @@ Etapa 2. De A2.3 y A2.2 va primero la API, en un PR cada una. Sus pantallas espe
 | Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
 | A2.1 | Fusionada | feat/a2.1-perfil-candidato | #13 |
-| A2.2 | API en curso, sale en su propio PR. Pantallas bloqueadas por el kit nuevo | feat/a2.2-api-foto-cv | |
-| A2.3 | API en revisión (PR abierto). Pantallas bloqueadas por el kit nuevo | feat/a2.3-api-explorar | #15 |
+| A2.2 | API fusionada (#16). Pantallas en revisión (PR abierto) | feat/a2.2-pantallas | #19 |
+| A2.3 | API fusionada (#15). Pantallas en revisión (PR abierto) | feat/a2.3-pantallas | #20 |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
 ## Bloqueos
 
-- Las pantallas de A2.3 y A2.2 esperan el `chore(shared)` del kit "Dos mitades" (colores, letras, botones, campos, menú, logo y `SwipeDeck`).
+- Los filtros que faltan (distancia, contrato, jornada, experiencia, estudios, idioma, inclusión, ocultar mi empresa) y la imagen de la empresa esperan el #18.
 
 ## Solicitudes al carril B
 
-- Kit "Dos mitades" en un `chore(shared)`, junto con `docs/IDENTIDAD.md`, D-026 y el nombre SwipeZen, que todavía describen lo anterior.
-- En ese PR o en otro `chore(shared)`, ampliar `PROFILE_INCOMPLETE` en C-02: el swipe también lo responde si la cuenta aún no tiene perfil (D-022), porque `job_swipes` apunta a él.
-- Campos nuevos para los filtros que faltan (distancia, contrato, jornada, experiencia, estudios, idioma, inclusión, ocultar mi empresa) y para la imagen de la empresa.
+- Detalles del kit que aparecieron al armar las pantallas:
+  - En escritorio, `ToastHost` tapa el menú y bloquea sus clics mientras dura el aviso.
+  - Con letra al 200 %, el texto de `AppTextarea` se encima con su ayuda, y los botones de la tarjeta quedan bajo el menú o cortados.
+  - `AppSelect` lista "Selecciona una opción" aunque ya haya "Cualquiera".
+  - En 360×640, el menú corta el contorno del foco de "Me interesa".
+  - La regla de "Contrato indefinido" está dentro de `OfferCard` y el detalle la repite: conviene llevarla a `format.ts`.
+  - `scrollBehavior`, en `router/index.ts`, sube la página también cuando solo cambia la query. Explorar lo compensa al filtrar.
 - Propuesta de `chore(shared)`: mover `employer/fields.ts` y la regla del teléfono a `common`. A2.1 las importa desde `employer/`, solo para leer, y así las dos fichas validan igual. Conviene hacerlo cuando #9 y #12 estén fusionados, porque también usan ese archivo. En el mismo PR pueden ir a `tests/helpers/` los helpers `loginWithoutProfile` y `raceOnProfiles`, que hoy están repetidos.
 
 ## Pendientes conocidos
 
 - **Refresh y login cruzados:** si un refresh de la sesión anterior y un login se cruzan, la web descarta la respuesta vieja, pero su cookie podría llegar después y pisar la nueva; se notaría al recargar. Deducido del código, sin reproducir. En la práctica es difícil: la pantalla de ingreso aparece cuando el refresh inicial ya terminó.
 - **Carga inicial sin respuesta:** si la API acepta la conexión y no contesta, el spinner sigue hasta que el navegador corte. Ponerle un límite al refresh exige decidir el tiempo según dónde se despliegue la API.
-- **Alto del mazo (A2.3):** a 812 px, una oferta con textos largos puede dejar los botones de decidir debajo del menú.
-- **Menú en subpantallas:** el detalle, el asistente y el formulario de oferta no marcan ninguna entrada del menú, porque el inicio de cada rol es prefijo de todas las rutas y `RoleLayout` usa `exact-active-class`.
+- **Subida de CV al salir de Perfil (A2.2):** si se sale mientras sube y se vuelve antes de que termine, el CV nuevo no aparece hasta recargar. El archivo sí queda guardado. Resolverlo exige que `useUpload` siga la subida fuera de la pantalla.
+- **Descarga del CV en Android (A2.2):** usa un enlace `blob:` con `download`, que puede no funcionar en el WebView de Capacitor. Hay que probarla en un teléfono.
 
 ## Notas
 
-- Explorar (A2.3): los endpoints están en `docs/api/feed.md`. El feed filtra por modalidad (una o varias), área, sueldo desde con su moneda, con sueldo publicado y fecha de publicación. Felipe pidió adelantar los tres últimos, que la propuesta dejaba para la Etapa 5. La web manda solo los filtros en uso y repite el parámetro para varias modalidades (`modality=HYBRID&modality=REMOTE`).
-- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. Las pantallas de A2.2 deben cambiar el texto "pronto podrás subirlo" de `ProfileView.vue`.
-- La web arranca con `npm run dev -w @swipzen/web`. La demo del mazo está en `/demo/mazo`, solo en desarrollo.
+- Explorar (A2.3): los endpoints están en `docs/api/feed.md`. El feed filtra por modalidad (una o varias), área, sueldo desde con su moneda, con sueldo publicado y fecha de publicación. Felipe pidió adelantar los tres últimos, que la propuesta dejaba para la Etapa 5. La web manda solo los filtros en uso y repite el parámetro para varias modalidades (`modality=HYBRID&modality=REMOTE`). En la web, los filtros viven en la URL de `/candidato`. Los E2E insertan sus ofertas con `e2e/pages/candidate/offers.ts`, solo en localhost, y las borran al terminar.
+- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. Las fotos y los CV exigen la sesión, así que la web los pide con `fetchFile` (`api/candidate/files.ts`), no con un `<img>` ni un enlace directo.
+- La web arranca con `npm run dev -w @swipzen/web`. La demo del mazo está en `/demo/explorar`, solo en desarrollo.
 - `SwipeDeck` es común: el carril B lo puede usar para el mazo de postulantes cambiando `acceptLabel` y `rejectLabel` ("Aceptar" y "Rechazar").
   - Recuerda los ids ya decididos: la pantalla puede agregar, quitar o filtrar ítems sin que se salten ni se repitan tarjetas. Un arreglo nuevo con los mismos ítems ya no reinicia el mazo.
   - Si una decisión no se pudo guardar, `restore(id)` (expuesto por el componente) vuelve a mostrar la tarjeta. Quitar el ítem de la lista y reponerlo hace lo mismo.
   - La tarjeta restaurada queda arriba de la actual, así que la pantalla debe avisar con un toast. Si la pantalla recarga la lista tras cada decisión, debe descartar las respuestas antiguas: una que traiga de vuelta un ítem ya quitado lo mostraría otra vez.
   - `swipe-left` y `swipe-right` salen al decidir, no al terminar la animación. `empty` sale al terminar.
-- `StatusBadge` recibe `audience="EMPLOYER"` para los textos de la vista de empresa. Para los estados de una oferta (B2.3) está `AppBadge`, con `tone` y el texto en el slot.
 - `AppInput` siempre emite texto, también con `type="number"`: la pantalla convierte a número antes de validar.
 - Si el refresh falla por algo que no es un 401 (red, 429 o 500), la sesión se conserva y la llamada rechaza con ese error, para que la pantalla ofrezca reintentar.
 - Playwright levanta la web y la API. Usa la base `swipzen` con el seed; los pasos están en el README. `e2e/support/auth.ts` trae `loginAs`, `logout`, `menu` y `expectNoHorizontalOverflow`. Cada test inicia su sesión, sin `storageState` (D-024).
 - Las pantallas de E1.3 usan datos de ejemplo de `features/candidate/sample.ts` y `features/employer/sample.ts`, y lo avisan con `SampleNotice`. Cada tarjeta que conecte una pantalla quita su import y su aviso; la última borra el archivo.
 - Si `auth.logout()` falla, rechaza y la sesión sigue. Una petición que quedó en curso al cambiar de sesión se rechaza con su 401 y no se repite con la cuenta nueva; las subidas de `useUpload` hacen lo mismo. Si otra pestaña entró con otra cuenta, el siguiente refresh cierra esta sesión y lleva a `/ingresar`.
 - Los enlaces y botones dentro de una tarjeta del mazo reciben el clic, y arrastrar desde ellos decide la tarjeta sin navegar.
-- Los tonos `accept`, `reject`, `warning` y el botón primario cumplen contraste 4,5:1; `tests/components/ui/contrast.test.ts` lo mide.
+- `tests/components/ui/contrast.test.ts` mide el contraste de cada par de colores del kit.
 - `npm run test:e2e` no arranca si hay otro `vite` del proyecto corriendo (Vite 8 usa un lock por proyecto). `reuseExistingServer` reutiliza uno que ya esté en el puerto 5173.

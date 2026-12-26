@@ -1,0 +1,238 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getFeed, getOffer, swipeOffer } from '../../../src/api/candidate/feed'
+import { useToast } from '../../../src/composables/useToast'
+import { deferred } from '../../deferred'
+import {
+  ALREADY_SWIPED,
+  JOB_NOT_OPEN,
+  mountExplore,
+  NOT_FOUND,
+  OFFLINE,
+  page,
+  PROFILE_INCOMPLETE,
+  publicOffer,
+  stubScreen,
+} from './mountExplore'
+
+vi.mock('../../../src/api/candidate/feed')
+vi.mock('../../../src/api/candidate/profile')
+
+const OFFER = publicOffer(1)
+const PATH = `/candidato/ofertas/${OFFER.id}`
+
+const { toasts, dismiss } = useToast()
+const messages = () => toasts.value.map(({ message }) => message)
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  stubScreen()
+  vi.mocked(getOffer).mockResolvedValue(OFFER)
+  vi.mocked(getFeed).mockResolvedValue(page([]))
+  vi.mocked(swipeOffer).mockResolvedValue(undefined)
+})
+
+enableAutoUnmount(afterEach)
+
+afterEach(() => {
+  for (const { id } of [...toasts.value]) dismiss(id)
+  vi.unstubAllGlobals()
+})
+
+describe('detalle de la oferta', () => {
+  it('avisa que carga y muestra todo, sin llevar a postular', async () => {
+    const answer = deferred<typeof OFFER>()
+    vi.mocked(getOffer).mockReturnValueOnce(answer.promise)
+
+    const { main, titles } = await mountExplore(PATH)
+    expect(main.get('[role="status"]').text()).toBe('Cargando la oferta')
+
+    answer.resolve(OFFER)
+    await flushPromises()
+    expect(titles()).toEqual(['Cargo 1'])
+    expect(main.findAll('h2').map((h2) => h2.text())).toEqual([
+      'Qué harás',
+      'Qué piden',
+      'A quién buscan',
+      'Qué ofrecen',
+      'Te van a preguntar',
+      'Sobre Nube Canela Software',
+    ])
+    for (const text of [
+      'Desde $1.200.000',
+      'Híbrido en Rancagua',
+      'Contrato indefinido',
+      'Resumen 1',
+      'Funciones 1',
+      '¿Tienes experiencia con SQL?',
+      'Hacemos reservas en línea.',
+    ]) {
+      expect(main.text()).toContain(text)
+    }
+    expect(main.find('a[href*="postular"]').exists()).toBe(false)
+  })
+
+  it('el menú tiene encendida "Explorar"', async () => {
+    const { wrapper } = await mountExplore(PATH)
+    const lit = wrapper.get('nav').findAll('[aria-current]')
+    expect(lit.map((link) => [link.text(), link.attributes('aria-current')])).toEqual([
+      ['Explorar', 'true'],
+    ])
+  })
+
+  it('omite lo que la oferta no trae', async () => {
+    vi.mocked(getOffer).mockResolvedValue({
+      ...OFFER,
+      contractType: 'Plazo fijo, 6 meses',
+      sectionBenefits: null,
+      questions: [],
+      employer: { ...OFFER.employer, description: null, city: null, country: null },
+    })
+
+    const { main } = await mountExplore(PATH)
+    expect(main.findAll('h2').map((h2) => h2.text())).toEqual([
+      'Qué harás',
+      'Qué piden',
+      'A quién buscan',
+    ])
+    expect(main.text()).toContain('Plazo fijo, 6 meses')
+  })
+
+  it('si no existe lo dice y ofrece volver con los filtros', async () => {
+    vi.mocked(getOffer).mockRejectedValue(NOT_FOUND)
+
+    const { main, link } = await mountExplore(`${PATH}?area=Salud`)
+    expect(main.text()).toContain('No encontramos esta oferta')
+    expect(link('Volver a explorar')!.attributes('href')).toBe('/candidato?area=Salud')
+  })
+
+  it('si falla la carga deja reintentar', async () => {
+    vi.mocked(getOffer).mockRejectedValueOnce(OFFLINE)
+
+    const { main, click, titles } = await mountExplore(PATH)
+    expect(main.get('[role="alert"]').text()).toContain('No pudimos conectar con el servidor.')
+
+    await click('Reintentar')
+    expect(titles()).toEqual(['Cargo 1'])
+    // On the screen itself: what had the focus is gone.
+    expect(document.activeElement?.contains(main.get('h1').element)).toBe(true)
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('al cambiar de oferta carga la nueva y descarta la anterior', async () => {
+    const old = deferred<typeof OFFER>()
+    vi.mocked(getOffer).mockReturnValueOnce(old.promise)
+    vi.mocked(getOffer).mockResolvedValueOnce(publicOffer(2))
+
+    const { router, titles } = await mountExplore(PATH)
+    await router.push(`/candidato/ofertas/${publicOffer(2).id}`)
+    await flushPromises()
+    old.resolve(OFFER)
+    await flushPromises()
+
+    expect(titles()).toEqual(['Cargo 2'])
+  })
+})
+
+describe('decidir en el detalle', () => {
+  it('espera la respuesta, no se envía dos veces y vuelve con los filtros', async () => {
+    const answer = deferred<void>()
+    vi.mocked(swipeOffer).mockReturnValueOnce(answer.promise)
+
+    const { button, router } = await mountExplore(`${PATH}?area=Salud`)
+    const accept = button('Me interesa')!
+    const reject = button('Descartar')!
+    // All in the same tick, before the buttons are shown as disabled.
+    void accept.trigger('click')
+    void accept.trigger('click')
+    void reject.trigger('click')
+    await flushPromises()
+
+    expect(swipeOffer).toHaveBeenCalledExactlyOnceWith(OFFER.id, 'RIGHT')
+    expect(accept.attributes('aria-busy')).toBe('true')
+    expect(reject.attributes('disabled')).toBeDefined()
+    expect(router.currentRoute.value.name).toBe('candidate.offer')
+
+    answer.resolve()
+    await flushPromises()
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/candidato?area=Salud'))
+    expect(messages()).toEqual(['«Cargo 1» quedó en Por completar.'])
+  })
+
+  it('«Descartar» vuelve sin aviso', async () => {
+    const { click, router } = await mountExplore(PATH)
+    await click('Descartar')
+
+    expect(swipeOffer).toHaveBeenCalledExactlyOnceWith(OFFER.id, 'LEFT')
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/candidato'))
+    expect(messages()).toEqual([])
+  })
+
+  it.each([
+    ['ya decidida', ALREADY_SWIPED, ['Ya habías decidido sobre esta oferta.'], 'candidate.home'],
+    ['pausada', JOB_NOT_OPEN, ['«Cargo 1» ya no está disponible.'], 'candidate.home'],
+    ['borrada', NOT_FOUND, ['«Cargo 1» ya no está disponible.'], 'candidate.home'],
+    [
+      'sin perfil',
+      PROFILE_INCOMPLETE,
+      ['Completa tu perfil para empezar a decidir.'],
+      'candidate.profile',
+    ],
+  ])('%s', async (_name, error, notices, destination) => {
+    vi.mocked(swipeOffer).mockRejectedValueOnce(error)
+    const { click, router } = await mountExplore(PATH)
+    await click('Me interesa')
+
+    expect(messages()).toEqual(notices)
+    // The screen is loaded on demand.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(destination))
+  })
+
+  it('si falla se queda, avisa y deja reintentar desde el mismo botón', async () => {
+    vi.mocked(swipeOffer).mockRejectedValueOnce(OFFLINE)
+    const { click, button, router } = await mountExplore(PATH)
+    await click('Me interesa')
+
+    expect(messages()).toEqual(['No se guardó tu decisión sobre «Cargo 1». Inténtalo de nuevo.'])
+    expect(router.currentRoute.value.name).toBe('candidate.offer')
+    expect(document.activeElement).toBe(button('Me interesa')!.element)
+
+    await click('Me interesa')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('candidate.home'))
+  })
+
+  it('la decisión de una oferta no pasa a la siguiente', async () => {
+    const first = deferred<void>()
+    vi.mocked(swipeOffer).mockReturnValueOnce(first.promise)
+    const second = publicOffer(2)
+    const { click, button, router } = await mountExplore(PATH)
+    await click('Me interesa')
+    vi.mocked(getOffer).mockResolvedValue(second)
+    await router.push(`/candidato/ofertas/${second.id}`)
+    await flushPromises()
+
+    expect(button('Me interesa')!.attributes('aria-busy')).toBeUndefined()
+    expect(button('Descartar')!.attributes('disabled')).toBeUndefined()
+
+    first.reject(OFFLINE)
+    await flushPromises()
+    expect(document.activeElement).not.toBe(button('Me interesa')!.element)
+    expect(router.currentRoute.value.path).toContain(second.id)
+
+    await click('Descartar')
+    expect(swipeOffer).toHaveBeenLastCalledWith(second.id, 'LEFT')
+  })
+
+  it('si la persona ya se fue, la respuesta no la mueve', async () => {
+    const answer = deferred<void>()
+    vi.mocked(swipeOffer).mockReturnValueOnce(answer.promise)
+    const { click, router } = await mountExplore(PATH)
+    await click('Me interesa')
+    await router.push('/candidato/matches')
+    await flushPromises()
+    answer.resolve()
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('candidate.matches')
+  })
+})

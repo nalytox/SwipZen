@@ -5,13 +5,11 @@ import {
   JobOfferPublicSchema,
   MatchDetailSchema,
 } from '@swipzen/shared/common'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { RouterView } from 'vue-router'
 import { useToast } from '../../../src/composables/useToast'
-import { formatSalary } from '../../../src/features/candidate/format'
 import {
   SAMPLE_APPLICATIONS,
-  SAMPLE_DECK,
   SAMPLE_MATCHES,
   SAMPLE_OFFERS,
   SAMPLE_PENDING,
@@ -39,17 +37,9 @@ function article(wrapper: Wrapper, text: string) {
 
 const lastToast = () => useToast().toasts.value.at(-1)?.message
 
-beforeEach(() => {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn(() => ({ matches: true })),
-  )
-})
-
 afterEach(() => {
   const { toasts, dismiss } = useToast()
   for (const { id } of [...toasts.value]) dismiss(id)
-  vi.unstubAllGlobals()
 })
 
 describe('datos de ejemplo', () => {
@@ -72,8 +62,6 @@ describe('datos de ejemplo', () => {
 
 describe('pantallas del candidato', () => {
   it.each([
-    ['/candidato', 'candidate.home', 'Ofertas para ti'],
-    [`/candidato/ofertas/${OFFER.id}`, 'candidate.offer', OFFER.title],
     [`/candidato/ofertas/${OFFER.id}/postular`, 'candidate.apply', 'Postular'],
     ['/candidato/por-completar', 'candidate.pending', 'Por completar'],
     ['/candidato/postulaciones', 'candidate.applications', 'Postulaciones'],
@@ -87,7 +75,7 @@ describe('pantallas del candidato', () => {
   })
 
   it('el menú lleva a las cinco pantallas principales, en orden', async () => {
-    const { wrapper } = await open('/candidato')
+    const { wrapper } = await open('/candidato/matches')
 
     expect(
       wrapper
@@ -97,79 +85,22 @@ describe('pantallas del candidato', () => {
     ).toEqual(['Explorar', 'Por completar', 'Postulaciones', 'Matches', 'Perfil'])
   })
 
-  it.each([
-    ['/candidato', 'page'],
-    [`/candidato/ofertas/${OFFER.id}`, 'true'],
-    [`/candidato/ofertas/${OFFER.id}/postular`, 'true'],
-  ])('en %s el menú tiene encendida "Explorar"', async (path, current) => {
-    const { wrapper } = await open(path)
+  it('al postular el menú tiene encendida "Explorar"', async () => {
+    const { wrapper } = await open(`/candidato/ofertas/${OFFER.id}/postular`)
 
     const lit = wrapper.get('nav').findAll('[aria-current]')
     expect(lit.map((link) => [link.text(), link.attributes('aria-current')])).toEqual([
-      ['Explorar', current],
+      ['Explorar', 'true'],
     ])
   })
 
-  it.each(['', '/postular'])(
-    'una oferta desconocida%s ofrece volver a explorar',
-    async (suffix) => {
-      const { wrapper } = await open(`/candidato/ofertas/${UNKNOWN_ID}${suffix}`)
+  it('postular a una oferta desconocida ofrece volver a explorar', async () => {
+    const { wrapper } = await open(`/candidato/ofertas/${UNKNOWN_ID}/postular`)
 
-      expect(wrapper.text()).toContain('No encontramos esta oferta')
-      const back = wrapper.get('main').get('a')
-      expect(back.text()).toBe('Volver a explorar')
-      expect(back.attributes('href')).toBe('/candidato')
-    },
-  )
-})
-
-describe('mazo', () => {
-  const detailLink = (wrapper: Wrapper) => wrapper.get('[data-swipe-card] a').attributes('href')
-
-  it('la tarjeta dice la empresa, el cargo, el sueldo y el resumen', async () => {
-    const { wrapper } = await open('/candidato')
-    const offer = SAMPLE_DECK[0]!
-
-    for (const text of [offer.companyName, offer.title, formatSalary(offer), offer.summary]) {
-      expect(wrapper.get('[data-swipe-card]').text()).toContain(text)
-    }
-  })
-
-  it('"Ver detalle" sigue a la oferta que está arriba', async () => {
-    const { wrapper } = await open('/candidato')
-    expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[0]!.id}`)
-
-    await wrapper.get('[data-decision="reject"]').trigger('click')
-
-    expect(detailLink(wrapper)).toBe(`/candidato/ofertas/${SAMPLE_DECK[1]!.id}`)
-  })
-
-  it('al terminar muestra el estado vacío', async () => {
-    const { wrapper } = await open('/candidato')
-
-    for (let decided = 0; decided < SAMPLE_DECK.length; decided++) {
-      await wrapper.get('[data-decision="accept"]').trigger('click')
-    }
-
-    expect(wrapper.text()).toContain('Por ahora es todo')
-  })
-})
-
-describe('detalle de la oferta', () => {
-  it('muestra sus secciones y lleva a postular', async () => {
-    const { wrapper } = await open(`/candidato/ofertas/${OFFER.id}`)
-
-    expect(wrapper.text()).toContain(OFFER.sectionExperience)
-    expect(wrapper.text()).toContain(OFFER.sectionProfile)
-    expect(wrapper.text()).toContain(OFFER.sectionResponsibilities)
-    expect(wrapper.find(`a[href="/candidato/ofertas/${OFFER.id}/postular"]`).exists()).toBe(true)
-  })
-
-  it('omite "Qué ofrecemos" si la oferta no lo trae', async () => {
-    const offer = SAMPLE_OFFERS.find((item) => item.sectionBenefits === null)!
-    const { wrapper } = await open(`/candidato/ofertas/${offer.id}`)
-
-    expect(wrapper.text()).not.toContain('Qué ofrecemos')
+    expect(wrapper.text()).toContain('No encontramos esta oferta')
+    const back = wrapper.get('main').get('a')
+    expect(back.text()).toBe('Volver a explorar')
+    expect(back.attributes('href')).toBe('/candidato')
   })
 })
 
