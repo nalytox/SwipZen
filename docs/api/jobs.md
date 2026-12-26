@@ -13,18 +13,28 @@ Todas exigen `Authorization: Bearer <accessToken>` de una cuenta EMPLOYER. Una e
 | `title`, `location` | Sí | Hasta 120 caracteres |
 | `companyName` | No | Hasta 120 caracteres. Si falta, toma el nombre del perfil de la empresa |
 | `modality` | Sí | `ONSITE`, `HYBRID` o `REMOTE` |
-| `contractType` | Sí | Hasta 60 caracteres |
-| `category` | Sí | Una de `JOB_CATEGORIES`, en `@swipzen/shared/common` (D-025) |
+| `comunaCode` | Si es `ONSITE` o `HYBRID` | Código oficial de una comuna de `COMUNAS`, con sus cinco dígitos: `06101` y no `6101`. En una `REMOTE` es opcional, y si viene se guarda |
+| `contractType` | Sí | Uno de `CONTRACT_TYPES` |
+| `workSchedule` | Sí | Una de `WORK_SCHEDULES` |
+| `experienceLevel` | Sí | Uno de `EXPERIENCE_LEVELS` |
+| `educationLevel` | No | Uno de `EDUCATION_LEVELS`. En null, la oferta no pide estudios |
+| `language` | No | Uno de `LANGUAGES`. En null, no pide otro idioma |
+| `isInclusive` | No | `true` si está abierta a inclusión laboral. Si falta, queda en `false` |
+| `category` | Sí | Una de `JOB_CATEGORIES` |
 | `salaryMin`, `salaryMax` | No | Enteros de 1 a 1.000.000.000. Puede venir uno solo; si vienen los dos, el mínimo no supera al máximo |
 | `salaryCurrency` | Si hay sueldo | Código de tres letras, por ejemplo `CLP` |
 | `summary` | Sí | Hasta 300 caracteres |
 | `sectionExperience`, `sectionProfile`, `sectionResponsibilities` | Sí | Experiencia, Perfil y Funciones, hasta 3000 caracteres cada una |
 | `sectionBenefits` | No | Qué ofrecemos, hasta 3000 caracteres |
 
-- Un campo opcional que no llega o que llega vacío queda en null, salvo `companyName`.
+- Las listas y `COMUNAS` están en `@swipzen/shared/common` (D-025, D-028). Se envía y se guarda el texto en español, por ejemplo `Plazo fijo`.
+- `location` es el texto que ve el candidato; `comunaCode` sirve para medir la distancia.
+- Un campo opcional que no llega o que llega vacío queda en null, salvo `companyName` e `isInclusive`.
 - Cualquier otro campo se ignora. El estado solo cambia con el `PATCH`, y el dueño, las fechas y la imagen no se editan aquí.
 
 Las respuestas traen `JobOfferForEmployer`: ese mismo contenido más `id`, `imageFileId`, `status` y `publishedAt`.
+
+Una oferta anterior a D-028 puede traer un `contractType` fuera de la lista y `comunaCode`, `workSchedule` y `experienceLevel` en null. Al editarla rigen las reglas de la tabla.
 
 ## Estados
 
@@ -58,8 +68,12 @@ Content-Type: application/json
 {
   "title": "Analista de datos",
   "location": "Rancagua",
+  "comunaCode": "06101",
   "modality": "HYBRID",
   "contractType": "Indefinido",
+  "workSchedule": "Completa",
+  "experienceLevel": "1 a 3 años",
+  "educationLevel": "Técnicos",
   "category": "Tecnología y datos",
   "salaryMin": 1200000,
   "salaryMax": 1500000,
@@ -80,8 +94,14 @@ HTTP/1.1 201 Created
   "companyName": "Nube Canela Software",
   "imageFileId": null,
   "location": "Rancagua",
+  "comunaCode": "06101",
   "modality": "HYBRID",
   "contractType": "Indefinido",
+  "workSchedule": "Completa",
+  "experienceLevel": "1 a 3 años",
+  "educationLevel": "Técnicos",
+  "language": null,
+  "isInclusive": false,
   "category": "Tecnología y datos",
   "salaryMin": 1200000,
   "salaryMax": 1500000,
@@ -118,9 +138,9 @@ HTTP/1.1 200 OK
 - Body: `JobOfferInput`
 - 200: `JobOfferForEmployer`
 - Errores: 400 VALIDATION_ERROR · 401 UNAUTHENTICATED · 403 FORBIDDEN · 404 NOT_FOUND
-- Reemplaza el contenido completo: lo opcional que no llega queda en null, salvo `companyName`, que vuelve al nombre del perfil.
+- Reemplaza el contenido completo: lo opcional que no llega queda en null, salvo `companyName`, que vuelve al nombre del perfil, e `isInclusive`, que vuelve a `false`.
 - Se puede editar en cualquier estado, y no cambia el estado, `publishedAt` ni la imagen.
-- Ejemplo, que quita el sueldo:
+- Ejemplo, que quita el sueldo y pasa la oferta a remota:
 
 ```http
 PUT /api/v1/employer/jobs/2f1c6a4e-8f0b-4b6e-9a53-1d2f3c4b5a69
@@ -132,6 +152,8 @@ Content-Type: application/json
   "location": "Rancagua",
   "modality": "REMOTE",
   "contractType": "Indefinido",
+  "workSchedule": "Completa",
+  "experienceLevel": "Sin experiencia",
   "category": "Tecnología y datos",
   "summary": "Vas a ordenar los datos de reservas.",
   "sectionExperience": "No pedimos experiencia previa.",
@@ -144,7 +166,7 @@ Content-Type: application/json
 ```http
 HTTP/1.1 200 OK
 
-{ "id": "2f1c6a4e-8f0b-4b6e-9a53-1d2f3c4b5a69", "title": "Analista de datos junior", "salaryMin": null, "salaryMax": null, "salaryCurrency": null, "status": "DRAFT", ... }
+{ "id": "2f1c6a4e-8f0b-4b6e-9a53-1d2f3c4b5a69", "title": "Analista de datos junior", "comunaCode": null, "salaryMin": null, "salaryMax": null, "salaryCurrency": null, "status": "DRAFT", ... }
 ```
 
 ### PATCH /employer/jobs/:id/status

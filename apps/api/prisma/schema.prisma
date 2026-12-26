@@ -42,7 +42,13 @@ enum FileKind {
   CV
   PHOTO
   LOGO
+  COMPANY_IMAGE
   JOB_IMAGE
+}
+
+enum ImageShape {
+  WIDE
+  SQUARE
 }
 
 enum ReviewDecision {
@@ -112,7 +118,8 @@ model File {
 
   owner          User              @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
   candidatePhoto CandidateProfile?
-  employerLogo   EmployerProfile?
+  employerLogo   EmployerProfile?  @relation("EmployerLogo")
+  employerImage  EmployerProfile?  @relation("EmployerImage")
   jobImage       JobOffer?
   resume         Resume?
 
@@ -129,6 +136,7 @@ model CandidateProfile {
   city           String?
   region         String?
   country        String?
+  comunaCode     String?  @map("comuna_code") @db.Char(5)
   profession     String?
   areaOfInterest String?  @map("area_of_interest")
   skills         String[]
@@ -200,25 +208,29 @@ model Resume {
   @@map("resumes")
 }
 
+// imageFileId e imageShape vienen los dos o ninguno: lo exige un CHECK de la migración (D-028).
 model EmployerProfile {
-  id           String   @id @default(uuid()) @db.Uuid
-  userId       String   @unique @map("user_id") @db.Uuid
-  companyName  String   @map("company_name")
-  description  String?  @db.Text
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String      @unique @map("user_id") @db.Uuid
+  companyName  String      @map("company_name")
+  description  String?     @db.Text
   city         String?
   country      String?
-  contactEmail String?  @map("contact_email")
+  contactEmail String?     @map("contact_email")
   phone        String?
   website      String?
-  logoFileId   String?  @unique @map("logo_file_id") @db.Uuid
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  logoFileId   String?     @unique @map("logo_file_id") @db.Uuid
+  imageFileId  String?     @unique @map("image_file_id") @db.Uuid
+  imageShape   ImageShape? @map("image_shape")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
 
-  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  logoFile File?               @relation(fields: [logoFileId], references: [id], onDelete: Restrict)
-  jobs     JobOffer[]
-  reviews  ApplicationReview[]
-  matches  Match[]
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logoFile  File?               @relation("EmployerLogo", fields: [logoFileId], references: [id], onDelete: Restrict)
+  imageFile File?               @relation("EmployerImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  jobs      JobOffer[]
+  reviews   ApplicationReview[]
+  matches   Match[]
 
   @@map("employer_profiles")
 }
@@ -229,8 +241,14 @@ model JobOffer {
   title                   String
   companyName             String    @map("company_name")
   location                String
+  comunaCode              String?   @map("comuna_code") @db.Char(5)
   modality                Modality
   contractType            String    @map("contract_type")
+  workSchedule            String?   @map("work_schedule")
+  experienceLevel         String?   @map("experience_level")
+  educationLevel          String?   @map("education_level")
+  language                String?
+  isInclusive             Boolean   @default(false) @map("is_inclusive")
   salaryMin               Int?      @map("salary_min")
   salaryMax               Int?      @map("salary_max")
   salaryCurrency          String?   @map("salary_currency") @db.Char(3)

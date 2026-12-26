@@ -14,8 +14,11 @@ const JOBS = '/api/v1/employer/jobs'
 const required = {
   title: 'Analista de datos',
   location: 'Rancagua',
+  comunaCode: '06101',
   modality: 'HYBRID' as const,
   contractType: 'Indefinido',
+  workSchedule: 'Completa',
+  experienceLevel: '1 a 3 años',
   category: 'Tecnología y datos',
   summary: 'Vas a ordenar los datos de ventas.',
   sectionExperience: 'Un año con SQL.',
@@ -26,6 +29,9 @@ const required = {
 const full = {
   ...required,
   companyName: 'Viña Dos Soles',
+  educationLevel: 'Técnicos',
+  language: 'Inglés',
+  isInclusive: true,
   salaryMin: 900_000,
   salaryMax: 1_200_000,
   salaryCurrency: 'CLP',
@@ -36,6 +42,9 @@ const withoutOptionals = {
   ...required,
   // El nombre que la fábrica le pone al perfil.
   companyName: 'Acme',
+  educationLevel: null,
+  language: null,
+  isInclusive: false,
   salaryMin: null,
   salaryMax: null,
   salaryCurrency: null,
@@ -48,6 +57,16 @@ const invalid: [string, string, object][] = [
   ['una oferta sin Perfil', 'sectionProfile', { sectionProfile: undefined }],
   ['una oferta sin Funciones', 'sectionResponsibilities', { sectionResponsibilities: undefined }],
   ['una modalidad que no existe', 'modality', { modality: 'MARS' }],
+  ['una oferta híbrida sin comuna', 'comunaCode', { comunaCode: undefined }],
+  ['una oferta presencial sin comuna', 'comunaCode', { modality: 'ONSITE', comunaCode: undefined }],
+  ['una comuna que no existe', 'comunaCode', { comunaCode: '99999' }],
+  ['el nombre de una comuna', 'comunaCode', { comunaCode: 'Rancagua' }],
+  ['un código de comuna sin el cero', 'comunaCode', { comunaCode: '6101' }],
+  ['un contrato fuera de la lista', 'contractType', { contractType: 'Plazo fijo, 6 meses' }],
+  ['una oferta sin jornada', 'workSchedule', { workSchedule: undefined }],
+  ['una oferta sin la experiencia que pide', 'experienceLevel', { experienceLevel: undefined }],
+  ['unos estudios fuera de la lista', 'educationLevel', { educationLevel: 'Magíster' }],
+  ['un idioma fuera de la lista', 'language', { language: 'Klingon' }],
   ['una categoría fuera de la lista', 'category', { category: 'Tecnología' }],
   ['un sueldo mínimo mayor que el máximo', 'salaryMax', { salaryMin: 1_300_000 }],
   ['un sueldo sin moneda', 'salaryCurrency', { salaryCurrency: undefined }],
@@ -165,6 +184,15 @@ describe('POST /employer/jobs', () => {
     expect(res.body).toMatchObject(withoutOptionals)
   })
 
+  it('una oferta remota va sin comuna (D-028)', async () => {
+    const { headers } = await loginAs('EMPLOYER')
+    const res = await create({ ...required, modality: 'REMOTE', comunaCode: undefined }).set(
+      headers,
+    )
+    expect(res.status).toBe(201)
+    expect(res.body.comunaCode).toBeNull()
+  })
+
   it('acepta otro nombre de empresa', async () => {
     const { headers } = await loginAs('EMPLOYER')
     const res = await create({ ...required, companyName: 'Viña Dos Soles' }).set(headers)
@@ -222,6 +250,22 @@ describe('GET /employer/jobs/:id', () => {
       imageFileId: null,
       status: 'PAUSED',
       publishedAt: '2026-01-15T12:00:00.000Z',
+    })
+  })
+
+  it('lee una oferta anterior a D-028, con contrato libre y sin los campos nuevos', async () => {
+    const contractType = 'Plazo fijo, 6 meses'
+    const { headers, job } = await createOwnJob({ contractType })
+    const res = await get(job.id).set(headers)
+    expect(res.status).toBe(200)
+    expect(JobOfferForEmployerSchema.parse(res.body)).toMatchObject({
+      contractType,
+      comunaCode: null,
+      workSchedule: null,
+      experienceLevel: null,
+      educationLevel: null,
+      language: null,
+      isInclusive: false,
     })
   })
 })

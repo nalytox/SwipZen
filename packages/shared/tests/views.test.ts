@@ -21,6 +21,8 @@ const employer = {
   country: 'Chile',
   website: null,
   logoFileId: null,
+  imageFileId: null,
+  imageShape: null,
 }
 
 const candidate = {
@@ -62,6 +64,8 @@ const card = {
   title: 'Dev',
   companyName: 'Acme',
   logoFileId: null,
+  companyImageFileId: null,
+  companyImageShape: null,
   imageFileId: null,
   location: 'Rancagua',
   modality: 'REMOTE',
@@ -72,6 +76,21 @@ const card = {
   salaryCurrency: null,
   summary: 'Resumen',
   publishedAt: at,
+}
+
+const offer = {
+  ...card,
+  workSchedule: 'Completa',
+  experienceLevel: '1 a 3 años',
+  educationLevel: 'Técnicos',
+  language: 'Inglés',
+  isInclusive: true,
+  sectionExperience: 'Dos años',
+  sectionProfile: 'Perfil',
+  sectionResponsibilities: 'Tareas',
+  sectionBenefits: null,
+  employer,
+  questions: [{ id, text: '¿Por qué?', position: 0, isRequired: true }],
 }
 
 describe('vistas C-03', () => {
@@ -97,23 +116,51 @@ describe('vistas C-03', () => {
     expect(JobOfferCardSchema.safeParse({ ...card, publishedAt: 'ayer' }).success).toBe(false)
   })
 
-  it('JobOfferPublic incluye empleador público y preguntas', () => {
-    const full = {
-      ...card,
-      sectionExperience: 'Dos años',
-      sectionProfile: 'Perfil',
-      sectionResponsibilities: 'Tareas',
-      sectionBenefits: null,
-      employer,
-      questions: [{ id, text: '¿Por qué?', position: 0, isRequired: true }],
+  it('la imagen de la empresa viene con su forma, en su ficha y en la tarjeta (D-028)', () => {
+    for (const shape of ['WIDE', 'SQUARE']) {
+      const profile = { ...employer, imageFileId: id, imageShape: shape }
+      expect(EmployerPublicSchema.parse(profile)).toEqual(profile)
+      const withImage = { ...card, companyImageFileId: id, companyImageShape: shape }
+      expect(JobOfferCardSchema.parse(withImage)).toEqual(withImage)
     }
-    expect(JobOfferPublicSchema.safeParse(full).success).toBe(true)
+    expect(EmployerPublicSchema.safeParse({ ...employer, imageShape: 'ROUND' }).success).toBe(false)
+    expect(JobOfferCardSchema.safeParse({ ...card, companyImageShape: 'ROUND' }).success).toBe(
+      false,
+    )
+  })
+
+  it('JobOfferPublic incluye empleador público y preguntas', () => {
+    expect(JobOfferPublicSchema.parse(offer)).toEqual(offer)
     expect(
-      JobOfferPublicSchema.safeParse({ ...full, employer: { ...employer, phone: '1' } }).success,
+      JobOfferPublicSchema.safeParse({ ...offer, employer: { ...employer, phone: '1' } }).success,
     ).toBe(false)
     for (const key of ['sectionExperience', 'sectionProfile', 'sectionResponsibilities']) {
-      expect(JobOfferPublicSchema.safeParse({ ...full, [key]: null }).success).toBe(false)
+      expect(JobOfferPublicSchema.safeParse({ ...offer, [key]: null }).success).toBe(false)
     }
+  })
+
+  it('JobOfferPublic lee una oferta anterior a D-028, con contrato libre y sin los campos nuevos', () => {
+    const old = {
+      ...offer,
+      contractType: 'Plazo fijo, 6 meses',
+      workSchedule: null,
+      experienceLevel: null,
+      educationLevel: null,
+      language: null,
+      isInclusive: false,
+    }
+    expect(JobOfferPublicSchema.parse(old)).toEqual(old)
+  })
+
+  it('JobOfferPublic muestra lo que quedó guardado aunque su opción ya no esté en la lista', () => {
+    const renamed = {
+      ...offer,
+      workSchedule: 'Media jornada',
+      experienceLevel: '2 años',
+      educationLevel: 'Postgrado',
+      language: 'Francés',
+    }
+    expect(JobOfferPublicSchema.parse(renamed)).toEqual(renamed)
   })
 
   it('ApplicationForEmployer', () => {

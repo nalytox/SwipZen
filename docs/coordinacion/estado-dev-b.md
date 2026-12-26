@@ -2,11 +2,11 @@
 
 Dueño: Arnaldo González (@nalytox). Solo el orquestador de B edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, con la pantalla de B2.1 terminada.
+**Última actualización:** 2026-12-26, con el #15, el #16 y el #17 en `main`.
 
 ## Etapa actual
 
-Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un PR cada una, y la pantalla en otro. La de B2.1 está lista. Sigue el formulario de B2.2 y después B2.3.
+Etapa 2. Están fusionadas las API de B2.1 y B2.2, la pantalla de B2.1 y el diseño "Dos mitades" (D-027). Faltan los datos para los filtros y la imagen de la empresa (D-028), en un `chore(shared)`. Después siguen la imagen de la empresa en B2.1, el formulario de B2.2 y B2.3.
 
 ## Tarjetas
 
@@ -14,14 +14,20 @@ Etapa 2. E1.0 y E1.1 están fusionadas. De B2.1 y B2.2 va primero la API, en un 
 |---|---|---|---|
 | E1.0 | Fusionada | feat/e1.0-monorepo | [#1](https://github.com/nalytox/SwipZen/pull/1) |
 | E1.1 | Fusionada | feat/e1.1-api-base | [#4](https://github.com/nalytox/SwipZen/pull/4) |
-| D-024, refresh token repetido (`chore(shared)`) | Fusionada | chore/shared-deteccion-refresh | [#6](https://github.com/nalytox/SwipZen/pull/6) |
-| B2.1 | En revisión (PR abierto): la API y, después, la pantalla | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#12](https://github.com/nalytox/SwipZen/pull/12) |
-| B2.2 | API en revisión (PR abierto). Formulario bloqueado por E1.3 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
-| B2.3 | Bloqueada por B2.2 (API) y E1.3 (panel) | | |
+| B2.1 | API y pantalla fusionadas. La pantalla entró con el #17, que reemplazó al #12. Falta la imagen de la empresa, que espera a D-028 | feat/b2.1-api-perfil-empresa, feat/b2.1-pantalla-perfil | [#8](https://github.com/nalytox/SwipZen/pull/8), [#17](https://github.com/nalytox/SwipeZen/pull/17) |
+| B2.2 | API fusionada. Formulario bloqueado por D-028 | feat/b2.2-api-ofertas | [#9](https://github.com/nalytox/SwipZen/pull/9) |
+| B2.3 | Bloqueada por el formulario de B2.2 | | |
 
-Fuera de tarjeta: el `chore(shared)` del email en un Match (D-020) está fusionado ([#3](https://github.com/nalytox/SwipZen/pull/3)).
+Fuera de tarjeta, cada uno en su `chore(shared)`:
 
-La identidad visual (D-026) va en otro `chore(shared)`, en revisión ([#11](https://github.com/nalytox/SwipZen/pull/11)). Toca pantallas del carril A.
+| Qué | Estado | PR |
+|---|---|---|
+| Email en un Match (D-020) | Fusionado | [#3](https://github.com/nalytox/SwipZen/pull/3) |
+| Refresh token repetido (D-024) | Fusionado | [#6](https://github.com/nalytox/SwipZen/pull/6) |
+| Lista fija de categorías (D-025) | Fusionado | [#10](https://github.com/nalytox/SwipZen/pull/10) |
+| Identidad visual (D-026) | Fusionado. La reemplaza D-027 | [#11](https://github.com/nalytox/SwipZen/pull/11) |
+| Datos para filtros e imagen de la empresa (D-028) | En revisión (PR abierto) | [#18](https://github.com/nalytox/SwipeZen/pull/18) |
+| Diseño "Dos mitades" (D-027) | Fusionado. Toca pantallas del carril A | [#17](https://github.com/nalytox/SwipeZen/pull/17) |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
@@ -31,9 +37,9 @@ Ninguno.
 
 ## Solicitudes al carril A
 
-- Revisar y aprobar los PR de las API de B2.1 y B2.2, en ese orden. No tocan zonas comunes ni contratos.
-- En A2.3 (deslizar) y A3.1 (postular), leer la oferta con `SELECT ... FOR SHARE` dentro de la transacción que inserta. Sin ese bloqueo, si la empresa la borra en ese instante, el insert falla por la clave foránea y la API responde 500; si la pausa o la cierra, la postulación queda en una oferta que ya no está abierta (comprobado en B2.2).
-- En A2.1, si se valida el teléfono, usar la misma regla que `EmployerProfileInputSchema` (B2.1). Para compartirla hay que moverla a `common`.
+- El #18 cambia `feed.service.ts`, sus tests y `docs/api/feed.md`: Explorar y el detalle responden los campos nuevos de la oferta. Trae `main` a A2.3 cuando entre.
+- En A2.3, los filtros se responden con C-09, que dice con qué dato y qué regla va cada uno. Para la distancia falta que el candidato elija su comuna, en su perfil o en el mismo filtro: la columna y la lista ya existen.
+- En A3.1 (postular), leer la oferta con `SELECT ... FOR SHARE` dentro de la transacción que inserta, como ya lo hace el swipe del #15. Sin ese bloqueo, si la empresa la borra en ese instante, el insert falla por la clave foránea y la API responde 500; si la pausa o la cierra, la postulación queda en una oferta que ya no está abierta (comprobado en B2.2).
 
 ## Respuesta a los pedidos de A para E1.1
 
@@ -45,12 +51,18 @@ Los seis quedaron como los pediste. Están en C-05, C-06 y `docs/api/auth.md`. L
 - Para que `webServer` sepa que la API está lista, sirve `GET /api/v1/auth/me`, que responde 401.
 - `CV` y `PHOTO` exigen Bearer, así que un `<img>` no los carga (C-06). `LOGO` y `JOB_IMAGE` sí.
 
+## Respuesta a los pedidos de A en A2.2 y A2.3
+
+- `PROFILE_INCOMPLETE` en el swipe ya está en C-02, y el nombre de los archivos se guarda limpio y acotado (C-06). Los dos van en el #18.
+- El #12 se cerró sin fusionar: el #17 trae esa pantalla completa, ya en el diseño nuevo.
+
 ## Decisiones pendientes
 
-Ninguna. Las categorías de las ofertas quedan con la lista fija del [#10](https://github.com/nalytox/SwipZen/pull/10).
+- **Contacto de la empresa.** Hoy una empresa puede guardar su perfil sin correo ni teléfono, y quien haga Match con ella no tendría cómo escribirle. La pantalla lo avisa, pero no lo impide. Lo decide Arnaldo.
 
 ## Notas
 
+- El pedido de A de mover `employer/fields.ts` y la regla del teléfono a `common` queda para otro `chore(shared)`. Ya se puede hacer.
 - Para B2.3: al eliminar una oferta hay que borrar también su imagen, porque `JOB_IMAGE` es pública. El logo de B2.1 ya borra el anterior al reemplazarlo.
 - Propuesta de `chore(shared)`, de lo que apareció en B2.1: un nombre de archivo con un carácter nulo da 500 en cualquier subida; un email inválido responde "Inválido dirección de correo electrónico" (texto de Zod); las subidas no tienen límite por cuenta; y las imágenes públicas conservan sus metadatos (una foto de celular puede traer la ubicación) y no tienen tope de píxeles.
 - Propuesta de `chore(shared)`: al rechazar un archivo, `useUpload` dice lo mismo para el CV y para el logo, y el aviso por tamaño llega recién cuando terminó de subir. Con los límites de cada tipo en `common`, la web puede avisar antes y con el texto que corresponde.

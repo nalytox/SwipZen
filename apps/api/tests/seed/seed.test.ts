@@ -1,13 +1,17 @@
+import { readdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { buffer } from 'node:stream/consumers'
 import {
   APPLICATION_STATUSES,
   type ApplicationStatus,
   AuthResponseSchema,
+  COMUNAS,
   isProfileComplete,
   JOB_CATEGORIES,
   type ReviewDecision,
   type Role,
 } from '@swipzen/shared/common'
+import { JobOfferInputSchema } from '@swipzen/shared/employer'
 import request from 'supertest'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { seedDemo } from '../../prisma/seed/demo'
@@ -15,6 +19,7 @@ import { env } from '../../src/config/env'
 import { storage } from '../../src/storage'
 import { testApp } from '../helpers/app'
 import { resetDb, testPrisma } from '../helpers/db'
+import { createFile } from '../helpers/factories'
 
 async function countRows(): Promise<Record<string, number>> {
   const tables = await testPrisma.$queryRaw<{ name: string }[]>`
@@ -27,6 +32,10 @@ async function countRows(): Promise<Record<string, number>> {
     counts[name] = rows[0]!.count
   }
   return counts
+}
+
+function comunaName(comunaCode: string | null): string | undefined {
+  return COMUNAS.find(({ code }) => code === comunaCode)?.name
 }
 
 describe('seedDemo', () => {
@@ -87,6 +96,45 @@ describe('seedDemo', () => {
     ]
     expect(used).toHaveLength(9)
     for (const category of used) expect(JOB_CATEGORIES).toContain(category)
+  })
+
+  it('cada oferta pasa el formulario de hoy, en la comuna donde se trabaja (D-028)', async () => {
+    const jobs = await testPrisma.jobOffer.findMany()
+    expect(jobs).toHaveLength(6)
+    for (const job of jobs) {
+      expect(JobOfferInputSchema.safeParse(job).error).toBeUndefined()
+      const place = job.modality === 'REMOTE' ? undefined : job.location.split(',')[0]
+      expect(comunaName(job.comunaCode)).toBe(place)
+    }
+    expect(jobs.filter(({ isInclusive }) => isInclusive)).toHaveLength(1)
+  })
+
+  it('cada candidato tiene la comuna de su ciudad (D-028)', async () => {
+    const candidates = await testPrisma.candidateProfile.findMany()
+    expect(candidates).toHaveLength(3)
+    for (const { city, comunaCode } of candidates) expect(comunaName(comunaCode)).toBe(city)
+  })
+
+  it('una empresa tiene imagen horizontal y la otra cuadrada (D-028)', async () => {
+    const employers = await testPrisma.employerProfile.findMany({
+      include: { imageFile: true },
+      orderBy: { companyName: 'asc' },
+    })
+    expect(employers).toMatchObject([
+      { companyName: 'Logística Dos Faroles', imageShape: 'WIDE' },
+      { companyName: 'Nube Canela Software', imageShape: 'SQUARE' },
+    ])
+    const sources = ['empresa-horizontal.jpg', 'empresa-cuadrada.jpg']
+    for (const [index, { userId, imageFile }] of employers.entries()) {
+      expect(imageFile).toMatchObject({
+        ownerUserId: userId,
+        kind: 'COMPANY_IMAGE',
+        mime: 'image/jpeg',
+      })
+      const source = path.resolve(import.meta.dirname, '../../prisma/seed', sources[index]!)
+      const content = await buffer(await storage.getStream(imageFile!.storageKey))
+      expect(content.equals(await readFile(source))).toBe(true)
+    }
   })
 
   it('solo empresa2 no tiene email de contacto', async () => {
@@ -210,9 +258,32 @@ describe('repetir el seed', () => {
   })
 
   it('corre dos veces sin error ni duplicados', async () => {
-    expect(first).toMatchObject({ users: 5, job_offers: 6, applications: 6, matches: 1 })
+    expect(first).toMatchObject({ users: 5, files: 5, job_offers: 6, applications: 6, matches: 1 })
+    const stored = await readdir(env.storageDir)
     await seedDemo()
     expect(await countRows()).toEqual(first)
+    expect(await readdir(env.storageDir)).toEqual(stored)
+  })
+
+  it('no pisa una imagen que alguien cambió, y repone la que falta (D-028)', async () => {
+    const [changed, missing] = await testPrisma.employerProfile.findMany({
+      orderBy: { companyName: 'asc' },
+    })
+    const { id: imageFileId } = await createFile(changed!.userId, 'COMPANY_IMAGE')
+    const edited = await testPrisma.employerProfile.update({
+      where: { id: changed!.id },
+      data: { imageFileId, imageShape: 'SQUARE' },
+    })
+    await testPrisma.employerProfile.update({
+      where: { id: missing!.id },
+      data: { imageFileId: null, imageShape: null },
+    })
+    await seedDemo()
+    const [afterChanged, afterMissing] = await testPrisma.employerProfile.findMany({
+      orderBy: { companyName: 'asc' },
+    })
+    expect(afterChanged).toEqual(edited)
+    expect(afterMissing).toMatchObject({ imageFileId: expect.any(String), imageShape: 'SQUARE' })
   })
 
   it('repone lo que falta y no pisa lo que se cambió a mano', async () => {
@@ -240,13 +311,21 @@ describe('repetir el seed', () => {
     expect(await testPrisma.jobOffer.count({ where: { id: draft.id } })).toBe(1)
   })
 
-  it('si se corta a medias, al repetirlo queda completo', async () => {
-    await resetDb()
-    vi.spyOn(storage, 'put').mockRejectedValueOnce(new Error('disco lleno'))
-    await expect(seedDemo()).rejects.toThrow('disco lleno')
-    await seedDemo()
-    expect(await countRows()).toEqual(first)
-  })
+  it.each(['image/jpeg', 'application/pdf'])(
+    'si se corta al subir un %s, al repetirlo queda completo',
+    async (failing) => {
+      await resetDb()
+      const put = storage.put.bind(storage)
+      const spy = vi.spyOn(storage, 'put').mockImplementation(async (key, data, mime) => {
+        if (mime === failing) throw new Error('disco lleno')
+        await put(key, data, mime)
+      })
+      await expect(seedDemo()).rejects.toThrow('disco lleno')
+      spy.mockRestore()
+      await seedDemo()
+      expect(await countRows()).toEqual(first)
+    },
+  )
 })
 
 it('el seed se niega a correr en producción, porque su contraseña es pública', async () => {

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { JobOfferInputSchema } from '../../src/employer'
+import { JobOfferForEmployerSchema, JobOfferInputSchema } from '../../src/employer'
 
 const required = {
   title: 'Analista de datos',
   location: 'Rancagua',
+  comunaCode: '06101',
   modality: 'HYBRID',
   contractType: 'Indefinido',
+  workSchedule: 'Completa',
+  experienceLevel: '1 a 3 años',
   category: 'Tecnología y datos',
   summary: 'Vas a ordenar los datos de ventas.',
   sectionExperience: 'Un año con SQL.',
@@ -23,6 +26,9 @@ describe('JobOfferInputSchema', () => {
     expect(JobOfferInputSchema.parse(required)).toEqual({
       ...required,
       companyName: null,
+      educationLevel: null,
+      language: null,
+      isInclusive: false,
       salaryMin: null,
       salaryMax: null,
       salaryCurrency: null,
@@ -48,10 +54,62 @@ describe('JobOfferInputSchema', () => {
   )
 
   it.each([
+    ['contractType', 'Elige un tipo de contrato.'],
+    ['workSchedule', 'Elige una jornada.'],
+    ['experienceLevel', 'Elige la experiencia que pides.'],
+  ])('%s es obligatorio y se elige de su lista (D-028)', (field, message) => {
+    for (const value of [undefined, '', 'Lo que se acuerde']) {
+      expect(issuesOf({ [field]: value })).toEqual([{ path: field, message }])
+    }
+  })
+
+  it.each([
+    ['educationLevel', 'Técnicos', 'Elige los estudios de la lista.'],
+    ['language', 'Inglés', 'Elige un idioma de la lista.'],
+  ])('%s es opcional, pero se elige de su lista (D-028)', (field, value, message) => {
+    expect(JobOfferInputSchema.parse({ ...required, [field]: value })).toMatchObject({
+      [field]: value,
+    })
+    expect(JobOfferInputSchema.parse({ ...required, [field]: '' })).toMatchObject({ [field]: null })
+    expect(issuesOf({ [field]: 'Lo que se acuerde' })).toEqual([{ path: field, message }])
+  })
+
+  it('isInclusive solo admite un booleano', () => {
+    expect(JobOfferInputSchema.parse({ ...required, isInclusive: true }).isInclusive).toBe(true)
+    expect(issuesOf({ isInclusive: 'Sí' })).toEqual([
+      { path: 'isInclusive', message: expect.any(String) },
+    ])
+  })
+
+  it.each(['ONSITE', 'HYBRID'])(
+    'una oferta %s sin comuna pregunta dónde se trabaja',
+    (modality) => {
+      for (const comunaCode of [undefined, null, '']) {
+        expect(issuesOf({ modality, comunaCode })).toEqual([
+          { path: 'comunaCode', message: 'Elige la comuna donde se trabaja.' },
+        ])
+      }
+    },
+  )
+
+  it('una oferta remota va sin comuna, y si trae una se guarda', () => {
+    const remote = { ...required, modality: 'REMOTE' }
+    expect(JobOfferInputSchema.parse({ ...remote, comunaCode: undefined }).comunaCode).toBeNull()
+    expect(JobOfferInputSchema.parse(remote).comunaCode).toBe('06101')
+  })
+
+  it.each(['99999', 'Rancagua', '6101'])('la comuna %j no está en la lista', (comunaCode) => {
+    for (const modality of ['ONSITE', 'HYBRID', 'REMOTE']) {
+      expect(issuesOf({ modality, comunaCode })).toEqual([
+        { path: 'comunaCode', message: 'Elige una comuna de la lista.' },
+      ])
+    }
+  })
+
+  it.each([
     ['title', 120],
     ['companyName', 120],
     ['location', 120],
-    ['contractType', 60],
     ['summary', 300],
     ['sectionExperience', 3000],
     ['sectionProfile', 3000],
@@ -110,5 +168,37 @@ describe('JobOfferInputSchema', () => {
     expect(issuesOf({ ...salary, salaryCurrency: 'pesos' })).toEqual([
       { path: 'salaryCurrency', message: 'Usa el código de tres letras, por ejemplo CLP.' },
     ])
+  })
+})
+
+describe('JobOfferForEmployerSchema', () => {
+  it('trae la comuna y nada de la empresa, también en una oferta anterior a D-028', () => {
+    const job = {
+      ...required,
+      id: '2f1c6a4e-8f0b-4b6e-9a53-1d2f3c4b5a69',
+      companyName: 'Acme',
+      imageFileId: null,
+      educationLevel: 'Técnicos',
+      language: 'Inglés',
+      isInclusive: true,
+      salaryMin: null,
+      salaryMax: null,
+      salaryCurrency: null,
+      sectionBenefits: null,
+      status: 'DRAFT',
+      publishedAt: null,
+    }
+    expect(JobOfferForEmployerSchema.parse(job)).toEqual(job)
+    const old = {
+      ...job,
+      comunaCode: null,
+      contractType: 'Plazo fijo, 6 meses',
+      workSchedule: null,
+      experienceLevel: null,
+      educationLevel: null,
+      language: null,
+      isInclusive: false,
+    }
+    expect(JobOfferForEmployerSchema.parse(old)).toEqual(old)
   })
 })

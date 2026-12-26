@@ -25,7 +25,7 @@ function save(kind: FileKind, ownerUserId: string, originalName = 'archivo') {
 }
 
 describe('GET /files/:id', () => {
-  it.each<FileKind>(['LOGO', 'JOB_IMAGE'])(
+  it.each<FileKind>(['LOGO', 'COMPANY_IMAGE', 'JOB_IMAGE'])(
     '%s se ve sin sesión y desde la web, que está en otro origen',
     async (kind) => {
       const { userId } = await createEmployer()

@@ -24,6 +24,8 @@ export const SAMPLE_COMPANY: EmployerProfile = {
   country: 'Costa Lumbre',
   website: 'https://nubetrigo.example.com',
   logoFileId: null,
+  imageFileId: null,
+  imageShape: null,
   contactEmail: 'talento@example.com',
   phone: '+1 202 555 0100',
 }

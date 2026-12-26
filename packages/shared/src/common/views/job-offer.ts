@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ModalitySchema } from '../enums'
+import { ImageShapeSchema, ModalitySchema } from '../enums'
 import { EmployerPublicSchema } from './employer'
 
 export const JobOfferCardSchema = z.object({
@@ -7,6 +7,8 @@ export const JobOfferCardSchema = z.object({
   title: z.string(),
   companyName: z.string(),
   logoFileId: z.uuid().nullable(),
+  companyImageFileId: z.uuid().nullable(),
+  companyImageShape: ImageShapeSchema.nullable(),
   imageFileId: z.uuid().nullable(),
   location: z.string(),
   modality: ModalitySchema,
@@ -28,6 +30,11 @@ export const JobQuestionViewSchema = z.object({
 })
 
 export const JobOfferPublicSchema = JobOfferCardSchema.extend({
+  workSchedule: z.string().nullable(),
+  experienceLevel: z.string().nullable(),
+  educationLevel: z.string().nullable(),
+  language: z.string().nullable(),
+  isInclusive: z.boolean(),
   sectionExperience: z.string(),
   sectionProfile: z.string(),
   sectionResponsibilities: z.string(),

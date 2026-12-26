@@ -33,6 +33,16 @@ describe('saveUpload', () => {
     expect(await readFile(path.join(env.storageDir, file.storageKey))).toEqual(cv.buffer)
   })
 
+  it('guarda el nombre limpio: con un carácter nulo Postgres rechazaría la fila', async () => {
+    const { userId } = await createCandidate()
+    const file = await saveUpload({
+      ownerUserId: userId,
+      ...cv,
+      originalName: 'CV\u0000\nAna.html',
+    })
+    expect(file.originalName).toBe('CV Ana.html.pdf')
+  })
+
   it('si la fila no se puede crear, no queda el archivo', async () => {
     const before = await readdir(env.storageDir)
     await expect(saveUpload({ ownerUserId: randomUUID(), ...cv })).rejects.toMatchObject({

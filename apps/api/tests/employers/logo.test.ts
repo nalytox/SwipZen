@@ -64,6 +64,8 @@ describe('POST /employers/me/logo', () => {
       phone: null,
       website: null,
       logoFileId: expect.any(String),
+      imageFileId: null,
+      imageShape: null,
     })
     const profile = await request(app).get(`/api/v1/employers/${profileId}`)
     expect(profile.body.logoFileId).toBe(res.body.logoFileId)

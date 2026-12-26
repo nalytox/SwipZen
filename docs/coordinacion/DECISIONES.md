@@ -188,3 +188,19 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - El logo lleva el nombre adentro de las dos mitades. Lo eligió Arnaldo entre seis propuestas. Su figura no tiene igual entre las marcas registradas en Chile que se revisaron.
   - El nombre está libre en INAPI y en las tiendas de apps de Chile, revisado el 25 de diciembre de 2026. Las marcas más parecidas son "Swipe" (clases 36 y 42), "SWIPE IT" (35) y "SWIPE NIGHT" (9, 41, 42 y 45). Afuera ya existe Swipezen, un sitio de series cortas. Antes de pedir el registro conviene que lo mire un abogado.
   - Decir que sí toma 1,1 segundos hasta ver la tarjeta siguiente. Descartar, 0,6.
+
+### D-028 · Datos para los filtros y la imagen de la empresa
+- **Fecha:** 2026-12-25 · **Origen:** pedido de Arnaldo al aprobar el diseño. La forma de guardarlo es propuesta de Claude.
+- **Decisión:**
+  - Una oferta guarda su jornada, la experiencia y los estudios que pide, otro idioma, si está abierta a inclusión laboral y su comuna. El tipo de contrato pasa de texto libre a una lista.
+  - Las listas se guardan en español, igual que las categorías (D-025). La de contrato suma "Por obra o faena" a las cuatro opciones del diseño: es un contrato común en construcción y agricultura, y sin ella esas ofertas tendrían que mentir.
+  - La distancia se mide en línea recta entre comunas. `COMUNAS` trae las 346 con su código oficial y un punto aproximado. No se pide ninguna dirección.
+  - La imagen es de la empresa y aparece en todas sus ofertas. Se guarda junto con su forma, `WIDE` o `SQUARE`, para que la tarjeta reserve el espacio antes de cargarla.
+- **Motivo:** con texto libre cada forma de escribir un contrato o una ciudad queda como una distinta y no se puede filtrar, lo mismo que pasaba con las categorías. Para un radio de 5 a 100 km basta la comuna: no hace falta un servicio de mapas ni una extensión de Postgres, y la app no sabe dónde vive nadie.
+- **Qué adelanta:** la propuesta dejaba los filtros avanzados para la Etapa 5. El diseño aprobado los trae a la A2.3, que los suma de a poco: cada uno funciona por separado.
+- **Límites:**
+  - Dos lugares de una misma comuna quedan a 0 km, aunque en una comuna grande estén lejos.
+  - Solo cubre Chile. Una oferta presencial en otro país no se puede crear mientras la comuna sea obligatoria.
+  - La imagen por oferta de la propuesta (`job_offers.image_file_id`, `JOB_IMAGE`) sigue en el schema, sin uso y sin forma. Si algún día se muestra, necesita la suya.
+  - Una base local creada antes conserva los contratos antiguos y las ofertas sin comuna, hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
+  - De dónde sale cada punto: 246 son la ciudad principal en GeoNames (CC BY 4.0); 47, la de una lista abierta (`comunas-chile-mjt`, MIT); 28, el centro de una comuna de menos de 60 km²; y 25 se corrigieron a mano. Todos se compararon con los límites de la Biblioteca del Congreso Nacional y con otras dos listas de ciudades. El error normal es de 1 km, y en alguna comuna rural puede llegar a 3.

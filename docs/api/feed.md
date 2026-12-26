@@ -47,6 +47,8 @@ HTTP/1.1 200 OK
       "title": "Analista de datos",
       "companyName": "Nube Canela Software",
       "logoFileId": null,
+      "companyImageFileId": "5e8b1c2d-7a6f-4c3b-9d2e-8f1a0b9c7d6e",
+      "companyImageShape": "WIDE",
       "imageFileId": null,
       "location": "Rancagua",
       "modality": "HYBRID",
@@ -122,6 +124,8 @@ HTTP/1.1 200 OK
   "title": "Analista de datos",
   "companyName": "Nube Canela Software",
   "logoFileId": null,
+  "companyImageFileId": "5e8b1c2d-7a6f-4c3b-9d2e-8f1a0b9c7d6e",
+  "companyImageShape": "WIDE",
   "imageFileId": null,
   "location": "Rancagua",
   "modality": "HYBRID",
@@ -132,6 +136,11 @@ HTTP/1.1 200 OK
   "salaryCurrency": "CLP",
   "summary": "Vas a ordenar los datos de reservas y convertirlos en reportes.",
   "publishedAt": "2026-12-24T15:04:05.000Z",
+  "workSchedule": "Completa",
+  "experienceLevel": "1 a 3 años",
+  "educationLevel": "Universitarios",
+  "language": null,
+  "isInclusive": true,
   "sectionExperience": "Un año con SQL.",
   "sectionProfile": "Explicas lo técnico en simple.",
   "sectionResponsibilities": "Preparar los reportes de cada semana.",
@@ -143,7 +152,9 @@ HTTP/1.1 200 OK
     "city": "Rancagua",
     "country": "Chile",
     "website": null,
-    "logoFileId": null
+    "logoFileId": null,
+    "imageFileId": "5e8b1c2d-7a6f-4c3b-9d2e-8f1a0b9c7d6e",
+    "imageShape": "WIDE"
   },
   "questions": [
     {

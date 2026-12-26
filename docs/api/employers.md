@@ -4,6 +4,8 @@ Rutas bajo `/api/v1/employers`. `EmployerProfileInput` y `EmployerProfile` está
 
 El contacto de la empresa (`contactEmail` y `phone`) solo sale en las respuestas de `/employers/me` y `/employers/me/logo`. Es el que ella escribió en su perfil: si lo deja vacío va en null, nunca con el email de su cuenta (D-020).
 
+La imagen de la empresa sale en todas las respuestas, en `imageFileId` e `imageShape`, y es la que muestra la tarjeta de cada una de sus ofertas (D-028). Vienen las dos o ninguna. La forma es `WIDE`, de 3 a 1, o `SQUARE`, de 1 a 1, y sirve para reservar el espacio antes de cargarla. Subirla llega con B2.1: por ahora solo la tienen las empresas del seed.
+
 ## Perfil
 
 `EmployerProfileInput` es el body del `PUT`:
@@ -43,6 +45,8 @@ HTTP/1.1 200 OK
   "country": "Chile",
   "website": "https://treshornos.example",
   "logoFileId": "7b0e1d52-3c8a-4f7e-8d14-5a9c2e6f0b31",
+  "imageFileId": "3e9d5c80-2b1f-4a6d-9c37-8f4e1b0a7d52",
+  "imageShape": "WIDE",
   "contactEmail": "personas@treshornos.example",
   "phone": "+56 9 0000 0000"
 }
@@ -54,7 +58,7 @@ HTTP/1.1 200 OK
 - 200: `EmployerProfile`, también la primera vez, que es cuando nace el perfil (D-022)
 - Errores: 400 VALIDATION_ERROR · 401 UNAUTHENTICATED · 403 FORBIDDEN
 - Reemplaza el perfil completo: un campo que no llega, o que llega vacío, queda en null.
-- No toca el logo. `logoFileId` y cualquier otro campo que no sea del formulario se ignoran.
+- No toca el logo ni la imagen. `logoFileId`, `imageFileId`, `imageShape` y cualquier otro campo que no sea del formulario se ignoran.
 - Ejemplo:
 
 ```http
@@ -82,6 +86,8 @@ HTTP/1.1 200 OK
   "country": "Chile",
   "website": null,
   "logoFileId": "7b0e1d52-3c8a-4f7e-8d14-5a9c2e6f0b31",
+  "imageFileId": "3e9d5c80-2b1f-4a6d-9c37-8f4e1b0a7d52",
+  "imageShape": "WIDE",
   "contactEmail": "personas@treshornos.example",
   "phone": null
 }
@@ -119,6 +125,8 @@ HTTP/1.1 200 OK
   "country": "Chile",
   "website": null,
   "logoFileId": "c94f2a17-6d3b-4e08-b5a1-0f7e8d2c6b93",
+  "imageFileId": "3e9d5c80-2b1f-4a6d-9c37-8f4e1b0a7d52",
+  "imageShape": "WIDE",
   "contactEmail": "personas@treshornos.example",
   "phone": null
 }
@@ -145,6 +153,8 @@ HTTP/1.1 200 OK
   "city": "San Fernando",
   "country": "Chile",
   "website": null,
-  "logoFileId": "c94f2a17-6d3b-4e08-b5a1-0f7e8d2c6b93"
+  "logoFileId": "c94f2a17-6d3b-4e08-b5a1-0f7e8d2c6b93",
+  "imageFileId": "3e9d5c80-2b1f-4a6d-9c37-8f4e1b0a7d52",
+  "imageShape": "WIDE"
 }
 ```

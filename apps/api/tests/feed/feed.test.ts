@@ -55,21 +55,26 @@ describe('GET /feed/jobs', () => {
     const [job] = await createJobs([
       { salaryMin: 900_000, salaryMax: 1_200_000, salaryCurrency: 'CLP', publishedAt: day(1) },
     ])
-    const logo = await testPrisma.file.create({
-      data: {
-        ownerUserId: (
-          await testPrisma.employerProfile.findUniqueOrThrow({ where: { id: job!.employerId } })
-        ).userId,
-        kind: 'LOGO',
-        storageKey: 'logo-de-prueba',
-        mime: 'image/png',
-        size: 1,
-        originalName: 'logo.png',
-      },
+    const { userId } = await testPrisma.employerProfile.findUniqueOrThrow({
+      where: { id: job!.employerId },
     })
+    const [logo, image] = await Promise.all(
+      (['LOGO', 'COMPANY_IMAGE'] as const).map((kind) =>
+        testPrisma.file.create({
+          data: {
+            ownerUserId: userId,
+            kind,
+            storageKey: `${kind}-de-prueba`,
+            mime: 'image/png',
+            size: 1,
+            originalName: 'imagen.png',
+          },
+        }),
+      ),
+    )
     await testPrisma.employerProfile.update({
       where: { id: job!.employerId },
-      data: { logoFileId: logo.id },
+      data: { logoFileId: logo!.id, imageFileId: image!.id, imageShape: 'WIDE' },
     })
     const res = await getFeed(headers)
     expect(res.status).toBe(200)
@@ -79,7 +84,9 @@ describe('GET /feed/jobs', () => {
           id: job!.id,
           title: 'Desarrollador',
           companyName: 'Acme',
-          logoFileId: logo.id,
+          logoFileId: logo!.id,
+          companyImageFileId: image!.id,
+          companyImageShape: 'WIDE',
           imageFileId: null,
           location: 'Santiago',
           modality: 'REMOTE',

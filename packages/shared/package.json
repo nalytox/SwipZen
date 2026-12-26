@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./common": "./src/common/index.ts",
     "./candidate": "./src/candidate/index.ts",

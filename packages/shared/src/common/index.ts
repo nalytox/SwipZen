@@ -1,5 +1,6 @@
 export * from './application-status'
 export * from './auth'
+export * from './comunas'
 export * from './enums'
 export * from './errors'
 export * from './profile'
