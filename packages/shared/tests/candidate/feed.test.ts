@@ -48,6 +48,52 @@ describe('FeedFiltersSchema', () => {
     expect(issues({ salaryFrom: '900000' })).toEqual(['salaryCurrency'])
   })
 
+  it('convierte los filtros de la oferta', () => {
+    expect(
+      FeedFiltersSchema.parse({
+        distanceKm: '25',
+        comunaCode: '06101',
+        workSchedule: 'Parcial',
+        contractType: 'Por obra o faena',
+        experienceLevel: 'Sin experiencia',
+        educationLevel: 'Técnicos',
+        language: 'NONE',
+        inclusive: 'true',
+        hideCurrentEmployer: 'false',
+      }),
+    ).toEqual({
+      distanceKm: 25,
+      comunaCode: '06101',
+      workSchedule: 'Parcial',
+      contractType: 'Por obra o faena',
+      experienceLevel: 'Sin experiencia',
+      educationLevel: 'Técnicos',
+      language: 'NONE',
+      inclusive: true,
+      hideCurrentEmployer: false,
+    })
+  })
+
+  it('la comuna puede venir sola, pero la distancia exige comuna', () => {
+    expect(issues({ comunaCode: '06101' })).toBeUndefined()
+    expect(issues({ distanceKm: '25' })).toEqual(['comunaCode'])
+  })
+
+  it.each([
+    ['distanceKm', '30'],
+    ['distanceKm', '25.0'],
+    ['comunaCode', '99999'],
+    ['workSchedule', 'Nocturna'],
+    ['contractType', 'Temporal'],
+    ['experienceLevel', 'Mucha'],
+    ['educationLevel', 'Doctorado'],
+    ['language', 'Klingon'],
+    ['inclusive', '1'],
+    ['hideCurrentEmployer', ''],
+  ])('rechaza %s=%s', (field, value) => {
+    expect(issues({ comunaCode: '06101', [field]: value })).toEqual([field])
+  })
+
   it('salaryFrom va de 1 a 1.000.000.000', () => {
     const salary = (salaryFrom: string) => issues({ salaryFrom, salaryCurrency: 'CLP' })
     expect(salary('1')).toBeUndefined()
