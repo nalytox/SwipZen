@@ -13,6 +13,7 @@ const form = {
   firstName: 'Camila',
   lastName: 'Rojas',
   phone: '+56 9 0000 0000',
+  comunaCode: '06101',
   city: 'Rancagua',
   region: "O'Higgins",
   country: 'Chile',
