@@ -121,7 +121,7 @@ test('filtra por modalidad, área y sueldo, y los filtros se conservan', async (
     },
     { title: 'Sin sueldo a la vista', modality: 'REMOTE', category: tech, salaryMax: null },
   ])
-  await own.signUp()
+  await own.signUp({ comunaCode: '06101' })
   await page.goto('/candidato')
   await filtersLink(page, 'Filtros').click()
 
@@ -411,7 +411,7 @@ test('con el teclado se decide y se abren y cierran los filtros sin perder el fo
     { title: 'Barnizador', modality: 'REMOTE' },
     { title: 'Vendedora de tienda', modality: 'HYBRID' },
   ])
-  await own.signUp()
+  await own.signUp({ comunaCode: '06101' })
   await page.goto(OWN_DECK)
   await expectTopCard(page, 'Tapicera')
 
@@ -433,7 +433,8 @@ test('con el teclado se decide y se abren y cierran los filtros sin perder el fo
 
   const apply = page.getByRole('button', { name: 'Ver 2 ofertas' })
   await expect(apply).toBeVisible()
-  for (let i = 0; i < 7; i++) await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Más cerca' })).not.toHaveAttribute('aria-disabled')
+  for (let i = 0; i < 16; i++) await page.keyboard.press('Tab')
   await expect(apply).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(filtersLink(page, '2 filtros')).toBeFocused()
