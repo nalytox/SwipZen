@@ -1,20 +1,30 @@
 <script setup lang="ts">
-import { JOB_CATEGORIES, MODALITIES, type Modality } from '@swipzen/shared/common'
+import {
+  CONTRACT_TYPES,
+  EDUCATION_LEVELS,
+  EXPERIENCE_LEVELS,
+  JOB_CATEGORIES,
+  LANGUAGES,
+  MODALITIES,
+  WORK_SCHEDULES,
+  type Modality,
+} from '@swipzen/shared/common'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppInput from '../../../components/ui/AppInput.vue'
 import AppSelect from '../../../components/ui/AppSelect.vue'
 import PageHeader from '../../../components/ui/PageHeader.vue'
-import SplitCard from '../../../components/ui/SplitCard.vue'
 import { MODALITY_LABELS } from '../format'
+import { CELL_BUTTON } from './cellButton'
+import DistanceField from './DistanceField.vue'
 import {
   CURRENCIES,
+  isOnlyRemote,
   modalityPhrase,
   NO_FILTERS,
   parseSalary,
   toFeedFilters,
   type DeckFilters,
-  type Published,
 } from './feedFilters'
 import { useFeedCount } from './useFeedCount'
 
@@ -30,24 +40,61 @@ const TYPING_PAUSE_MS = 500
 
 // AppSelect keeps the empty value for its placeholder, which cannot be chosen again.
 const ANY = 'cualquiera'
-const anyOption = { value: ANY, label: 'Cualquiera' }
-const CATEGORY_OPTIONS = [anyOption, ...JOB_CATEGORIES.map((value) => ({ value, label: value }))]
 const CURRENCY_OPTIONS = CURRENCIES.map((value) => ({ value, label: value }))
-const PUBLISHED_OPTIONS: { value: Published | typeof ANY; label: string }[] = [
-  anyOption as { value: typeof ANY; label: string },
-  { value: 'ayer', label: 'Desde ayer' },
-  { value: '3-dias', label: 'Últimos 3 días' },
-  { value: 'semana', label: 'Última semana' },
+
+type SelectKey =
+  | 'category'
+  | 'workSchedule'
+  | 'contractType'
+  | 'experienceLevel'
+  | 'educationLevel'
+  | 'published'
+  | 'language'
+
+function select<K extends SelectKey>(
+  key: K,
+  label: string,
+  choices: readonly { value: NonNullable<DeckFilters[K]>; label: string }[],
+) {
+  return { key, label, options: [{ value: ANY, label: 'Cualquiera' }, ...choices] }
+}
+
+const asChoices = <T extends string>(values: readonly T[]) =>
+  values.map((value) => ({ value, label: value }))
+
+const CATEGORY = select('category', 'Área', asChoices(JOB_CATEGORIES))
+const SELECTS = [
+  select('workSchedule', 'Jornada', asChoices(WORK_SCHEDULES)),
+  select('contractType', 'Contrato', asChoices(CONTRACT_TYPES)),
+  select('experienceLevel', 'Experiencia', asChoices(EXPERIENCE_LEVELS)),
+  select('educationLevel', 'Estudios', asChoices(EDUCATION_LEVELS)),
+  select('published', 'Publicada', [
+    { value: 'ayer', label: 'Desde ayer' },
+    { value: '3-dias', label: 'Últimos 3 días' },
+    { value: 'semana', label: 'Última semana' },
+  ]),
+  select('language', 'Otro idioma', [
+    { value: 'NONE', label: 'No piden' },
+    ...asChoices(LANGUAGES),
+  ]),
 ]
 
-const TOGGLE =
-  'relative flex min-h-15 flex-1 cursor-pointer items-center justify-center px-2.5 py-1.5 text-center font-semibold transition-[background-color] focus-visible:z-10'
+const TOGGLES = [
+  { key: 'withSalary', label: 'Con sueldo publicado' },
+  { key: 'inclusive', label: 'Inclusión laboral' },
+  { key: 'hideCurrentEmployer', label: 'Ocultar mi empresa actual' },
+] as const
 
 function toggleClasses(isPressed: boolean) {
-  return [TOGGLE, isPressed ? 'bg-ink text-white' : 'bg-lilac-50 hover:bg-lilac-100']
+  return [
+    CELL_BUTTON,
+    'cursor-pointer',
+    isPressed ? 'bg-ink text-white' : 'bg-lilac-50 hover:bg-lilac-100',
+  ]
 }
 
 const root = useTemplateRef<HTMLElement>('root')
+const distanceField = useTemplateRef<InstanceType<typeof DistanceField>>('distanceField')
 
 const count = useFeedCount(
   () => toFeedFilters(props.filters),
@@ -60,19 +107,14 @@ const closeLabel = computed(() => {
   return count.value === 1 ? 'Ver 1 oferta' : `Ver ${count.value} ofertas`
 })
 
-const category = computed({
-  get: () => props.filters.category ?? ANY,
-  set: (value) =>
-    emit('change', { category: JOB_CATEGORIES.find((name) => name === value) ?? null }),
-})
 const currency = computed({
   get: () => props.filters.currency,
   set: (value) => emit('change', { currency: value }),
 })
-const published = computed({
-  get: () => props.filters.published ?? ANY,
-  set: (value) => emit('change', { published: value === ANY ? null : value }),
-})
+// The value comes from the options of that same filter.
+function choose(key: SelectKey, value: string) {
+  emit('change', { [key]: value === ANY ? null : value } as Partial<DeckFilters>)
+}
 
 function toggleModality(modality: Modality) {
   const { modalities } = props.filters
@@ -127,6 +169,7 @@ function resetSalary(text: string) {
 
 function clear() {
   resetSalary('')
+  distanceField.value?.forgetComuna()
   emit('change', NO_FILTERS)
 }
 
@@ -155,61 +198,91 @@ onBeforeUnmount(() => clearTimeout(salaryTimer))
 
     <!-- Room for the button that is fixed below, or it covers the control that Tab reaches. -->
     <div
-      class="flex flex-col gap-3.5 max-lg:tall:[&_:is(button,input,select)]:scroll-mb-[calc(var(--spacing-menu)+8rem)]"
+      class="@container flex flex-col gap-3.5 max-lg:tall:[&_:is(button,input,select)]:scroll-mb-[calc(var(--spacing-menu)+8rem)]"
     >
-      <div role="group" aria-label="Modalidad" class="@container">
-        <div class="rounded-t-block bg-lilac-50 px-6 pt-4.5 pb-4">
-          <p class="text-xs text-ink-muted" aria-hidden="true">Modalidad</p>
-          <p
-            class="mt-0.5 font-display text-lg font-semibold lg:mt-1 lg:text-xl lg:font-bold [word-spacing:0.05em]"
+      <div class="grid gap-3.5 @lg:grid-cols-2">
+        <div role="group" aria-label="Modalidad" class="@container flex flex-col gap-1">
+          <div class="grow rounded-t-block bg-lilac-50 px-6 pt-4.5 pb-4">
+            <p class="text-xs text-ink-muted" aria-hidden="true">Modalidad</p>
+            <p
+              class="mt-0.5 font-display text-lg font-semibold lg:mt-1 lg:text-xl lg:font-bold [word-spacing:0.05em]"
+            >
+              {{ modalityPhrase(filters.modalities) }}
+            </p>
+          </div>
+          <!-- One above the other with a very large text, as in SplitCard. -->
+          <div
+            class="flex gap-1 *:first:rounded-bl-block *:last:rounded-br-block @max-[15rem]:flex-col @max-[15rem]:*:first:rounded-none @max-[15rem]:*:last:rounded-b-block"
           >
-            {{ modalityPhrase(filters.modalities) }}
-          </p>
+            <button
+              v-for="modality in MODALITIES"
+              :key="modality"
+              type="button"
+              :aria-pressed="filters.modalities.includes(modality)"
+              :class="toggleClasses(filters.modalities.includes(modality))"
+              @click="toggleModality(modality)"
+            >
+              {{ MODALITY_LABELS[modality] }}
+            </button>
+          </div>
         </div>
-        <!-- One above the other with a very large text, as in SplitCard. -->
+
+        <DistanceField
+          ref="distanceField"
+          :distance="filters.distance"
+          :only-remote="isOnlyRemote(filters)"
+          @change="emit('change', { distance: $event })"
+        />
+      </div>
+
+      <!-- Not a SplitCard, which would cut the outline of the buttons in its last row. -->
+      <div class="flex flex-col gap-1">
+        <!-- The inner grids are the rows of a phone. With more room, everything goes in threes. -->
+        <div class="gap-x-1 overflow-clip rounded-t-block @lg:grid @lg:grid-cols-3">
+          <div class="grid gap-x-1 @min-[16rem]:grid-cols-[1.6fr_1fr] @lg:contents">
+            <AppInput
+              v-model="salaryText"
+              label="Sueldo desde"
+              :error="salaryError"
+              placeholder="Cualquiera"
+              inputmode="numeric"
+              autocomplete="off"
+              @input="onSalaryInput"
+            />
+            <AppSelect v-model="currency" label="Moneda" :options="CURRENCY_OPTIONS" />
+          </div>
+          <AppSelect
+            :label="CATEGORY.label"
+            :options="CATEGORY.options"
+            :model-value="filters.category ?? ANY"
+            @update:model-value="choose('category', $event)"
+          />
+          <div class="grid gap-x-1 @min-[20rem]:grid-cols-2 @lg:contents">
+            <AppSelect
+              v-for="{ key, label, options } in SELECTS"
+              :key="key"
+              :label="label"
+              :options="options"
+              :model-value="filters[key] ?? ANY"
+              @update:model-value="choose(key, $event)"
+            />
+          </div>
+        </div>
         <div
-          class="mt-1 flex gap-1 *:first:rounded-bl-block *:last:rounded-br-block @max-[15rem]:flex-col @max-[15rem]:*:first:rounded-none @max-[15rem]:*:last:rounded-b-block"
+          class="grid gap-1 *:last:rounded-b-block @min-[16rem]:grid-cols-2 @min-[16rem]:*:last:col-span-2 @lg:grid-cols-3 @lg:*:first:rounded-bl-block @lg:*:last:col-span-1 @lg:*:last:rounded-bl-none"
         >
           <button
-            v-for="modality in MODALITIES"
-            :key="modality"
+            v-for="{ key, label } in TOGGLES"
+            :key="key"
             type="button"
-            :aria-pressed="filters.modalities.includes(modality)"
-            :class="toggleClasses(filters.modalities.includes(modality))"
-            @click="toggleModality(modality)"
+            :aria-pressed="filters[key]"
+            :class="toggleClasses(filters[key])"
+            @click="emit('change', { [key]: !filters[key] })"
           >
-            {{ MODALITY_LABELS[modality] }}
+            {{ label }}
           </button>
         </div>
       </div>
-
-      <SplitCard tone="fields">
-        <div class="grid gap-1 @min-[16rem]:grid-cols-[1.6fr_1fr]">
-          <AppInput
-            v-model="salaryText"
-            label="Sueldo desde"
-            :error="salaryError"
-            placeholder="Cualquiera"
-            inputmode="numeric"
-            autocomplete="off"
-            @input="onSalaryInput"
-          />
-          <AppSelect v-model="currency" label="Moneda" :options="CURRENCY_OPTIONS" />
-        </div>
-        <div class="grid gap-x-1 @md:grid-cols-2">
-          <AppSelect v-model="category" label="Área" :options="CATEGORY_OPTIONS" />
-          <AppSelect v-model="published" label="Publicada" :options="PUBLISHED_OPTIONS" />
-        </div>
-        <button
-          type="button"
-          class="mt-1 w-full"
-          :aria-pressed="filters.withSalary"
-          :class="toggleClasses(filters.withSalary)"
-          @click="emit('change', { withSalary: !filters.withSalary })"
-        >
-          Con sueldo publicado
-        </button>
-      </SplitCard>
     </div>
 
     <!-- White, because the fields pass under it when it is fixed over the menu. -->

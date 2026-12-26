@@ -37,6 +37,9 @@ describe('API de explorar', () => {
         salaryCurrency: 'CLP',
         withSalary: true,
         publishedAfter: '2026-12-24T03:00:00.000Z',
+        distanceKm: 25,
+        comunaCode: '06101',
+        inclusive: true,
       },
       'a+b/=',
     )
@@ -49,6 +52,9 @@ describe('API de explorar', () => {
       ['salaryCurrency', 'CLP'],
       ['withSalary', 'true'],
       ['publishedAfter', '2026-12-24T03:00:00.000Z'],
+      ['distanceKm', '25'],
+      ['comunaCode', '06101'],
+      ['inclusive', 'true'],
       ['cursor', 'a+b/='],
     ])
   })

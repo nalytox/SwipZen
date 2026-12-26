@@ -84,9 +84,10 @@ export function useFilterRoute(typed: () => Partial<DeckFilters> | undefined) {
       const { scrollX, scrollY } = window
       await router.replace(deckLocation({ ...filters.value, ...changes }, isOpen.value))
       // The router goes to the top after every navigation, but with the panel open this is still
-      // the same screen.
+      // the same screen, unless it is already closing.
       requestAnimationFrame(() => {
-        if (isOpen.value && window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY)
+        if (isOpen.value && !isMoving && window.scrollY !== scrollY)
+          window.scrollTo(scrollX, scrollY)
       })
     })
   }
