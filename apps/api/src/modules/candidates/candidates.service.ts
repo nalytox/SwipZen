@@ -39,6 +39,7 @@ const profileFields = {
   firstName: true,
   lastName: true,
   phone: true,
+  comunaCode: true,
   city: true,
   region: true,
   country: true,

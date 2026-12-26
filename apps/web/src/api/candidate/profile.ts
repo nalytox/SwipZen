@@ -15,8 +15,8 @@ import { apiFetch } from '../client'
 
 const ME = '/candidates/me'
 
-export function getOwnProfile(): Promise<CandidateProfile> {
-  return apiFetch(ME, { schema: CandidateProfileSchema })
+export function getOwnProfile(signal?: AbortSignal): Promise<CandidateProfile> {
+  return apiFetch(ME, { schema: CandidateProfileSchema, signal })
 }
 
 export function saveOwnProfile(input: CandidateProfileInput): Promise<CandidateProfile> {

@@ -1,11 +1,13 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { countFeed, getFeed, swipeOffer } from '../../../src/api/candidate/feed'
+import { getOwnProfile } from '../../../src/api/candidate/profile'
 import { deferred } from '../../deferred'
 import {
   ALREADY_SWIPED,
   JOB_NOT_OPEN,
   mountExplore,
+  NOT_FOUND,
   offerCard,
   OFFLINE,
   page,
@@ -13,6 +15,7 @@ import {
 } from './mountExplore'
 
 vi.mock('../../../src/api/candidate/feed')
+vi.mock('../../../src/api/candidate/profile')
 
 const OPEN = '/candidato?filtros=1'
 
@@ -21,6 +24,7 @@ beforeEach(() => {
   stubScreen()
   vi.mocked(getFeed).mockResolvedValue(page([offerCard(1), offerCard(2)]))
   vi.mocked(countFeed).mockResolvedValue(2)
+  vi.mocked(getOwnProfile).mockRejectedValue(NOT_FOUND)
   vi.mocked(swipeOffer).mockResolvedValue(undefined)
 })
 
@@ -96,6 +100,46 @@ describe('panel de filtros', () => {
       category: 'Salud',
       withSalary: true,
     })
+  })
+
+  it.each([
+    ['Jornada', 'Por turnos', 'jornada', { workSchedule: 'Por turnos' }],
+    ['Contrato', 'Práctica', 'contrato', { contractType: 'Práctica' }],
+    ['Experiencia', '1 a 3 años', 'experiencia', { experienceLevel: '1 a 3 años' }],
+    ['Estudios', 'Técnicos', 'estudios', { educationLevel: 'Técnicos' }],
+    ['Otro idioma', 'Portugués', 'idioma', { language: 'Portugués' }],
+    ['Otro idioma', 'No piden', 'idioma', { language: 'NONE' }],
+  ])('%s, con «%s», filtra y se puede quitar', async (label, text, param, sent) => {
+    const { field, router } = await mountExplore(OPEN)
+    const choose = async (name: string) => {
+      const option = field(label)
+        .findAll<HTMLOptionElement>('option')
+        .find((item) => item.text() === name)!
+      await field(label).setValue(option.element.value)
+      await flushPromises()
+    }
+
+    await choose(text)
+    expect(router.currentRoute.value.query[param]).toBe(text === 'No piden' ? 'no-piden' : text)
+    expect(lastCount()).toEqual(sent)
+
+    await choose('Cualquiera')
+    expect(router.currentRoute.value.query).toEqual({ filtros: '1' })
+  })
+
+  it.each([
+    ['Inclusión laboral', 'inclusion', { inclusive: true }],
+    ['Ocultar mi empresa actual', 'ocultar-mi-empresa', { hideCurrentEmployer: true }],
+  ])('«%s» se pone y se quita', async (name, param, sent) => {
+    const { click, button, router } = await mountExplore(OPEN)
+    await click(name)
+    expect(button(name)!.attributes('aria-pressed')).toBe('true')
+    expect(router.currentRoute.value.query[param]).toBe('1')
+    expect(lastCount()).toEqual(sent)
+
+    await click(name)
+    expect(button(name)!.attributes('aria-pressed')).toBe('false')
+    expect(router.currentRoute.value.query).toEqual({ filtros: '1' })
   })
 
   it('«Cualquiera» quita el filtro', async () => {

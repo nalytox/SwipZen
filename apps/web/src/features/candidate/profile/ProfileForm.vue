@@ -15,13 +15,16 @@ import SplitCard from '../../../components/ui/SplitCard.vue'
 import { useToast } from '../../../composables/useToast'
 import FormAlert from '../../auth/FormAlert.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from '../../auth/formErrors'
+import { COMUNA_OPTIONS } from '../comunas'
 
 const props = defineProps<{ profile: CandidateProfile | null }>()
 const emit = defineEmits<{ saved: [profile: CandidateProfile]; cancel: [] }>()
 
-// The placeholder of the select cannot be chosen again, and this field is optional.
+// The placeholder of the select cannot be chosen again, and these fields are optional.
+const UNSPECIFIED = { value: '', label: 'Sin especificar' }
+const COMUNA_CHOICES = [UNSPECIFIED, ...COMUNA_OPTIONS]
 const AREA_OPTIONS = [
-  { value: '', label: 'Sin especificar' },
+  UNSPECIFIED,
   ...JOB_CATEGORIES.map((category) => ({ value: category, label: category })),
 ]
 
@@ -38,6 +41,7 @@ const form = reactive({
   city: props.profile?.city ?? '',
   region: props.profile?.region ?? '',
   country: props.profile?.country ?? '',
+  comunaCode: props.profile?.comunaCode ?? '',
   profession: props.profile?.profession ?? '',
   areaOfInterest: isAreaListed ? savedArea : '',
   skills: props.profile?.skills.join(', ') ?? '',
@@ -146,6 +150,13 @@ async function submit() {
           :error="errors.country"
         />
       </div>
+      <AppSelect
+        v-model="form.comunaCode"
+        label="Comuna"
+        :options="COMUNA_CHOICES"
+        hint="Para filtrar ofertas por distancia. Las empresas no la ven."
+        :error="errors.comunaCode"
+      />
       <AppInput
         v-model="form.profession"
         label="Profesión"

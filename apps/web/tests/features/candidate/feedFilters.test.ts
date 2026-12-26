@@ -18,6 +18,14 @@ const ALL: DeckFilters = {
   currency: 'USD',
   withSalary: true,
   published: '3-dias',
+  distance: { km: 25, comunaCode: '06101' },
+  workSchedule: 'Por turnos',
+  contractType: 'Plazo fijo',
+  experienceLevel: '1 a 3 años',
+  educationLevel: 'Técnicos',
+  language: 'Inglés',
+  inclusive: true,
+  hideCurrentEmployer: true,
 }
 
 const QUERY = {
@@ -27,6 +35,15 @@ const QUERY = {
   moneda: 'USD',
   'con-sueldo': '1',
   publicada: '3-dias',
+  distancia: '25',
+  comuna: '06101',
+  jornada: 'Por turnos',
+  contrato: 'Plazo fijo',
+  experiencia: '1 a 3 años',
+  estudios: 'Técnicos',
+  idioma: 'Inglés',
+  inclusion: '1',
+  'ocultar-mi-empresa': '1',
 }
 
 describe('filtros en la URL', () => {
@@ -60,9 +77,30 @@ describe('filtros en la URL', () => {
     { 'con-sueldo': 'si' },
     { publicada: 'siempre' },
     { publicada: null },
+    { distancia: '25' },
+    { distancia: '25', comuna: '99999' },
+    { distancia: '25', comuna: ['06101', '13101'] },
+    { distancia: '30', comuna: '06101' },
+    { distancia: ['5', '10'], comuna: '06101' },
+    { comuna: '06101' },
+    { jornada: 'Nocturna' },
+    { contrato: 'Eterno' },
+    { experiencia: '' },
+    { estudios: 'Doctorado' },
+    { idioma: 'Latín' },
+    { idioma: 'NONE' },
+    { inclusion: 'true' },
+    { 'ocultar-mi-empresa': ['1', '1'] },
   ])('ignora lo que no se entiende: %j', (query) => {
     expect(readFilters(query)).toEqual(NO_FILTERS)
   })
+})
+
+it('«No piden» otro idioma se escribe con palabras', () => {
+  const filters: DeckFilters = { ...NO_FILTERS, language: 'NONE' }
+  expect(writeFilters(filters)).toEqual({ idioma: 'no-piden' })
+  expect(readFilters({ idioma: 'no-piden' })).toEqual(filters)
+  expect(toFeedFilters(filters)).toEqual({ language: 'NONE' })
 })
 
 describe('filtros para la API', () => {
@@ -77,7 +115,31 @@ describe('filtros para la API', () => {
       salaryCurrency: 'USD',
       withSalary: true,
       publishedAfter: new Date(2026, 11, 22).toISOString(),
+      distanceKm: 25,
+      comunaCode: '06101',
+      workSchedule: 'Por turnos',
+      contractType: 'Plazo fijo',
+      experienceLevel: '1 a 3 años',
+      educationLevel: 'Técnicos',
+      language: 'Inglés',
+      inclusive: true,
+      hideCurrentEmployer: true,
     })
+  })
+
+  it('con solo remoto la distancia sigue en la URL, pero no se manda ni se cuenta', () => {
+    const filters: DeckFilters = {
+      ...NO_FILTERS,
+      modalities: ['REMOTE'],
+      distance: { km: 10, comunaCode: '06101' },
+    }
+    expect(writeFilters(filters)).toEqual({
+      modalidad: ['remoto'],
+      distancia: '10',
+      comuna: '06101',
+    })
+    expect(toFeedFilters(filters)).toEqual({ modality: ['REMOTE'] })
+    expect(countActive(filters)).toBe(1)
   })
 
   it('la moneda sola y las tres modalidades no filtran', () => {
@@ -101,10 +163,10 @@ describe('filtros para la API', () => {
   })
 })
 
-it('cada filtro cuenta uno, y sueldo con moneda también', () => {
+it('cada filtro cuenta uno, y sueldo con moneda o distancia con comuna también', () => {
   expect(countActive(NO_FILTERS)).toBe(0)
   expect(countActive({ ...NO_FILTERS, salaryFrom: 5, currency: 'USD' })).toBe(1)
-  expect(countActive(ALL)).toBe(5)
+  expect(countActive(ALL)).toBe(13)
 })
 
 it.each([

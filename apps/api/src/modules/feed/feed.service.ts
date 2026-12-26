@@ -1,10 +1,11 @@
 import { InstantSchema, type FeedFilters, type FeedQuery } from '@swipzen/shared/candidate'
-import type {
-  JobOfferCard,
-  JobOfferPublic,
-  JobStatus,
-  Paginated,
-  SwipeDirection,
+import {
+  comunasWithin,
+  type JobOfferCard,
+  type JobOfferPublic,
+  type JobStatus,
+  type Paginated,
+  type SwipeDirection,
 } from '@swipzen/shared/common'
 import { z } from 'zod'
 import { Prisma } from '../../generated/prisma/client'
@@ -75,7 +76,25 @@ function toCard({ employer, publishedAt, ...job }: CardRow): JobOfferCard {
   }
 }
 
-function feedWhere(userId: string, filters: FeedFilters): Prisma.JobOfferWhereInput {
+function normalizeCompany(name: string): string {
+  return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ')
+}
+
+// Se compara aquí porque en Postgres el resultado cambia con la codificación de cada base (C-09).
+async function currentEmployerNames(userId: string): Promise<string[]> {
+  const experiences = await prisma.candidateExperience.findMany({
+    where: { candidate: { userId }, endDate: null },
+    select: { company: true },
+  })
+  if (experiences.length === 0) return []
+  const current = new Set(experiences.map(({ company }) => normalizeCompany(company)))
+  const offers = await prisma.jobOffer.groupBy({ by: ['companyName'], where: openJob })
+  return offers
+    .map(({ companyName }) => companyName)
+    .filter((name) => current.has(normalizeCompany(name)))
+}
+
+async function feedWhere(userId: string, filters: FeedFilters): Promise<Prisma.JobOfferWhereInput> {
   const and: Prisma.JobOfferWhereInput[] = []
   if (filters.salaryFrom) {
     // Compara con el sueldo más alto publicado, y no convierte monedas.
@@ -90,11 +109,30 @@ function feedWhere(userId: string, filters: FeedFilters): Prisma.JobOfferWhereIn
   if (filters.withSalary) {
     and.push({ OR: [{ salaryMin: { not: null } }, { salaryMax: { not: null } }] })
   }
+  if (filters.distanceKm && filters.comunaCode) {
+    and.push({
+      OR: [
+        { modality: 'REMOTE' },
+        { comunaCode: { in: comunasWithin(filters.comunaCode, filters.distanceKm) } },
+      ],
+    })
+  }
+  if (filters.educationLevel) {
+    and.push({ OR: [{ educationLevel: filters.educationLevel }, { educationLevel: null }] })
+  }
+  if (filters.hideCurrentEmployer) {
+    and.push({ companyName: { notIn: await currentEmployerNames(userId) } })
+  }
   return {
     ...openJob,
     swipes: { none: { candidate: { userId } } },
     modality: { in: filters.modality },
     category: filters.category,
+    workSchedule: filters.workSchedule,
+    contractType: filters.contractType,
+    experienceLevel: filters.experienceLevel,
+    language: filters.language === 'NONE' ? null : filters.language,
+    isInclusive: filters.inclusive || undefined,
     publishedAt: { gte: filters.publishedAfter },
     AND: and,
   }
@@ -128,7 +166,7 @@ export async function listJobs(
   userId: string,
   { cursor, ...filters }: FeedQuery,
 ): Promise<Paginated<JobOfferCard>> {
-  const where = feedWhere(userId, filters)
+  const where = await feedWhere(userId, filters)
   const rows = await prisma.jobOffer.findMany({
     where: cursor === undefined ? where : { AND: [where, afterCursor(cursor)] },
     select: cardFields,
@@ -141,8 +179,8 @@ export async function listJobs(
   return { items, nextCursor: last && rows.length > PAGE_SIZE ? encodeCursor(last) : null }
 }
 
-export function countJobs(userId: string, filters: FeedFilters): Promise<number> {
-  return prisma.jobOffer.count({ where: feedWhere(userId, filters) })
+export async function countJobs(userId: string, filters: FeedFilters): Promise<number> {
+  return prisma.jobOffer.count({ where: await feedWhere(userId, filters) })
 }
 
 export async function getJob(id: string): Promise<JobOfferPublic> {

@@ -16,9 +16,20 @@ El feed trae las ofertas `ACTIVE`, sin borrar, que esa persona aún no desliza. 
 | `salaryCurrency` | Código de tres letras, por ejemplo `CLP` | Sola no filtra |
 | `withSalary` | `true` o `false` | Con `true`, las que publican mínimo o máximo. `false` no filtra |
 | `publishedAfter` | Fecha y hora en UTC, terminada en `Z`, desde 1900 | Las publicadas en ese instante o después |
+| `distanceKm` | `5`, `10`, `25`, `50` o `100`. Exige `comunaCode` | Las que quedan a esa distancia o menos de la comuna, y todas las remotas |
+| `comunaCode` | Código oficial de cinco dígitos, de `COMUNAS`: `06101` | Sola no filtra |
+| `workSchedule` | Un valor de `WORK_SCHEDULES` | Las de esa jornada |
+| `contractType` | Un valor de `CONTRACT_TYPES` | Las de ese contrato |
+| `experienceLevel` | Un valor de `EXPERIENCE_LEVELS` | Las que piden esa experiencia |
+| `educationLevel` | Un valor de `EDUCATION_LEVELS` | Las que piden esos estudios y las que no piden ninguno |
+| `language` | Un valor de `LANGUAGES`, o `NONE` | Las que piden ese idioma. Con `NONE`, las que no piden otro idioma |
+| `inclusive` | `true` o `false` | Con `true`, las abiertas a inclusión laboral. `false` no filtra |
+| `hideCurrentEmployer` | `true` o `false` | Con `true`, las que no son de la empresa donde trabaja. `false` no filtra |
 
 - `salaryFrom` se compara con el sueldo más alto que publica la oferta: el máximo o, si no hay, el mínimo. Quedan fuera las que no publican sueldo y las de otra moneda, porque no hay conversión.
 - El inicio del día lo calcula la web, que conoce la zona horaria: "Desde ayer" es la medianoche de ayer, con `toISOString()`.
+- La distancia es en línea recta entre comunas, y la propia queda a 0 km. Una oferta con lugar y sin comuna no pasa. La comuna viaja siempre en la query: la API no la lee del perfil.
+- `hideCurrentEmployer` toma las empresas de las experiencias sin `endDate` de quien pide y las compara con el `companyName` de cada oferta, sin contar tildes, mayúsculas ni espacios de más. Sin perfil o sin trabajo actual no filtra.
 - Un filtro que no se usa no se manda: vacío da 400.
 
 ## Endpoints

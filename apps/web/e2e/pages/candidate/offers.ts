@@ -1,14 +1,23 @@
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { expect, test as base, type Page } from '@playwright/test'
-import type { JobCategory, Modality } from '@swipzen/shared/common'
+import type {
+  ContractType,
+  EducationLevel,
+  ExperienceLevel,
+  ImageShape,
+  JobCategory,
+  Language,
+  Modality,
+  WorkSchedule,
+} from '@swipzen/shared/common'
 import { Client } from 'pg'
 import { SEED_PASSWORD } from '../../support/auth'
 
 const API_URL = 'http://localhost:3000/api/v1'
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1']
 
-// Marks every account made here. Offers, swipes and profiles hang from one of them.
+// Marks every account made here. Swipes and profiles hang from one of them.
 const EMAIL_PREFIX = 'e2e-explorar-'
 const LOCK_KEY = 20_230_001
 const LOCK_WAIT_MS = 5 * 60_000
@@ -18,6 +27,7 @@ export const OWN_SALARY = 90_000
 export const OWN_FILTERS = `sueldo=${OWN_SALARY}&moneda=USD`
 export const OWN_DECK = `/candidato?${OWN_FILTERS}`
 
+// Only the offers made here carry this name, and that is how they are found to delete them.
 export const COMPANY = {
   name: 'Taller Tres Quillayes',
   description: 'Restauramos muebles y enseñamos el oficio.',
@@ -34,6 +44,13 @@ export interface OfferInput {
   salaryCurrency?: string
   benefits?: string
   questions?: string[]
+  comunaCode?: string
+  contractType?: ContractType
+  workSchedule?: WorkSchedule
+  experienceLevel?: ExperienceLevel
+  educationLevel?: EducationLevel
+  language?: Language
+  isInclusive?: boolean
 }
 
 export interface CreatedOffer {
@@ -69,13 +86,19 @@ function localClient(): Client {
 }
 
 async function removeOwnData(client: Client) {
-  const own = [`${EMAIL_PREFIX}%@example.com`]
-  await client.query(
-    `DELETE FROM job_offers WHERE employer_id IN (
-       SELECT e.id FROM employer_profiles e JOIN users u ON u.id = e.user_id WHERE u.email LIKE $1)`,
-    own,
+  await client.query('DELETE FROM job_offers WHERE company_name = $1', [COMPANY.name])
+  await client.query('DELETE FROM users WHERE email LIKE $1', [`${EMAIL_PREFIX}%@example.com`])
+}
+
+// An image has only one company and there is no screen to upload it yet, so these offers hang from the
+// company of the seed that already has it.
+async function seedCompanyWith(client: Client, shape: ImageShape): Promise<string> {
+  const { rows } = await client.query<{ id: string }>(
+    'SELECT id FROM employer_profiles WHERE image_shape = $1 LIMIT 1',
+    [shape],
   )
-  await client.query('DELETE FROM users WHERE email LIKE $1', own)
+  if (!rows[0]) throw new Error('The seed has no company image: run npm run db:seed')
+  return rows[0].id
 }
 
 async function createCompany(client: Client): Promise<string> {
@@ -108,9 +131,11 @@ async function insertOffer(
     `INSERT INTO job_offers
        (id, employer_id, title, company_name, location, modality, contract_type, category,
         salary_min, salary_max, salary_currency, summary, section_responsibilities,
-        section_experience, section_profile, section_benefits, status, published_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, 'Indefinido', $7, $8, $9, $10, $11, $12, $13, $14, $15,
-        'ACTIVE', $16, now())`,
+        section_experience, section_profile, section_benefits, published_at, comuna_code,
+        work_schedule, experience_level, education_level, language, is_inclusive, status,
+        updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+        $20, $21, $22, $23, 'ACTIVE', now())`,
     [
       id,
       employerId,
@@ -118,6 +143,7 @@ async function insertOffer(
       COMPANY.name,
       COMPANY.city,
       offer.modality ?? 'HYBRID',
+      offer.contractType ?? 'Indefinido',
       offer.category ?? 'Otra',
       offer.salaryMin ?? null,
       offer.salaryMax === undefined ? OWN_SALARY + 5_000 : offer.salaryMax,
@@ -129,6 +155,12 @@ async function insertOffer(
       offer.benefits ?? null,
       // As text, because the column has no zone and pg would write a Date in local time.
       publishedAt.toISOString(),
+      offer.comunaCode ?? null,
+      offer.workSchedule ?? null,
+      offer.experienceLevel ?? null,
+      offer.educationLevel ?? null,
+      offer.language ?? null,
+      offer.isInclusive ?? false,
     ],
   )
   for (const [index, text] of (offer.questions ?? []).entries()) {
@@ -141,8 +173,12 @@ async function insertOffer(
   return { id, title: offer.title }
 }
 
-async function createOffers(client: Client, offers: OfferInput[]): Promise<CreatedOffer[]> {
-  const employerId = await createCompany(client)
+async function createOffers(
+  client: Client,
+  offers: OfferInput[],
+  image?: ImageShape,
+): Promise<CreatedOffer[]> {
+  const employerId = image ? await seedCompanyWith(client, image) : await createCompany(client)
   const now = Date.now()
   const created: CreatedOffer[] = []
   for (const [index, offer] of offers.entries()) {
@@ -151,7 +187,14 @@ async function createOffers(client: Client, offers: OfferInput[]): Promise<Creat
   return created
 }
 
-async function signUp(page: Page, { withProfile = true } = {}) {
+interface SignUpOptions {
+  withProfile?: boolean
+  comunaCode?: string
+  // Where they work today.
+  company?: string
+}
+
+async function signUp(page: Page, { withProfile = true, comunaCode, company }: SignUpOptions = {}) {
   // Shares its cookies with the page, so the next page.goto() is already signed in.
   const registered = await page.request.post(`${API_URL}/auth/register`, {
     data: {
@@ -163,17 +206,24 @@ async function signUp(page: Page, { withProfile = true } = {}) {
   expect(registered.status()).toBe(201)
   if (!withProfile) return
   const { accessToken } = await registered.json()
+  const headers = { Authorization: `Bearer ${accessToken}` }
   const saved = await page.request.put(`${API_URL}/candidates/me`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    data: { firstName: 'Rocío', lastName: 'Paredes' },
+    headers,
+    data: { firstName: 'Rocío', lastName: 'Paredes', comunaCode },
   })
   expect(saved.ok()).toBe(true)
+  if (!company) return
+  const added = await page.request.post(`${API_URL}/candidates/me/experiences`, {
+    headers,
+    data: { company, position: 'Vendedora', startDate: '2024-03-01' },
+  })
+  expect(added.ok()).toBe(true)
 }
 
 interface OwnData {
   // In the order given: the first one is the newest, and so the one on top.
-  createOffers: (offers: OfferInput[]) => Promise<CreatedOffer[]>
-  signUp: (options?: { withProfile?: boolean }) => Promise<void>
+  createOffers: (offers: OfferInput[], image?: ImageShape) => Promise<CreatedOffer[]>
+  signUp: (options?: SignUpOptions) => Promise<void>
 }
 
 export const test = base.extend<{ own: OwnData }>({
@@ -187,7 +237,7 @@ export const test = base.extend<{ own: OwnData }>({
         await client.query('SELECT pg_advisory_lock($1)', [LOCK_KEY])
         await removeOwnData(client)
         await use({
-          createOffers: (offers) => createOffers(client, offers),
+          createOffers: (offers, image) => createOffers(client, offers, image),
           signUp: (options) => signUp(page, options),
         })
         await removeOwnData(client)

@@ -21,6 +21,7 @@ describe('CandidateProfileInputSchema', () => {
       city: null,
       region: null,
       country: null,
+      comunaCode: null,
       profession: null,
       areaOfInterest: null,
       skills: [],
@@ -41,6 +42,14 @@ describe('CandidateProfileInputSchema', () => {
       CandidateProfileInputSchema.safeParse({ ...NAME, [field]: 'a'.repeat(length) }).success
     expect(accepts(max)).toBe(true)
     expect(accepts(max + 1)).toBe(false)
+  })
+
+  it('la comuna sale de la lista oficial', () => {
+    const comuna = (comunaCode: string) =>
+      CandidateProfileInputSchema.safeParse({ ...NAME, comunaCode })
+    expect(comuna('06101').data?.comunaCode).toBe('06101')
+    expect(comuna('').data?.comunaCode).toBeNull()
+    expect(issues(comuna('99999'))).toEqual(['comunaCode'])
   })
 
   it('el área de interés sale de la lista de categorías', () => {

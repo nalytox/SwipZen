@@ -3,6 +3,7 @@ import {
   CandidateEducationViewSchema,
   CandidateExperienceViewSchema,
   CandidateForEmployerSchema,
+  ComunaCodeSchema,
   JobCategorySchema,
 } from '../common'
 import { EmployerProfileInputSchema } from '../employer'
@@ -31,6 +32,7 @@ export const CandidateProfileInputSchema = z.object({
   city: optionalText(100),
   region: optionalText(100),
   country: optionalText(100),
+  comunaCode: optional(ComunaCodeSchema),
   profession: optionalText(120),
   areaOfInterest: optional(JobCategorySchema),
   skills: z
@@ -83,8 +85,9 @@ export type Experience = z.infer<typeof ExperienceSchema>
 export const EducationSchema = CandidateEducationViewSchema
 export type Education = z.infer<typeof EducationSchema>
 
-// Lo que el candidato ve de sí mismo: lo que verá la empresa más su teléfono.
+// Lo que el candidato ve de sí mismo: lo que verá la empresa más su teléfono y su comuna (C-09).
 export const CandidateProfileSchema = CandidateForEmployerSchema.extend({
   phone: z.string().nullable(),
+  comunaCode: z.string().nullable(),
 })
 export type CandidateProfile = z.infer<typeof CandidateProfileSchema>
