@@ -1,6 +1,6 @@
-# SwipZen
+# SwipeZen
 
-Portal de empleo con tarjetas y swipe. El candidato desliza ofertas y postula; el empleador desliza postulantes y acepta o rechaza; un Match nace solo del interés mutuo. Web responsive y app móvil con Capacitor sobre el mismo código Vue.
+Portal de empleo con tarjetas y swipe. El candidato desliza ofertas y postula; el empleador desliza postulantes y acepta o rechaza; un Match nace solo del interés mutuo. Web responsive y app móvil con Capacitor sobre el mismo código Vue. Los paquetes se siguen llamando `@swipzen/*`.
 
 | Persona | GitHub | Carril |
 |---|---|---|

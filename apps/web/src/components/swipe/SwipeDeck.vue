@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="T extends { id: string }">
 import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
-import { takeArrowKey, type SwipeDirection } from '../../composables/useSwipe'
-import AppIcon from '../ui/AppIcon.vue'
+import { SWIPE_THRESHOLD, takeArrowKey, type SwipeDirection } from '../../composables/useSwipe'
 import SwipeCard from './SwipeCard.vue'
 
 const props = withDefaults(
@@ -12,7 +11,7 @@ const props = withDefaults(
     rejectLabel?: string
     threshold?: number
   }>(),
-  { acceptLabel: 'Me interesa', rejectLabel: 'No me interesa', threshold: 100 },
+  { acceptLabel: 'Me interesa', rejectLabel: 'Descartar', threshold: SWIPE_THRESHOLD },
 )
 
 const emit = defineEmits<{
@@ -42,12 +41,8 @@ watch(
 
 const pending = computed(() => props.items.filter((item) => !decided.value.has(item.id)))
 const current = computed<T | undefined>(() => leaving.value ?? pending.value[0])
-const next = computed<T | undefined>(() =>
-  pending.value.find((item) => item.id !== current.value?.id),
-)
 
 const root = useTemplateRef<HTMLElement>('root')
-const stage = useTemplateRef<HTMLElement>('stage')
 const card = useTemplateRef<InstanceType<typeof SwipeCard>>('card')
 const emptyEl = useTemplateRef<HTMLElement>('emptyEl')
 const hintId = useId()
@@ -72,7 +67,8 @@ watch(
   () => current.value?.id,
   async (id) => {
     const focused = document.activeElement
-    const wasOnContent = (stage.value ?? emptyEl.value)?.contains(focused) ?? false
+    const content: HTMLElement | null = card.value?.$el ?? emptyEl.value
+    const wasOnContent = content?.contains(focused) ?? false
     const wasInDeck = root.value?.contains(focused) ?? false
     await nextTick()
     if (id === undefined) {
@@ -82,6 +78,13 @@ watch(
     }
   },
 )
+
+// The button starts at --halves-gap and the card jumps there, so they meet at any text size.
+const MEASURES =
+  '[--half:4.75rem] [--halves-gap:6.25rem] [--inset:1.5rem] [--label:3.75rem] lg:[--half:5.5rem] lg:[--halves-gap:6.875rem] lg:[--inset:2rem] lg:[--label:4.125rem]'
+// As tall as the screen allows, until the card has the proportions of the design: 343 x 536.
+const MAX_HEIGHT =
+  'max-h-[calc(min(100vw-2rem,28.5rem)*536/343+5rem)] lg:max-h-[calc(31.125rem+0.25rem+5.5rem)]'
 
 const USES_ARROWS =
   'input, textarea, select, [role="radio"], [contenteditable]:not([contenteditable="false"])'
@@ -110,37 +113,26 @@ defineExpose({
 </script>
 
 <template>
-  <section ref="root" :aria-label="label" class="flex w-full flex-col gap-5" @keydown="onKeydown">
+  <section
+    ref="root"
+    :aria-label="label"
+    class="group/deck @container flex min-h-min w-full flex-1 flex-col"
+    :class="[MEASURES, MAX_HEIGHT]"
+    @keydown="onKeydown"
+  >
     <template v-if="current">
-      <div ref="stage" class="grid w-full grid-cols-1">
-        <div
-          v-if="next"
-          :key="next.id"
-          aria-hidden="true"
-          inert
-          class="pointer-events-none relative col-start-1 row-start-1 translate-y-2.5"
-        >
-          <slot name="card" :item="next" />
-          <span
-            class="absolute inset-0 bg-brand-200/90 transition-opacity duration-250 motion-reduce:transition-none"
-            :class="{ 'opacity-0': leaving }"
-          />
-        </div>
-        <SwipeCard
-          ref="card"
-          :key="current.id"
-          class="col-start-1 row-start-1"
-          :accept-label="acceptLabel"
-          :reject-label="rejectLabel"
-          :threshold="threshold"
-          :aria-label="`${label}: tarjeta actual`"
-          :aria-describedby="hintId"
-          @swipe="onCardSwipe"
-          @gone="onCardGone"
-        >
-          <slot name="card" :item="current" />
-        </SwipeCard>
-      </div>
+      <SwipeCard
+        ref="card"
+        :key="current.id"
+        class="grow basis-0"
+        :threshold="threshold"
+        :aria-label="`${label}: tarjeta actual`"
+        :aria-describedby="hintId"
+        @swipe="onCardSwipe"
+        @gone="onCardGone"
+      >
+        <slot name="card" :item="current" />
+      </SwipeCard>
 
       <p :id="hintId" class="sr-only">
         Arrastra la tarjeta o usa las flechas: derecha para «{{ acceptLabel }}», izquierda para «{{
@@ -148,35 +140,37 @@ defineExpose({
         }}».
       </p>
 
-      <!-- Sticky so a card with long texts cannot push the decision under the mobile menu. Its
-           background only shows then, as an edge between the buttons and the card. -->
+      <!-- With a very large text the halves do not fit: these are the buttons of a SplitCard. -->
       <div
-        class="bottom-menu z-10 bg-surface pt-1 grid grid-cols-2 max-md:tall:sticky *:scroll-mb-menu"
+        class="relative z-10 shrink-0 pt-1 *:cursor-pointer *:scroll-mb-menu *:text-base *:font-semibold *:transition-[background-color] @2xs:grid @2xs:grid-cols-[var(--halves-gap)_auto] @2xs:justify-items-start @2xs:pl-(--inset) @max-2xs:flex @max-2xs:gap-1 @max-2xs:bg-white @max-2xs:max-lg:tall:sticky @max-2xs:max-lg:tall:bottom-menu @max-[13rem]:flex-col"
       >
         <button
           type="button"
           data-decision="reject"
-          class="flex min-h-14 items-center justify-center gap-1.5 bg-brand-200 px-2 text-base font-semibold text-ink hover:bg-brand-300"
+          class="decoration-[1.5px] underline-offset-5 group-has-data-[pull=left]/deck:underline @2xs:h-(--label) @2xs:hover:underline @max-2xs:min-h-15 @max-2xs:flex-1 @max-2xs:bg-lilac-50 @max-2xs:px-2.5 @max-2xs:hover:bg-lilac-100 @max-2xs:active:bg-lilac @max-2xs:@min-[13rem]:rounded-bl-block"
           @keydown.enter="ignoreRepeat"
           @click="card?.swipe('left')"
         >
-          <AppIcon name="close" :size="18" />
           {{ rejectLabel }}
         </button>
         <button
           type="button"
           data-decision="accept"
-          class="relative flex min-h-14 items-center justify-center gap-1.5 bg-brand-700 px-2 text-base font-semibold text-white before:absolute before:inset-y-0 before:-left-1.5 before:w-3 before:bg-brand-300 before:mix-blend-multiply hover:bg-brand-800"
+          class="bg-ink text-white hover:bg-ink/90 active:bg-ink/80 @2xs:h-(--half) @2xs:w-[calc(var(--half)*2)] @2xs:rounded-b-full @2xs:pb-[calc(var(--half)-var(--label))] @max-2xs:min-h-15 @max-2xs:flex-[1.7] @max-2xs:rounded-br-block @max-2xs:px-2.5 @max-[13rem]:rounded-bl-block"
           @keydown.enter="ignoreRepeat"
           @click="card?.swipe('right')"
         >
-          <AppIcon name="check" :size="18" />
           {{ acceptLabel }}
         </button>
       </div>
     </template>
 
-    <div v-else ref="emptyEl" tabindex="-1" class="w-full focus:outline-none">
+    <div
+      v-else
+      ref="emptyEl"
+      tabindex="-1"
+      class="flex grow scroll-mb-menu flex-col pb-4 *:grow focus:outline-none"
+    >
       <slot name="empty" />
     </div>
   </section>

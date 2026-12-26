@@ -1,24 +1,29 @@
 <script setup lang="ts">
 import type { JobOfferCard } from '@swipzen/shared/common'
-import PaperEmblem from '../../../components/ui/PaperEmblem.vue'
-import { formatSalary, MODALITY_LABELS } from '../format'
+import { computed } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+import CardFace from '../../../components/swipe/CardFace.vue'
+import { describePlace, formatSalary } from '../format'
 
-defineProps<{ offer: JobOfferCard }>()
+const props = defineProps<{ offer: JobOfferCard; to?: RouteLocationRaw }>()
+
+// It is free text, and only an adjective needs its noun.
+const contract = computed(() => {
+  const { contractType } = props.offer
+  const isAdjective = /^(indefinido|temporal|fijo)$/i.test(contractType)
+  return isAdjective ? `Contrato ${contractType.toLowerCase()}` : contractType
+})
 </script>
 
 <template>
-  <article class="sheet h-full">
-    <PaperEmblem :seed="offer.companyName" class="h-[clamp(9rem,25svh,14rem)] w-full" />
-
-    <div class="px-5 pt-5 pb-6">
-      <h2 class="text-xl font-bold text-ink">{{ offer.title }}</h2>
-      <p class="mt-1.5 text-sm text-ink-muted">{{ offer.companyName }}, {{ offer.location }}</p>
-      <p class="mt-3 text-lg font-semibold text-ink tabular-nums">{{ formatSalary(offer) }}</p>
-      <p class="mt-1 text-sm text-ink">
-        {{ MODALITY_LABELS[offer.modality] }}, {{ offer.contractType.toLowerCase() }}.
-        {{ offer.category }}.
-      </p>
-      <p class="mt-3 line-clamp-3 text-sm text-ink-muted">{{ offer.summary }}</p>
-    </div>
-  </article>
+  <CardFace :title="offer.title" :eyebrow="offer.companyName" :summary="offer.summary" :to="to">
+    <!-- Only as big as "CLP 1.200.000" fits, or a very large text would break the number. -->
+    <p
+      class="mt-5 font-display text-lg text-[length:min(var(--text-lg),(100cqw-2*var(--inset))/7)] font-semibold text-balance [word-spacing:0.05em] lg:mt-6"
+    >
+      {{ formatSalary(offer) }}
+    </p>
+    <p class="mt-1.5">{{ describePlace(offer) }}</p>
+    <p>{{ contract }}</p>
+  </CardFace>
 </template>

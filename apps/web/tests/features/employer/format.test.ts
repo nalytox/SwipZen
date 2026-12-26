@@ -1,0 +1,36 @@
+import type { ApplicationStatus, JobStatus } from '@swipzen/shared/common'
+import { describe, expect, it } from 'vitest'
+import { describeJob } from '../../../src/features/employer/format'
+
+const NONE = { PENDING: 0, ACCEPTED: 0, REJECTED: 0, WITHDRAWN: 0, MATCH: 0 }
+
+const phraseOf = (status: JobStatus, counts: Partial<Record<ApplicationStatus, number>> = {}) =>
+  describeJob({ status, counts: { ...NONE, ...counts } })
+
+describe('describeJob', () => {
+  it.each([
+    ['ACTIVE', { ACCEPTED: 1, MATCH: 1 }, 'Activa. 1 aceptada, 1 Match.'],
+    ['PAUSED', { WITHDRAWN: 1, MATCH: 1 }, 'Pausada. 1 retirada, 1 Match.'],
+    ['CLOSED', { REJECTED: 1 }, 'Cerrada. 1 rechazada.'],
+    [
+      'CLOSED',
+      { ACCEPTED: 2, REJECTED: 3, WITHDRAWN: 4, MATCH: 5 },
+      'Cerrada. 2 aceptadas, 3 rechazadas, 4 retiradas, 5 Matches.',
+    ],
+  ] as const)('%s con %o se lee "%s"', (status, counts, phrase) => {
+    expect(phraseOf(status, counts)).toBe(phrase)
+  })
+
+  it('las que faltan por revisar no van en la frase: tienen su propio número', () => {
+    expect(phraseOf('ACTIVE', { PENDING: 3 })).toBe('Activa.')
+  })
+
+  it.each([
+    ['DRAFT', 'Borrador, sin publicar.'],
+    ['ACTIVE', 'Activa, sin postulaciones.'],
+    ['PAUSED', 'Pausada, sin postulaciones.'],
+    ['CLOSED', 'Cerrada, sin postulaciones.'],
+  ] as const)('%s sin postulaciones lo dice', (status, phrase) => {
+    expect(phraseOf(status)).toBe(phrase)
+  })
+})

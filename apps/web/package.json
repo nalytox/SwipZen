@@ -12,7 +12,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/encode-sans": "^5.3.1",
+    "@fontsource-variable/stack-sans-headline": "^5.3.1",
+    "@fontsource-variable/stack-sans-text": "^5.3.1",
     "@swipzen/shared": "*",
     "@tailwindcss/vite": "^4.3.5",
     "pinia": "^4.1.1",

@@ -6,6 +6,7 @@ export type DraftQuestion = { key: number; text: string; isRequired: boolean }
 import { nextTick, useTemplateRef } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppInput from '../../../components/ui/AppInput.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 
 // Limits from D-011.
 const MAX_QUESTIONS = 10
@@ -42,44 +43,48 @@ function onRequiredChange(key: number, event: Event) {
 </script>
 
 <template>
-  <div ref="root" class="flex flex-col gap-4">
-    <ul v-if="questions.length > 0" class="flex flex-col gap-4">
+  <div ref="root" class="flex flex-col gap-3.5">
+    <ul v-if="questions.length > 0" class="flex flex-col gap-3.5">
       <li v-for="(question, index) in questions" :key="question.key">
-        <fieldset class="flex flex-col gap-2 bg-brand-50 p-4">
+        <fieldset class="min-w-0">
           <legend class="sr-only">Pregunta {{ index + 1 }}</legend>
-          <AppInput
-            :model-value="question.text"
-            :label="`Pregunta ${index + 1} *`"
-            type="text"
-            :maxlength="MAX_LENGTH"
-            required
-            @update:model-value="update(question.key, { text: $event })"
-          />
-          <div class="flex flex-wrap items-center justify-between gap-x-3">
-            <label class="flex min-h-11 items-center gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                class="size-5"
-                :checked="question.isRequired"
-                @change="onRequiredChange(question.key, $event)"
-              />
-              Respuesta obligatoria
-            </label>
-            <AppButton
-              variant="ghost"
-              :aria-label="`Quitar pregunta ${index + 1}`"
-              @click="remove(question.key)"
-            >
-              Quitar
-            </AppButton>
-          </div>
+          <SplitCard tone="fields">
+            <AppInput
+              :model-value="question.text"
+              :label="`Pregunta ${index + 1} *`"
+              type="text"
+              :maxlength="MAX_LENGTH"
+              required
+              @update:model-value="update(question.key, { text: $event })"
+            />
+            <template #actions>
+              <label
+                class="flex min-h-15 cursor-pointer items-center justify-center gap-2.5 bg-lilac-50 py-1.5 has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+              >
+                <input
+                  type="checkbox"
+                  class="size-5 shrink-0 outline-none"
+                  :checked="question.isRequired"
+                  @change="onRequiredChange(question.key, $event)"
+                />
+                Respuesta obligatoria
+              </label>
+              <AppButton
+                variant="secondary"
+                class="grow-[0.4]!"
+                :aria-label="`Quitar pregunta ${index + 1}`"
+                @click="remove(question.key)"
+              >
+                Quitar
+              </AppButton>
+            </template>
+          </SplitCard>
         </fieldset>
       </li>
     </ul>
 
     <AppButton
       variant="secondary"
-      class="self-start"
       data-add-question
       :disabled="questions.length >= MAX_QUESTIONS"
       @click="add"

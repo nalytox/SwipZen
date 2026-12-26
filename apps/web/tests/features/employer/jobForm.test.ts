@@ -1,3 +1,4 @@
+import { JOB_CATEGORIES } from '@swipzen/shared/common'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { useToast } from '../../../src/composables/useToast'
@@ -35,7 +36,7 @@ describe('formulario de oferta', () => {
       'Empresa *',
       'Ubicación *',
       'Modalidad *',
-      'Tipo de contrato *',
+      'Contrato *',
       'Categoría *',
       'Resumen *',
       'Experiencia *',
@@ -44,17 +45,30 @@ describe('formulario de oferta', () => {
     ]) {
       expect(field(label).attributes('required'), label).toBeDefined()
     }
-    for (const label of ['Sueldo mínimo', 'Sueldo máximo', 'Moneda', 'Qué ofrecemos']) {
+    for (const label of ['Sueldo desde', 'Hasta', 'Moneda', 'Qué ofrecemos']) {
       expect(field(label).attributes('required'), label).toBeUndefined()
     }
   })
 
-  it('al guardar avisa que estará disponible pronto', async () => {
-    const { wrapper } = await mountForm()
+  it.each(['Borrador', 'Publicar'])(
+    '%s envía el formulario, y avisa que llega pronto',
+    async (text) => {
+      const { wrapper, button } = await mountForm()
+      expect(button(text).attributes('type')).toBe('submit')
 
-    await wrapper.get('main form').trigger('submit')
+      await wrapper.get('main form').trigger('submit')
 
-    expect(toasts.value.map((t) => t.message)).toEqual(['Disponible pronto'])
+      expect(toasts.value.map((t) => t.message)).toEqual(['Disponible pronto'])
+    },
+  )
+
+  it('la categoría sale de la lista común', async () => {
+    const { field } = await mountForm()
+
+    const options = field('Categoría *')
+      .findAll('option:not([disabled])')
+      .map((option) => option.text())
+    expect(options).toEqual([...JOB_CATEGORIES])
   })
 })
 

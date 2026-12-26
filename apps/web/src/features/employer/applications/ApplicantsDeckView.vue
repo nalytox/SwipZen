@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import SwipeDeck from '../../../components/swipe/SwipeDeck.vue'
 import EmptyState from '../../../components/ui/EmptyState.vue'
+import LinkButton from '../../../components/ui/LinkButton.vue'
+import PageHeader from '../../../components/ui/PageHeader.vue'
 import SampleNotice from '../../../components/ui/SampleNotice.vue'
 import { SAMPLE_APPLICANTS, SAMPLE_JOBS } from '../sample'
 import ApplicantCard from './ApplicantCard.vue'
@@ -15,13 +17,8 @@ const pending = computed(() =>
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-md flex-col gap-4">
-    <header>
-      <h1 class="text-2xl font-bold text-ink">Postulantes</h1>
-      <p v-if="job" class="mt-1 text-sm text-ink-muted">{{ job.title }}</p>
-    </header>
-    <SampleNotice />
-
+  <div class="mx-auto flex w-full max-w-[28.5rem] flex-1 flex-col">
+    <PageHeader compact title="Postulantes" />
     <SwipeDeck
       v-if="job"
       :items="pending"
@@ -37,27 +34,20 @@ const pending = computed(() =>
           title="No quedan postulantes por revisar"
           description="Cuando alguien más postule a esta oferta, aparecerá aquí."
         >
-          <RouterLink
-            :to="{ name: 'employer.home' }"
-            class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
-          >
-            Volver a mis ofertas
-          </RouterLink>
+          <LinkButton :to="{ name: 'employer.home' }">Volver a mis ofertas</LinkButton>
         </EmptyState>
       </template>
     </SwipeDeck>
-
     <EmptyState
       v-else
       title="No encontramos esta oferta"
       description="Puede que ya no exista o que el enlace esté mal."
     >
-      <RouterLink
-        :to="{ name: 'employer.home' }"
-        class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-300 hover:decoration-current"
-      >
-        Volver a mis ofertas
-      </RouterLink>
+      <LinkButton :to="{ name: 'employer.home' }">Volver a mis ofertas</LinkButton>
     </EmptyState>
+    <!-- Without height, so it takes none from the card. On a short phone it is further down. -->
+    <div class="h-0">
+      <SampleNotice class="pt-3 max-lg:pb-menu" />
+    </div>
   </div>
 </template>

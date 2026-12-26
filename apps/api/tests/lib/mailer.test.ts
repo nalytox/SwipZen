@@ -28,7 +28,7 @@ async function startSmtp({ rcptReply = '250 OK' } = {}) {
   server.listen(0, host)
   await once(server, 'listening')
   const { port } = server.address() as AddressInfo
-  const from = 'SwipZen <no-reply@swipzen.local>'
+  const from = 'SwipeZen <no-reply@swipzen.local>'
   return { received, mailer: createMailer({ transport: 'smtp', host, port, from }) }
 }
 
@@ -54,7 +54,7 @@ describe('createMailer', () => {
       expect.arrayContaining([
         'MAIL FROM:<no-reply@swipzen.local>',
         'RCPT TO:<ana@example.com>',
-        'From: SwipZen <no-reply@swipzen.local>',
+        'From: SwipeZen <no-reply@swipzen.local>',
         'To: ana@example.com',
         'Subject: Hola',
         'Un enlace',

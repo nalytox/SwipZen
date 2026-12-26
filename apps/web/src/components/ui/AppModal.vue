@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, useId, useTemplateRef, watch } from 'vue'
-import AppIcon from './AppIcon.vue'
 
 defineProps<{ title: string }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -114,18 +113,18 @@ onBeforeUnmount(() => {
         aria-modal="true"
         :aria-labelledby="titleId"
         tabindex="-1"
-        class="sheet max-h-[90dvh] w-full overflow-y-auto p-6 sm:max-w-md sm:p-7"
+        class="max-h-[90dvh] w-full overflow-y-auto rounded-t-block bg-white px-4 pt-6.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-block"
       >
-        <header class="mb-4 flex items-start justify-between gap-4">
-          <h2 :id="titleId" class="text-xl font-bold text-ink">{{ title }}</h2>
-          <button
-            type="button"
-            class="-m-2 p-2 text-ink hover:bg-brand-100"
-            aria-label="Cerrar"
-            @click="close"
-          >
-            <AppIcon name="close" :size="20" />
-          </button>
+        <header class="@container mb-4.5 px-2">
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-3.5">
+            <h2
+              :id="titleId"
+              class="min-w-0 flex-1 basis-40 text-xl text-[length:min(var(--text-xl),100cqw/6.5)] font-bold"
+            >
+              {{ title }}
+            </h2>
+            <button type="button" class="link-quiet" @click="close">Cerrar</button>
+          </div>
         </header>
         <slot />
       </div>

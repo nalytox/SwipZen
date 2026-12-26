@@ -23,4 +23,35 @@ describe('AppButton', () => {
     const wrapper = mount(AppButton)
     expect(wrapper.get('button').attributes('type')).toBe('button')
   })
+
+  it.each([
+    [undefined, ['bg-ink', 'text-white']],
+    ['primary', ['bg-ink', 'text-white']],
+    ['secondary', ['bg-lilac-50', 'text-ink']],
+    ['danger', ['bg-danger', 'text-white']],
+    ['ghost', ['link', 'text-ink']],
+  ] as const)('la variante %s lleva sus colores, también cargando', (variant, colors) => {
+    for (const loading of [false, true]) {
+      const classes = mount(AppButton, { props: { variant, loading } }).classes()
+      expect(classes).toEqual(expect.arrayContaining([...colors]))
+    }
+  })
+
+  it.each(['primary', 'secondary', 'danger'] as const)(
+    'deshabilitado, %s queda claro y con el texto suave',
+    (variant) => {
+      const classes = mount(AppButton, { props: { variant, disabled: true } }).classes()
+
+      expect(classes).toEqual(expect.arrayContaining(['bg-lilac-50', 'text-ink-muted']))
+      expect(classes).not.toContain('bg-ink')
+      expect(classes).not.toContain('bg-danger')
+    },
+  )
+
+  it('deshabilitado, el enlace solo cambia su texto', () => {
+    const classes = mount(AppButton, { props: { variant: 'ghost', disabled: true } }).classes()
+
+    expect(classes).toEqual(expect.arrayContaining(['link', 'text-ink-muted']))
+    expect(classes).not.toContain('bg-lilac-50')
+  })
 })

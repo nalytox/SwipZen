@@ -167,6 +167,7 @@ export interface StorageProvider {
 - Prefijos: `/candidato/...` y `/empresa/...`. Las de acceso son `/ingresar`, `/registro` y `/recuperar` (COMÚN).
 - Nombres de ruta con prefijo `candidate.` o `employer.`, y `meta.role` con el rol permitido.
 - Si una ruta va en el menú, lleva `meta.nav = { label, icon, order }`. Los layouts arman el menú con eso; nadie edita un layout para agregar una entrada.
+- Si no va en el menú, lleva `meta.navParent` con el nombre de la ruta que queda encendida. El detalle de una oferta, por ejemplo, enciende Explorar.
 
 ---
 

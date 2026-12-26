@@ -20,4 +20,28 @@ describe('ToastHost', () => {
     await wrapper.get('button[aria-label="Cerrar aviso"]').trigger('click')
     expect(wrapper.text()).not.toContain('Guardado')
   })
+
+  it('un error va en rojo y lo demás en tinta', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(ToastHost)
+    const { show } = useToast()
+    show('Disponible pronto')
+    show('Guardado', 'success')
+    show('No pudimos guardar', 'error')
+    await wrapper.vm.$nextTick()
+
+    const backgrounds = wrapper
+      .findAll('[aria-live] > div')
+      .map((toast) => toast.classes().filter((name) => name.startsWith('bg-')))
+    expect(backgrounds).toEqual([['bg-ink'], ['bg-ink'], ['bg-danger']])
+  })
+
+  it('el botón para cerrar se lee, no es solo un ícono', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(ToastHost)
+    useToast().show('Guardado')
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.get('button').text()).toBe('Cerrar')
+  })
 })

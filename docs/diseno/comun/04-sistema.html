@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema · SwipeZen</title>
+<style>
+@font-face{font-family:"Stack Sans Headline";src:url(../fuentes/stack-sans-headline.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:"Stack Sans Text";src:url(../fuentes/stack-sans-text.woff2) format("woff2");font-weight:200 700;font-display:swap}
+body{margin:0}
+a{color:#1c1230}a:hover{color:#5e5376}
+:focus-visible{outline:3px solid #1c1230;outline-offset:3px}
+label:focus-within{outline:2.5px solid #1c1230;outline-offset:-2.5px}
+</style>
+</head>
+<body>
+<div style="position: relative; overflow: hidden; background: #ffffff; color: #1c1230; font-family: 'Stack Sans Text',system-ui,sans-serif; font-size: 16px; line-height: 1.45; width: 1280px; height: 2960px; box-sizing: border-box; padding: 64px">
+<div style="box-sizing: border-box; background: #cdbcf5; border-radius: 28px 28px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 64px; padding: 56px 64px">
+<div>
+<h1 style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 88px; line-height: 0.95; letter-spacing: -0.034em">Dos mitades</h1>
+<p style="margin: 0; padding: 0; text-wrap: pretty; max-width: 520px; margin-top: 22px; font-size: 20px; line-height: 1.45">Arriba va la otra parte y abajo vas tú. Nada se encima: las mitades se tocan por el borde, y cuando se alinean hay Match.</p>
+</div>
+<div style="flex:none">
+<svg viewBox="0 0 300 207" width="275" height="190" role="img" aria-label="SwipeZen">
+<path d="M0 100a100 100 0 0 1 200 0z" fill="#ffffff">
+</path>
+<path d="M100 107a100 100 0 0 0 200 0z" fill="#1c1230">
+</path>
+<path d="M128.6 82.03Q125.47 82.03 123.37 80.87Q121.28 79.72 120.02 77.72L120.02 91.6L113.04 91.6L113.04 52.08L120.02 52.08L120.02 55.66Q121.38 53.56 123.48 52.4Q125.57 51.25 128.6 51.25Q132.72 51.25 135.64 53.22Q138.56 55.2 140.13 58.68Q141.7 62.17 141.7 66.69Q141.7 71.16 140.13 74.65Q138.56 78.13 135.64 80.08Q132.72 82.03 128.6 82.03ZM59.32 52.08L66.8 52.08L70.77 73.41L75.42 52.08L83.01 52.08L87.66 73.41L91.63 52.08L99.1 52.08L92.21 81.2L82.87 81.2L79.21 64.43L75.56 81.2L66.21 81.2ZM35.78 69.6Q35.99 71.45 37.03 72.79Q38.08 74.12 39.77 74.84Q41.46 75.56 43.57 75.56Q46.47 75.56 48.4 74.53Q50.33 73.5 50.33 71.37Q50.33 69.88 49.17 69.01Q48 68.13 46.05 67.6Q44.11 67.07 41.82 66.56Q39.54 66.05 37.23 65.32Q34.92 64.59 32.97 63.32Q31.03 62.05 29.86 59.97Q28.69 57.89 28.69 54.68Q28.69 51.59 30.53 49.16Q32.36 46.74 35.61 45.36Q38.85 43.97 43.05 43.97Q47.08 43.97 50.26 45.57Q53.43 47.18 55.29 49.98Q57.14 52.79 57.14 56.34L49.69 56.34Q49.48 53.55 47.79 52Q46.1 50.44 42.79 50.44Q39.52 50.44 37.8 51.63Q36.07 52.82 36.07 54.68Q36.07 56.32 37.24 57.25Q38.41 58.18 40.35 58.77Q42.29 59.34 44.61 59.83Q46.91 60.31 49.2 61.01Q51.49 61.72 53.43 62.94Q55.37 64.16 56.54 66.18Q57.71 68.22 57.71 71.37Q57.71 76.42 53.91 79.23Q50.11 82.03 43.25 82.03Q39.04 82.03 35.71 80.41Q32.38 78.8 30.41 75.99Q28.43 73.19 28.28 69.6ZM158.23 82.03Q153.75 82.03 150.4 80.08Q147.05 78.13 145.2 74.65Q143.35 71.16 143.35 66.69Q143.35 62.17 145.2 58.68Q147.05 55.2 150.4 53.22Q153.75 51.25 158.23 51.25Q161.19 51.25 163.83 52.43Q166.47 53.62 168.38 55.89Q170.3 58.16 171.18 61.46Q172.07 64.76 171.49 68.99L150.67 68.99Q150.86 70.19 151.27 71.28Q152.05 73.34 153.76 74.55Q155.47 75.77 158.23 75.77Q160.59 75.77 162.09 74.66Q163.6 73.56 164.2 71.95L171.57 71.95Q170.93 74.97 169.12 77.23Q167.3 79.48 164.53 80.76Q161.76 82.03 158.23 82.03ZM127.43 75.77Q129.78 75.77 131.37 74.56Q132.95 73.37 133.76 71.3Q134.57 69.25 134.57 66.69Q134.57 64.09 133.76 62Q132.95 59.91 131.37 58.72Q129.78 57.51 127.43 57.51Q124.92 57.51 123.27 58.73Q121.63 59.94 120.82 62.03Q120.02 64.12 120.02 66.69Q120.02 69.21 120.82 71.28Q121.63 73.34 123.27 74.55Q124.92 75.77 127.43 75.77ZM101.77 52.08L108.76 52.08L108.76 81.2L101.77 81.2ZM150.88 63.28L164.59 63.28Q164.51 62.29 164.15 61.33Q163.52 59.66 162.07 58.59Q160.61 57.51 158.23 57.51Q155.47 57.51 153.76 58.73Q152.05 59.94 151.27 62.03Q151.04 62.64 150.88 63.28ZM101.49 42.2L109.03 42.2L109.03 49.77L101.49 49.77Z" fill="#1c1230">
+</path>
+<path d="M200.71 163.03Q196.23 163.03 192.88 161.08Q189.53 159.13 187.68 155.65Q185.84 152.16 185.84 147.69Q185.84 143.17 187.68 139.68Q189.53 136.2 192.88 134.22Q196.23 132.25 200.71 132.25Q203.67 132.25 206.31 133.43Q208.95 134.62 210.86 136.89Q212.78 139.16 213.67 142.46Q214.55 145.76 213.97 149.99L193.15 149.99Q193.34 151.19 193.75 152.28Q194.53 154.34 196.25 155.55Q197.96 156.77 200.71 156.77Q203.07 156.77 204.58 155.66Q206.08 154.56 206.68 152.95L214.05 152.95Q213.42 155.97 211.6 158.23Q209.79 160.48 207.01 161.76Q204.24 163.03 200.71 163.03ZM157.5 125.8L184.91 125.8L184.91 129.86L166.94 156.04L185.12 156.04L185.12 162.2L156.98 162.2L156.98 158.14L174.99 131.96L157.5 131.96ZM217.04 133.08L224.02 133.08L224.02 137.63Q224.6 136.21 225.73 135Q226.87 133.78 228.74 133.01Q230.6 132.25 233.32 132.25Q236.13 132.25 238.32 133.39Q240.51 134.54 241.77 137.16Q243.02 139.79 243.02 144.26L243.02 162.2L236.04 162.2L236.04 144.94Q236.04 143.06 235.73 141.55Q235.42 140.03 234.43 139.17Q233.44 138.31 231.4 138.31Q229.71 138.31 228 139.27Q226.28 140.24 225.15 142.32Q224.02 144.41 224.02 147.89L224.02 162.2L217.04 162.2ZM193.37 144.28L207.07 144.28Q207 143.29 206.64 142.33Q206.01 140.66 204.55 139.59Q203.09 138.51 200.71 138.51Q197.96 138.51 196.25 139.73Q194.53 140.94 193.75 143.03Q193.53 143.64 193.37 144.28Z" fill="#ffffff">
+</path>
+</svg>
+</div>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="border-bottom-left-radius: 28px; flex: 1 1 0; height: 168px; box-sizing: border-box; padding: 28px 20px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: #f6f2fe">
+<svg viewBox="0 0 30 22.5" width="88" height="66" aria-hidden="true" style="flex:none;display:block">
+<path d="M.8 9.9a9.2 9.2 0 0 1 18.4 0z" fill="none" stroke="#a386ea" stroke-width="1.6" stroke-linejoin="round">
+</path>
+<path d="M10 12h20a10 10 0 0 1-20 0z" fill="#1c1230">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Postulaste</p>
+</div>
+<div class="" style="flex:1 1 0;height:168px;box-sizing:border-box;padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 30 22.5" width="88" height="66" aria-hidden="true" style="flex:none;display:block">
+<path d="M0 10a10 10 0 0 1 20 0z" fill="#a386ea">
+</path>
+<path d="M10 12h20a10 10 0 0 1-20 0z" fill="#1c1230">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Te aceptaron</p>
+</div>
+<div class="" style="flex:1 1 0;height:168px;box-sizing:border-box;padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 30 22.5" width="88" height="66" aria-hidden="true" style="flex:none;display:block">
+<path d="M5 10a10 10 0 0 1 20 0z" fill="#a386ea">
+</path>
+<path d="M5 12h20a10 10 0 0 1-20 0z" fill="#1c1230">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Match</p>
+</div>
+<div class="" style="flex:1 1 0;height:168px;box-sizing:border-box;padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 30 22.5" width="88" height="66" aria-hidden="true" style="flex:none;display:block">
+<path d="M5 12h20a10 10 0 0 1-20 0z" fill="#cdbcf5">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">No siguió contigo</p>
+</div>
+<div style="border-bottom-right-radius: 28px; flex: 1 1 0; height: 168px; box-sizing: border-box; padding: 28px 20px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: #f6f2fe">
+<svg viewBox="0 0 30 22.5" width="88" height="66" aria-hidden="true" style="flex:none;display:block">
+<path d="M5.8 12.1h18.4a9.2 9.2 0 0 1-18.4 0z" fill="none" stroke="#8b80a3" stroke-width="1.6" stroke-linejoin="round">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Te retiraste</p>
+</div>
+</div>
+<h2 style="padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin: 72px 0 24px">Color</h2>
+<div style="display:flex;gap:4px">
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#cdbcf5;color:#1c1230;border-radius:28px 0 0 28px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">La otra parte y lo que espera respuesta</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Lila</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#cdbcf5</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#1c1230;color:#ffffff">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Tú: tus acciones y el texto</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Tinta</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#1c1230</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#f6f2fe;color:#1c1230">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Campos y lo secundario</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Lila claro</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#f6f2fe</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;color:#1c1230;box-shadow:inset 0 0 0 1.5px #cdbcf5">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Fondo y la mitad que falta</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Blanco</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#ffffff</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#a386ea;color:#1c1230">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Solo en dibujos chicos</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Lila vivo</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#a386ea</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#5e5376;color:#ffffff">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Texto de apoyo</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Gris lila</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#5e5376</p>
+</div>
+</div>
+<div style="flex:1 1 0;height:188px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#b3243b;color:#ffffff;border-radius:0 28px 28px 0">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Errores y borrar</p>
+<div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Rojo</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">#b3243b</p>
+</div>
+</div>
+</div>
+<h2 style="padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin: 72px 0 24px">Letra</h2>
+<div style="display:flex;gap:64px">
+<div style="flex:none;width:300px">
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 190px; line-height: 0.8; letter-spacing: -0.05em; padding-top: 26px">Aa</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; margin-top: 44px">
+<span style="font-weight: 550">Stack Sans Headline</span> en títulos</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty">
+<span style="font-weight: 550">Stack Sans Text</span> en lo demás</p>
+</div>
+<div style="flex:1 1 0">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: -0.027em">Desarrollo frontend</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Tarjeta, 46</p>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -0.023em">Postulaciones</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Pantalla, 32</p>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em">Le interesas a Mercado Quilla</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Bloque, 28</p>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 550; font-size: 19px; line-height: 1.2; letter-spacing: -0.012em">Qué harás</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Sección, 19</p>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 16px">Construirás pantallas para una app de reservas.</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Texto, 16</p>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1.5px solid #ebe3fc">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px">Cooperativa Río Claro aún no responde</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; flex: none">Apoyo, 14</p>
+</div>
+</div>
+</div>
+<h2 style="padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin: 72px 0 24px">Piezas</h2>
+<div style="display:flex;gap:28px;align-items:flex-start">
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; background: #cdbcf5; border-radius: 28px 28px 0 0; padding: 22px 24px">
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; word-spacing: 0.05em; text-wrap: balance; font-size: 19px; line-height: 1.2; letter-spacing: -0.012em; font-weight: 550">Le interesas a Mercado Quilla</p>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px">Declinar</div>
+<div style="box-sizing: border-box; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #1c1230; color: #ffffff; flex: 1.7 1 0; border-bottom-right-radius: 28px">Confirmar</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Bloque: lo que te dicen y lo que haces</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; background: #cdbcf5; border-radius: 28px 28px 0 0; padding: 22px 24px">
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; word-spacing: 0.05em; text-wrap: balance; font-size: 19px; line-height: 1.2; letter-spacing: -0.012em; font-weight: 550">¿Tienes un portafolio en línea?</p>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px">No</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-right-radius: 28px">Sí</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Pregunta sin responder</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; border-radius: 28px 28px 0 0; background: #f6f2fe; padding: 22px 24px">
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; word-spacing: 0.05em; text-wrap: balance; font-size: 19px; line-height: 1.2; letter-spacing: -0.012em; font-weight: 550">¿Tienes un portafolio en línea?</p>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px">No</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #1c1230; color: #ffffff; border-bottom-right-radius: 28px">Sí</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Pregunta respondida</p>
+</div>
+</div>
+<div style="display:flex;gap:28px;align-items:flex-start;margin-top:32px">
+<div style="flex:1 1 0">
+<div style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Correo</p>
+<p style="text-wrap: pretty; display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; min-height: 23px">
+</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Campo vacío</p>
+</div>
+<div style="flex:1 1 0">
+<div style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Correo</p>
+<p style="text-wrap: pretty; display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; min-height: 23px">ana@example.com</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Escrito</p>
+</div>
+<div style="flex:1 1 0">
+<div style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; outline: 2.5px solid #1c1230; outline-offset: -2.5px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Correo</p>
+<p style="text-wrap: pretty; display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; min-height: 23px">ana@</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Con foco</p>
+</div>
+<div style="flex:1 1 0">
+<div style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 2.5px solid #b3243b">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #b3243b">Correo</p>
+<p style="text-wrap: pretty; display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; min-height: 23px">ana@</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; margin-top: 3px; color: #b3243b">Escribe un correo válido.</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Con error</p>
+</div>
+</div>
+<div style="display:flex;gap:28px;align-items:flex-start;margin-top:32px">
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; flex: none; border-radius: 30px; background: #1c1230; color: #ffffff">Enviar postulación</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Botón suelto</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; flex: none; border-radius: 30px; background: #1c1230; color: #ffffff; box-shadow: 0 0 0 3px #ffffff,0 0 0 6px #1c1230">Enviar postulación</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Con foco</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; background: #f6f2fe; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; flex: none; border-radius: 30px; color: #5e5376; cursor: default">Te falta una respuesta</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Le falta algo</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="height:60px;display:flex;align-items:center">
+<span style="display: inline-block; padding: 11px 0; margin: -11px 0; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px">Ver detalle</span>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Enlace</p>
+</div>
+</div>
+<div style="display:flex;gap:28px;align-items:flex-start;margin-top:32px">
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; border-radius: 28px 28px 0 0; background: #f6f2fe; height: 116px; padding: 18px 24px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Modalidad</p>
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 4px">Híbrido o remoto</p>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px">Presencial</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #1c1230; color: #ffffff">Híbrido</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #1c1230; color: #ffffff; border-bottom-right-radius: 28px">Remoto</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Elegir una o varias</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; background: #cdbcf5; border-radius: 28px 28px 0 0; position: relative; height: 116px; padding: 18px 24px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #1c1230">Distancia</p>
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 4px">Hasta 25 km</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty">de Ciudad Arcilla</p>
+<div aria-hidden="true" style="flex:none;width:72px;height:36px;border-radius:36px 36px 0 0;background:#ffffff;position:absolute;right:24px;bottom:-1px">
+</div>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px">Más cerca</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; color: #1c1230; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-right-radius: 28px">Más lejos</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">La mitad crece con la distancia</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; border-radius: 28px 28px 0 0; background: #f6f2fe; height: 116px; padding: 18px 24px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #1c1230">Distancia</p>
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 4px">No aplica</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty">en ofertas remotas</p>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; border-bottom-left-radius: 28px; color: #5e5376; cursor: default">Más cerca</div>
+<div style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; border-bottom-right-radius: 28px; color: #5e5376; cursor: default">Más lejos</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Sin nada que elegir</p>
+</div>
+</div>
+<h2 style="padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin: 72px 0 24px">Imagen de la empresa</h2>
+<div style="display:flex;gap:28px;align-items:flex-start">
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<img src="../img/faro.jpg" alt="" style="display:block;object-fit:cover;width:100%;height:121px;border-radius:28px 28px 0 0">
+<div style="box-sizing: border-box; height: 151px; margin-top: 4px; padding: 18px 24px; background: #cdbcf5">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Faro Austral Logística</p>
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 10px">Analista de datos junior</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Horizontal, 3 a 1</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="display:flex;gap:4px">
+<img src="../img/carambola.jpg" alt="" style="display:block;object-fit:cover;flex:none;width:180px;height:180px;border-radius:28px 0 0 0">
+<div style="box-sizing: border-box; flex: 1 1 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 0 28px 0 0; background: #cdbcf5">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Estudio Carambola</p>
+<p style="margin: 0; padding: 0; text-wrap: pretty">Remoto en Latinoamérica</p>
+</div>
+</div>
+<div style="box-sizing: border-box; height: 92px; margin-top: 4px; padding: 18px 24px; background: #cdbcf5">
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em">Diseño de experiencia</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Cuadrada, 1 a 1</p>
+</div>
+<div style="flex:1 1 0;display:flex;flex-direction:column">
+<div style="box-sizing: border-box; background: #cdbcf5; border-radius: 28px 28px 0 0; height: 276px; padding: 22px 24px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-weight: 550">Nubetrigo Software</p>
+<p style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 10px">Desarrollo frontend con Vue</p>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; color: #5e5376; font-size: 14px; line-height: 1.4; margin-top: 10px">Sin imagen, igual que hoy</p>
+</div>
+</div>
+<p style="margin: 0; padding: 0; text-wrap: pretty; max-width: 640px; margin-top: 24px">La imagen ocupa su propia celda, separada por el corte blanco. Nunca lleva texto encima ni toca el medio círculo.</p>
+<h2 style="padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin: 72px 0 24px">Íconos</h2>
+<div style="display:flex;gap:4px">
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe;border-radius:28px 0 0 28px">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<path d="M3 5.5A3.5 3.5 0 0 1 6.5 2h9A3.5 3.5 0 0 1 19 5.5V14H3z">
+</path>
+<path d="M11 16h10a5 5 0 0 1-10 0z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Explorar</p>
+</div>
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<path d="M4.9 11a7.1 7.1 0 0 1 14.2 0z" fill="none" stroke="#1c1230" stroke-width="1.8" stroke-linejoin="round">
+</path>
+<path d="M4 13h16a8 8 0 0 1-16 0z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Por completar</p>
+</div>
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<path d="M1.5 11a7 7 0 0 1 14 0z">
+</path>
+<path d="M8.5 13h14a7 7 0 0 1-14 0z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Postulaciones</p>
+</div>
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<path d="M4 11a8 8 0 0 1 16 0z">
+</path>
+<path d="M4 13h16a8 8 0 0 1-16 0z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Matches</p>
+</div>
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<path d="M3 13V7.5A4.5 4.5 0 0 1 7.5 3h9A4.5 4.5 0 0 1 21 7.5V13z">
+</path>
+<path d="M3 15h18v1.5a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Ofertas</p>
+</div>
+<div style="flex:1 1 0;height:150px;box-sizing:border-box;padding:30px 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2fe;border-radius:0 28px 28px 0">
+<svg viewBox="0 0 24 24" width="48" height="48" fill="#1c1230" aria-hidden="true">
+<circle cx="12" cy="6.4" r="4.4">
+</circle>
+<path d="M4 21a8 8 0 0 1 16 0z">
+</path>
+</svg>
+<p style="margin: 0; padding: 0; text-wrap: pretty; font-size: 14px; line-height: 1.4">Perfil</p>
+</div>
+</div>
+</div>
+</body>
+</html>

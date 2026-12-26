@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
-async function centerOf(card: Locator) {
-  const box = await card.boundingBox()
-  if (!box) throw new Error('The card is not visible, so it cannot be dragged')
+export async function centerOf(target: Locator) {
+  const box = await target.boundingBox()
+  if (!box) throw new Error('The element is not visible, so it has no center')
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 

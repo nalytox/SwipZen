@@ -1,13 +1,16 @@
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
-// Hover puts one more layer of paper on top.
+const BLOCK =
+  'inline-flex min-h-15 cursor-pointer items-center justify-center gap-2 rounded-block px-6 py-1.5 text-center text-base font-semibold transition-[background-color]'
+
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-ink',
-  secondary: 'bg-brand-200 text-ink hover:bg-brand-300 active:bg-brand-300',
-  ghost: 'text-brand-700 hover:bg-brand-100 active:bg-brand-200 active:text-ink',
-  danger: 'bg-reject text-white hover:brightness-90 active:brightness-80',
+  primary: `${BLOCK} bg-ink text-white hover:bg-ink/90 active:bg-ink/80`,
+  secondary: `${BLOCK} bg-lilac-50 text-ink hover:bg-lilac-100 active:bg-lilac`,
+  ghost: 'link inline-flex items-center gap-2 text-ink',
+  danger: `${BLOCK} bg-danger text-white hover:bg-danger/90 active:bg-danger/90`,
 }
 
-export function buttonClasses(variant: ButtonVariant): string {
-  return `inline-flex min-h-12 items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold transition-colors ${VARIANTS[variant]}`
+export function buttonClasses(variant: ButtonVariant, disabled = false): string {
+  if (!disabled) return VARIANTS[variant]
+  return variant === 'ghost' ? 'link text-ink-muted' : `${BLOCK} bg-lilac-50 text-ink-muted`
 }

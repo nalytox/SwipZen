@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { loginAs, menu, SEED_CANDIDATE, SEED_EMPLOYER } from '../support/auth'
+import {
+  expectNoHorizontalOverflow,
+  loginAs,
+  menu,
+  SEED_CANDIDATE,
+  SEED_EMPLOYER,
+} from '../support/auth'
 import { setTextSize } from '../support/textSize'
 
 for (const [area, email] of [
@@ -13,10 +19,30 @@ for (const [area, email] of [
       await setTextSize(page, percent)
       await loginAs(page, email)
 
-      await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeInViewport({ ratio: 1 })
       const links = menu(page, area).getByRole('link')
       await expect(links.first()).toBeVisible()
       for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 })
+
+      await links.filter({ hasText: 'Perfil' }).click()
+      const logout = page.getByRole('button', { name: 'Cerrar sesión' })
+      await expect(logout).toBeInViewport({ ratio: 1 })
+    })
+
+    test(`${area}: con la letra al ${percent} % ninguna pantalla del menú se desborda`, async ({
+      page,
+    }) => {
+      await setTextSize(page, percent)
+      await loginAs(page, email)
+
+      const links = menu(page, area).getByRole('link')
+      await expect(links.first()).toBeVisible()
+      for (const link of await links.all()) {
+        await link.click()
+        await expect(link).toHaveAttribute('aria-current', 'page')
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.getByRole('status')).toHaveCount(0)
+        await expectNoHorizontalOverflow(page)
+      }
     })
   }
 }

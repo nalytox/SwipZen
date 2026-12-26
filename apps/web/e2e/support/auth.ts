@@ -25,13 +25,20 @@ export async function register(page: Page, role: RegExp) {
   await page.getByRole('button', { name: 'Crear cuenta' }).click()
 }
 
-export function menu(page: Page, area: 'Candidato' | 'Empresa') {
+type Area = 'Candidato' | 'Empresa'
+
+export function menu(page: Page, area: Area) {
   // The layout renders one menu per breakpoint and hides the other.
   return page.getByRole('navigation', { name: `Menú de ${area}` }).filter({ visible: true })
 }
 
-export async function logout(page: Page) {
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+// On a wide screen it is always in the bar. On a phone it is in the profile.
+export async function logout(page: Page, area: Area) {
+  const button = page.getByRole('button', { name: 'Cerrar sesión' })
+  if (!(await button.isVisible())) {
+    await menu(page, area).getByRole('link', { name: 'Perfil' }).click()
+  }
+  await button.click()
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
