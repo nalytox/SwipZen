@@ -2,12 +2,14 @@ import {
   CandidateProfileSchema,
   EducationSchema,
   ExperienceSchema,
+  ResumeSchema,
   type CandidateProfile,
   type CandidateProfileInput,
   type Education,
   type EducationInput,
   type Experience,
   type ExperienceInput,
+  type Resume,
 } from '@swipzen/shared/candidate'
 import { apiFetch } from '../client'
 
@@ -51,4 +53,8 @@ export function updateEducation(id: string, input: EducationInput): Promise<Educ
 
 export function deleteEducation(id: string): Promise<void> {
   return apiFetch<void>(`${ME}/educations/${id}`, { method: 'DELETE' })
+}
+
+export function getResumes(): Promise<Resume[]> {
+  return apiFetch(`${ME}/resumes`, { schema: ResumeSchema.array() })
 }

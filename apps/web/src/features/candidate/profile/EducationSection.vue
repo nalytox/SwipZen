@@ -70,7 +70,7 @@ function onDeleted({ id }: Education) {
           {{ item.institution }}<template v-if="item.field"> · {{ item.field }}</template>
         </p>
         <p class="text-sm text-ink-muted">{{ formatPeriod(item.startDate, item.endDate) }}</p>
-        <div class="mt-3 flex gap-6">
+        <div class="mt-3 flex flex-wrap gap-x-6 gap-y-3.5">
           <AppButton
             variant="ghost"
             :aria-label="`Editar ${nameOf(item)}`"

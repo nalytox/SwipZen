@@ -96,6 +96,7 @@ export async function mountProfile() {
   }
   return {
     main,
+    leave: () => wrapper.unmount(),
     dialog,
     button,
     click,

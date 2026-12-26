@@ -1,13 +1,22 @@
 import { JOB_CATEGORIES } from '@swipzen/shared/common'
-import type { CandidateProfile } from '@swipzen/shared/candidate'
+import type { CandidateProfile, Resume } from '@swipzen/shared/candidate'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getOwnProfile, saveOwnProfile } from '../../../src/api/candidate/profile'
+import { getOwnProfile, getResumes, saveOwnProfile } from '../../../src/api/candidate/profile'
 import { useToast } from '../../../src/composables/useToast'
 import { deferred } from '../../deferred'
 import { mountProfile, NOT_FOUND, OFFLINE, PROFILE } from './mountProfile'
 
 vi.mock('../../../src/api/candidate/profile')
+
+const RESUME: Resume = {
+  id: '88888888-8888-4888-8888-888888888888',
+  fileId: '99999999-9999-4999-8999-999999999999',
+  originalName: 'cv.pdf',
+  size: 48213,
+  isCurrent: true,
+  createdAt: '2026-12-20T15:30:00.000Z',
+}
 
 const { toasts, dismiss } = useToast()
 
@@ -15,6 +24,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   // The view updates its lists in place, so each test needs its own copy.
   vi.mocked(getOwnProfile).mockResolvedValue(structuredClone(PROFILE))
+  vi.mocked(getResumes).mockResolvedValue([])
 })
 
 enableAutoUnmount(afterEach)
@@ -56,13 +66,20 @@ describe('ficha del candidato', () => {
     expect(main.find('[role="note"]').exists()).toBe(false)
   })
 
-  it('con el mínimo completo lo dice, y que el CV se pide aparte', async () => {
+  it('con el mínimo completo y sin CV, dice que solo falta el CV', async () => {
     const { main } = await mountProfile()
 
-    expect(main.text()).toContain('Tienes los datos mínimos para postular')
-    expect(main.text()).toContain('También necesitarás un CV')
+    expect(main.text()).toContain('Para postular solo te falta subir tu CV.')
+    expect(main.text()).not.toContain('te falta completar')
+    expect(main.text()).not.toContain('Tienes todo')
+  })
+
+  it('con el mínimo y un CV, dice que está todo', async () => {
+    vi.mocked(getResumes).mockResolvedValue([RESUME])
+    const { main } = await mountProfile()
+
+    expect(main.text()).toContain('Tienes todo para postular.')
     expect(main.text()).not.toContain('te falta')
-    expect(main.find('input[type="file"]').exists()).toBe(false)
   })
 
   it('sin el mínimo nombra solo lo que falta', async () => {
@@ -78,8 +95,19 @@ describe('ficha del candidato', () => {
     const { main, value } = await mountProfile()
 
     expect(main.text()).toContain('Para postular te falta completar: Teléfono, País y Profesión.')
-    expect(main.text()).not.toContain('Tienes los datos mínimos')
+    expect(main.text()).toContain('También te falta subir tu CV.')
+    expect(main.text()).not.toContain('Tienes todo')
     expect(value('Teléfono')).toBe('Sin completar')
+  })
+
+  it('sin el mínimo pero con CV, no lo pide', async () => {
+    vi.mocked(getOwnProfile).mockResolvedValue({ ...PROFILE, phone: null })
+    vi.mocked(getResumes).mockResolvedValue([RESUME])
+
+    const { main } = await mountProfile()
+
+    expect(main.text()).toContain('Para postular te falta completar: Teléfono.')
+    expect(main.text()).not.toContain('subir tu CV')
   })
 
   it('si no se puede cargar, avisa y deja reintentar', async () => {
