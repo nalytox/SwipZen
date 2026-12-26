@@ -197,6 +197,7 @@ describe('filtros', () => {
     salaryCurrency: 'CLP',
   })
   const modality = (value: Modality): JobChanges => ({ modality: value })
+  const inComuna = (comunaCode: string | null): JobChanges => ({ modality: 'HYBRID', comunaCode })
   const A_MILLION = { salaryFrom: 1_000_000, salaryCurrency: 'CLP' }
 
   it.each<[string, object, JobChanges[], JobChanges[]]>([
@@ -243,6 +244,73 @@ describe('filtros', () => {
       { publishedAfter: day(5).toISOString() },
       [{ publishedAt: day(5) }, { publishedAt: day(6) }],
       [{ publishedAt: new Date(day(5).getTime() - 1) }],
+    ],
+    [
+      'distancia de 25 km desde Rancagua',
+      { distanceKm: 25, comunaCode: '06101' },
+      [
+        inComuna('06101'),
+        inComuna('06106'),
+        { ...inComuna('06106'), modality: 'ONSITE' },
+        { modality: 'REMOTE', comunaCode: null },
+        { modality: 'REMOTE', comunaCode: '13101' },
+      ],
+      [
+        inComuna('06115'),
+        inComuna('13101'),
+        inComuna(null),
+        { ...inComuna(null), modality: 'ONSITE' },
+      ],
+    ],
+    [
+      'distancia de 5 km, que incluye la propia comuna',
+      { distanceKm: 5, comunaCode: '06101' },
+      [inComuna('06101')],
+      [inComuna('06106')],
+    ],
+    [
+      'comuna sola, que no filtra',
+      { comunaCode: '06101' },
+      [inComuna('06101'), inComuna('13101'), inComuna(null)],
+      [],
+    ],
+    [
+      'jornada',
+      { workSchedule: 'Parcial' },
+      [{ workSchedule: 'Parcial' }],
+      [{ workSchedule: 'Completa' }, { workSchedule: null }],
+    ],
+    [
+      'contrato',
+      { contractType: 'Plazo fijo' },
+      [{ contractType: 'Plazo fijo' }],
+      [{ contractType: 'Indefinido' }],
+    ],
+    [
+      'experiencia',
+      { experienceLevel: '1 a 3 años' },
+      [{ experienceLevel: '1 a 3 años' }],
+      [{ experienceLevel: '3 a 5 años' }, { experienceLevel: null }],
+    ],
+    [
+      'estudios, o sin pedirlos',
+      { educationLevel: 'Técnicos' },
+      [{ educationLevel: 'Técnicos' }, { educationLevel: null }],
+      [{ educationLevel: 'Universitarios' }],
+    ],
+    [
+      'otro idioma',
+      { language: 'Inglés' },
+      [{ language: 'Inglés' }],
+      [{ language: 'Portugués' }, { language: null }],
+    ],
+    ['que no piden idioma', { language: 'NONE' }, [{ language: null }], [{ language: 'Inglés' }]],
+    ['inclusión laboral', { inclusive: true }, [{ isInclusive: true }], [{ isInclusive: false }]],
+    [
+      'con o sin inclusión laboral',
+      { inclusive: false },
+      [{ isInclusive: true }, { isInclusive: false }],
+      [],
     ],
     [
       'todos a la vez',
@@ -308,6 +376,99 @@ describe('filtros', () => {
   })
 })
 
+describe('ocultar mi empresa actual', () => {
+  const HIDE = { hideCurrentEmployer: true }
+
+  function addExperience(candidateId: string, company: string, endDate: Date | null = null) {
+    return testPrisma.candidateExperience.create({
+      data: { candidateId, company, position: 'Analista', startDate: day(1), endDate },
+    })
+  }
+
+  it('compara sin tildes, mayúsculas ni espacios de más, con el nombre que lleva la oferta', async () => {
+    const { headers, profileId } = await loginAs('CANDIDATE')
+    await addExperience(profileId, '  compañia   ANDINA ')
+    await addExperience(profileId, 'Café Sur')
+    const [, , , similar, other] = await createJobs([
+      { companyName: 'Compañía Andina' },
+      { companyName: 'COMPAN\u0303IA  andina' },
+      { companyName: 'CAFE SUR' },
+      { companyName: 'Compañía Andina Sur' },
+      { companyName: 'Acme' },
+    ])
+    const { ids, count } = await walkFeed(headers, HIDE)
+    expect(ids.sort()).toEqual([similar!.id, other!.id].sort())
+    expect(count).toBe(2)
+    expect((await walkFeed(headers, { hideCurrentEmployer: false })).count).toBe(5)
+  })
+
+  it('no filtra por un trabajo terminado ni por el de otra persona', async () => {
+    const { headers, profileId } = await loginAs('CANDIDATE')
+    const other = await loginAs('CANDIDATE')
+    await addExperience(profileId, 'Acme', day(2))
+    await addExperience(other.profileId, 'Acme')
+    const [job] = await createJobs([{ companyName: 'Acme' }])
+    expect(await walkFeed(headers, HIDE)).toMatchObject({ ids: [job!.id], count: 1 })
+  })
+
+  it('no filtra si la cuenta no tiene perfil', async () => {
+    const { headers } = await loginWithoutProfile()
+    const [job] = await createJobs([{}])
+    expect(await walkFeed(headers, HIDE)).toMatchObject({ ids: [job!.id], count: 1 })
+  })
+
+  it('no filtra si ninguna oferta es de la empresa actual', async () => {
+    const { headers, profileId } = await loginAs('CANDIDATE')
+    await addExperience(profileId, 'Otra empresa')
+    const [job] = await createJobs([{}])
+    expect(await walkFeed(headers, HIDE)).toMatchObject({ ids: [job!.id], count: 1 })
+  })
+
+  it('se combina con los demás filtros y se mantiene al pasar de página', async () => {
+    const { headers, profileId } = await loginAs('CANDIDATE')
+    await addExperience(profileId, 'Acmé')
+    const match: JobChanges = {
+      companyName: 'Otra',
+      modality: 'HYBRID',
+      comunaCode: '06101',
+      workSchedule: 'Parcial',
+      contractType: 'Plazo fijo',
+      experienceLevel: '1 a 3 años',
+      educationLevel: null,
+      language: 'Inglés',
+      isInclusive: true,
+      publishedAt: day(20),
+    }
+    const older = { ...match, publishedAt: day(10) }
+    const included = await createJobs([...Array.from({ length: 11 }, () => match), older])
+    // Todas caen en la segunda página.
+    await createJobs([
+      { ...older, companyName: 'ACME' },
+      { ...older, comunaCode: '13101' },
+      { ...older, workSchedule: 'Completa' },
+      { ...older, contractType: 'Indefinido' },
+      { ...older, experienceLevel: null },
+      { ...older, educationLevel: 'Universitarios' },
+      { ...older, language: null },
+      { ...older, isInclusive: false },
+    ])
+    const { pages, ids, count } = await walkFeed(headers, {
+      ...HIDE,
+      distanceKm: 25,
+      comunaCode: '06101',
+      workSchedule: 'Parcial',
+      contractType: 'Plazo fijo',
+      experienceLevel: '1 a 3 años',
+      educationLevel: 'Técnicos',
+      language: 'Inglés',
+      inclusive: true,
+    })
+    expect(pages.map((page) => page.length)).toEqual([10, 2])
+    expect(ids.sort()).toEqual(included.map((job) => job.id).sort())
+    expect(count).toBe(12)
+  })
+})
+
 describe.each([
   ['GET /feed/jobs', FEED],
   ['GET /feed/jobs/count', `${FEED}/count`],
@@ -332,6 +493,16 @@ describe.each([
     ['salaryCurrency', { salaryFrom: 900_000 }],
     ['withSalary', { withSalary: 'quizás' }],
     ['publishedAfter', { publishedAfter: 'ayer' }],
+    ['distanceKm', { distanceKm: 30, comunaCode: '06101' }],
+    ['comunaCode', { distanceKm: 25, comunaCode: '99999' }],
+    ['comunaCode', { distanceKm: 25 }],
+    ['workSchedule', { workSchedule: 'Nocturna' }],
+    ['contractType', { contractType: 'Eterno' }],
+    ['experienceLevel', { experienceLevel: 'Mucha' }],
+    ['educationLevel', { educationLevel: 'Doctorado' }],
+    ['language', { language: 'Klingon' }],
+    ['inclusive', { inclusive: 'quizás' }],
+    ['hideCurrentEmployer', { hideCurrentEmployer: 'quizás' }],
   ])('un valor inválido en %s da 400', async (path, query) => {
     const { headers } = await loginAs('CANDIDATE')
     const res = await request(app).get(url).query(query).set(headers)
