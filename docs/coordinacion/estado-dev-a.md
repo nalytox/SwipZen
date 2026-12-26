@@ -53,12 +53,11 @@ Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusiona
   - Si una decisión no se pudo guardar, `restore(id)` (expuesto por el componente) vuelve a mostrar la tarjeta. Quitar el ítem de la lista y reponerlo hace lo mismo.
   - La tarjeta restaurada queda arriba de la actual, así que la pantalla debe avisar con un toast. Si la pantalla recarga la lista tras cada decisión, debe descartar las respuestas antiguas: una que traiga de vuelta un ítem ya quitado lo mostraría otra vez.
   - `swipe-left` y `swipe-right` salen al decidir, no al terminar la animación. `empty` sale al terminar.
-- `StatusBadge` recibe `audience="EMPLOYER"` para los textos de la vista de empresa. Para los estados de una oferta (B2.3) está `AppBadge`, con `tone` y el texto en el slot.
 - `AppInput` siempre emite texto, también con `type="number"`: la pantalla convierte a número antes de validar.
 - Si el refresh falla por algo que no es un 401 (red, 429 o 500), la sesión se conserva y la llamada rechaza con ese error, para que la pantalla ofrezca reintentar.
 - Playwright levanta la web y la API. Usa la base `swipzen` con el seed; los pasos están en el README. `e2e/support/auth.ts` trae `loginAs`, `logout`, `menu` y `expectNoHorizontalOverflow`. Cada test inicia su sesión, sin `storageState` (D-024).
 - Las pantallas de E1.3 usan datos de ejemplo de `features/candidate/sample.ts` y `features/employer/sample.ts`, y lo avisan con `SampleNotice`. Cada tarjeta que conecte una pantalla quita su import y su aviso; la última borra el archivo.
 - Si `auth.logout()` falla, rechaza y la sesión sigue. Una petición que quedó en curso al cambiar de sesión se rechaza con su 401 y no se repite con la cuenta nueva; las subidas de `useUpload` hacen lo mismo. Si otra pestaña entró con otra cuenta, el siguiente refresh cierra esta sesión y lleva a `/ingresar`.
 - Los enlaces y botones dentro de una tarjeta del mazo reciben el clic, y arrastrar desde ellos decide la tarjeta sin navegar.
-- Los tonos `accept`, `reject`, `warning` y el botón primario cumplen contraste 4,5:1; `tests/components/ui/contrast.test.ts` lo mide.
+- `tests/components/ui/contrast.test.ts` mide el contraste de cada par de colores del kit.
 - `npm run test:e2e` no arranca si hay otro `vite` del proyecto corriendo (Vite 8 usa un lock por proyecto). `reuseExistingServer` reutiliza uno que ya esté en el puerto 5173.
