@@ -42,8 +42,13 @@ afterEach(() => {
 })
 
 describe('imágenes de las empresas', () => {
-  it('pide antes las de las dos ofertas siguientes', async () => {
-    const requested: string[] = []
+  const requested: string[] = []
+  const image = (number: number) => `00000000-0000-4000-9000-00000000000${number}`
+  const withImage = (number: number) =>
+    offerCard(number, { companyImageFileId: image(number), companyImageShape: 'WIDE' })
+
+  beforeEach(() => {
+    requested.length = 0
     vi.stubGlobal(
       'Image',
       class {
@@ -52,9 +57,16 @@ describe('imágenes de las empresas', () => {
         }
       },
     )
-    const image = (number: number) => `00000000-0000-4000-9000-00000000000${number}`
-    const withImage = (number: number) =>
-      offerCard(number, { companyImageFileId: image(number), companyImageShape: 'WIDE' })
+  })
+
+  it('en una pantalla muy baja, donde no se muestran, no las pide', async () => {
+    stubScreen({ short: true })
+    vi.mocked(getFeed).mockResolvedValue(page([withImage(1), withImage(2)]))
+    await mountExplore()
+    expect(requested).toEqual([])
+  })
+
+  it('pide antes las de las dos ofertas siguientes', async () => {
     vi.mocked(getFeed).mockResolvedValue(
       page([withImage(1), offerCard(2), withImage(3), withImage(4)]),
     )

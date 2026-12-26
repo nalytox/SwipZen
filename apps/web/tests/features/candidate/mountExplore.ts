@@ -78,8 +78,8 @@ export const PROFILE_INCOMPLETE = new ApiRequestError(422, 'PROFILE_INCOMPLETE',
 // Without animation, so a decided card leaves at once.
 export function stubScreen({ desktop = false, short = false } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('max-height')
-      ? short
+    matches: query.includes('min-height')
+      ? !short
       : query.includes('prefers-reduced-motion') || desktop,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),

@@ -17,14 +17,13 @@ const WIDTHS_REM = [2.625, 3.75, 4.875, 6, 7.125, 8.25]
 
 // undefined while it loads.
 const profileComuna = ref<string | null>()
-// From the address or from the field below. Without a limit it only lives here.
+// Only while there is no limit: with one, the comuna is in the address.
 const chosenComuna = ref<string | null>(null)
 watch(
-  () => props.distance?.comunaCode,
-  (code) => {
-    if (code) chosenComuna.value = code
+  () => props.distance,
+  (distance) => {
+    if (distance) chosenComuna.value = null
   },
-  { immediate: true },
 )
 const comuna = computed(
   () => props.distance?.comunaCode ?? chosenComuna.value ?? profileComuna.value ?? null,
@@ -62,12 +61,13 @@ const circleWidth = computed(() => (props.onlyRemote ? '0' : `${WIDTHS_REM[step.
 function move(by: 1 | -1) {
   if (by === 1 ? isFarthest.value : isNearest.value) return
   const km = STEPS[step.value + by]
+  if (!km) chosenComuna.value = comuna.value
   emit('change', km && comuna.value ? { km, comunaCode: comuna.value } : null)
 }
 
 function chooseComuna(code: string) {
-  chosenComuna.value = code
   if (props.distance) emit('change', { ...props.distance, comunaCode: code })
+  else chosenComuna.value = code
 }
 
 // Not `disabled`: the button that was just pressed would lose the focus at the last step.

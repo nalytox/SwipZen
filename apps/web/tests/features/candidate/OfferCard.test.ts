@@ -91,6 +91,15 @@ describe('OfferCard con imagen de la empresa', () => {
     expect(lines(wrapper)).toEqual(PLAIN)
   })
 
+  it('si una no carga, la siguiente igual se intenta', async () => {
+    const wrapper = mountCard('WIDE')
+    await wrapper.get('img').trigger('error')
+    const { offer } = wrapper.props()
+    const companyImageFileId = '00000000-0000-4000-9000-000000000099'
+    await wrapper.setProps({ offer: { ...offer, companyImageFileId } })
+    expect(wrapper.get('img').attributes('src')).toContain(companyImageFileId)
+  })
+
   it('sin imagen, o en una pantalla muy baja, la tarjeta de siempre', () => {
     expect(mountCard(null, null).find('img').exists()).toBe(false)
     stubScreen({ short: true })

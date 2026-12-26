@@ -5,7 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { fileUrl } from '../../../api/client'
 import CardFace from '../../../components/swipe/CardFace.vue'
 import { describePlace, formatSalary } from '../format'
-import { useMediaQuery } from './useMediaQuery'
+import { useHasRoomForImage } from './useHasRoomForImage'
 
 const props = defineProps<{ offer: JobOfferCard; to?: RouteLocationRaw }>()
 
@@ -16,12 +16,11 @@ const contract = computed(() => {
   return isAdjective ? `Contrato ${contractType.toLowerCase()}` : contractType
 })
 
-// In a screen this short the image would push the buttons under the menu.
-const isShort = useMediaQuery('(max-height: 639px)')
-const hasFailed = ref(false)
+const hasRoom = useHasRoomForImage()
+const failedId = ref<string | null>(null)
 const shape = computed(() => {
   const { companyImageFileId, companyImageShape } = props.offer
-  return companyImageFileId && !isShort.value && !hasFailed.value ? companyImageShape : null
+  return hasRoom.value && companyImageFileId !== failedId.value ? companyImageShape : null
 })
 </script>
 
@@ -55,7 +54,7 @@ const shape = computed(() => {
           alt=""
           draggable="false"
           class="absolute inset-0 size-full object-cover @max-2xs:object-contain"
-          @error="hasFailed = true"
+          @error="failedId = offer.companyImageFileId"
         />
       </div>
       <!-- The background is the one of CardFace. -->

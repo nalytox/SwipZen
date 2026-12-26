@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { JobOfferCard, SwipeDirection } from '@swipzen/shared/common'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { swipeOffer } from '../../../api/candidate/feed'
 import { fileUrl } from '../../../api/client'
@@ -19,6 +19,7 @@ import OfferPanel from './OfferPanel.vue'
 import { swipeFailure } from './swipeFailure'
 import { useFeed } from './useFeed'
 import { useFilterRoute } from './useFilterRoute'
+import { useHasRoomForImage } from './useHasRoomForImage'
 import { useIsDesktop } from './useIsDesktop'
 
 const router = useRouter()
@@ -32,11 +33,22 @@ const { filters, isOpen, openLocation, offerLocation, update, close } = useFilte
 const { remaining, hasOffers, hasLoaded, hasMore, error, top, retry, markDecided, restore } =
   useFeed(computed(() => toFeedFilters(filters.value)))
 
+const hasRoomForImage = useHasRoomForImage()
+// Held here, because the browser may drop an image that nobody keeps and ask for it again.
+const nextImages = shallowRef<HTMLImageElement[]>([])
+
 // So that the next cards do not arrive with a blank where their image goes.
 watch(
-  () => remaining.value.slice(1, 3).flatMap(({ companyImageFileId }) => companyImageFileId ?? []),
+  () =>
+    hasRoomForImage.value
+      ? remaining.value.slice(1, 3).flatMap(({ companyImageFileId }) => companyImageFileId ?? [])
+      : [],
   (ids) => {
-    for (const id of ids) new Image().src = fileUrl(id)
+    nextImages.value = ids.map((id) => {
+      const image = new Image()
+      image.src = fileUrl(id)
+      return image
+    })
   },
   { immediate: true },
 )

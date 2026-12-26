@@ -113,6 +113,15 @@ describe('distancia', () => {
     await click('Más cerca')
     expect(says()).toBe('Hasta 100 km de Rancagua')
   })
+
+  it('«Quitar filtros», desde el mazo vacío, también vuelve a la comuna del perfil', async () => {
+    vi.mocked(getFeed).mockResolvedValue(page([]))
+    const { click, says } = await openDistance(`${OPEN}&distancia=5&comuna=${NUNOA}`)
+    await click('Quitar filtros')
+    expect(says()).toBe('Sin límite desde cualquier comuna')
+    await click('Más cerca')
+    expect(says()).toBe('Hasta 100 km de Rancagua')
+  })
 })
 
 describe('la comuna', () => {
@@ -165,6 +174,19 @@ describe('la comuna', () => {
     expect(getOwnProfile).not.toHaveBeenCalled()
     await follow('Filtros')
     expect(getOwnProfile).toHaveBeenCalledOnce()
+  })
+
+  it('si el perfil llega tarde, los botones lo esperan y miden desde su comuna', async () => {
+    const answer = deferred<CandidateProfile>()
+    vi.mocked(getOwnProfile).mockReturnValue(answer.promise)
+    const { click, says, isOff } = await openDistance()
+    expect(isOff('Más cerca')).toBe(true)
+
+    answer.resolve({ ...PROFILE, comunaCode: RANCAGUA })
+    await flushPromises()
+    expect(isOff('Más cerca')).toBe(false)
+    await click('Más cerca')
+    expect(says()).toBe('Hasta 100 km de Rancagua')
   })
 
   it('un perfil que llega tarde no cambia la comuna de la URL', async () => {
