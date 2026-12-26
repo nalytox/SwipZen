@@ -20,7 +20,7 @@ Rutas bajo `/api/v1/candidates`, todas con rol CANDIDATE y siempre sobre los dat
 
 Para postular hacen falta más campos que para guardar: los que revisa `isProfileComplete` (C-08).
 
-Una cuenta que aún no llena su perfil recibe 404 con el mensaje "Completa tu perfil.", tanto al pedirlo como al agregar experiencia o formación.
+Una cuenta que aún no llena su perfil recibe 404 con el mensaje "Completa tu perfil.", tanto al pedirlo como al agregar experiencia o formación, o al subir su foto o su CV.
 
 ## Experiencia y formación
 
@@ -33,6 +33,21 @@ Una cuenta que aún no llena su perfil recibe 404 con el mensaje "Completa tu pe
 | `endDate` | `endDate` | No | Igual, y no anterior a `startDate`. En null, sigue en curso |
 
 Las listas van de `startDate` más reciente a más antigua y, si empatan, primero la última que se creó. El perfil las trae en ese mismo orden.
+
+## Foto y CV
+
+El formato de una subida, los límites y sus errores están en [files.md](files.md). Los archivos se descargan con `GET /files/:id`, y por ahora solo los ve su dueño: el acceso de la empresa lo agrega A3.3.
+
+- La foto es una sola: al subir otra, la anterior se borra.
+- El CV guarda sus versiones. La última que se sube queda vigente (`isCurrent`) y las demás se conservan, porque una postulación apunta a la que estaba vigente al enviarla.
+
+| `Resume` | Contenido |
+|---|---|
+| `id` | El de la versión |
+| `fileId` | El archivo, para `GET /files/:id` |
+| `originalName`, `size` | Nombre con que se subió y tamaño en bytes |
+| `isCurrent` | `true` solo en la versión vigente |
+| `createdAt` | Instante ISO en que se subió |
 
 ## Endpoints
 
@@ -331,4 +346,85 @@ Authorization: Bearer <accessToken>
 
 ```http
 HTTP/1.1 204 No Content
+```
+
+### POST /candidates/me/photo
+- Rol: CANDIDATE
+- Body: `multipart/form-data` con la imagen en `file`: JPG, PNG o WebP de hasta 3 MB
+- 200: `CandidateProfile`, con el `photoFileId` nuevo
+- Errores: 400 VALIDATION_ERROR (sin archivo) · 401 UNAUTHENTICATED · 403 FORBIDDEN · 404 NOT_FOUND (aún no llena su perfil) · 413 FILE_TOO_LARGE · 415 UNSUPPORTED_FILE_TYPE
+- Ejemplo:
+
+```http
+POST /api/v1/candidates/me/photo
+Authorization: Bearer <accessToken>
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="file"; filename="foto.png"
+Content-Type: image/png
+
+<contenido del archivo>
+--limite--
+```
+
+La respuesta es la misma del `GET /candidates/me`, con `photoFileId`.
+
+### POST /candidates/me/resume
+- Rol: CANDIDATE
+- Body: `multipart/form-data` con el CV en `file`: PDF de hasta 5 MB
+- 201: `Resume`, ya vigente
+- Errores: 400 VALIDATION_ERROR (sin archivo) · 401 UNAUTHENTICATED · 403 FORBIDDEN · 404 NOT_FOUND (aún no llena su perfil) · 413 FILE_TOO_LARGE · 415 UNSUPPORTED_FILE_TYPE
+- Ejemplo:
+
+```http
+POST /api/v1/candidates/me/resume
+Authorization: Bearer <accessToken>
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="file"; filename="cv.pdf"
+Content-Type: application/pdf
+
+<contenido del archivo>
+--limite--
+```
+
+```http
+HTTP/1.1 201 Created
+
+{
+  "id": "3b9d2c1e-6f4a-4d8b-8c7e-5a6b7c8d9e0f",
+  "fileId": "9c8b7a6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+  "isCurrent": true,
+  "originalName": "cv.pdf",
+  "size": 48213,
+  "createdAt": "2026-12-25T15:30:00.000Z"
+}
+```
+
+### GET /candidates/me/resumes
+- Rol: CANDIDATE
+- 200: `Resume[]`, de la versión más nueva a la más antigua. Vacía si aún no sube un CV o no llena su perfil
+- Errores: 401 UNAUTHENTICATED · 403 FORBIDDEN
+- Ejemplo:
+
+```http
+GET /api/v1/candidates/me/resumes
+Authorization: Bearer <accessToken>
+```
+
+```http
+HTTP/1.1 200 OK
+
+[
+  {
+    "id": "3b9d2c1e-6f4a-4d8b-8c7e-5a6b7c8d9e0f",
+    "fileId": "9c8b7a6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+    "isCurrent": true,
+    "originalName": "cv.pdf",
+    "size": 48213,
+    "createdAt": "2026-12-25T15:30:00.000Z"
+  }
+]
 ```

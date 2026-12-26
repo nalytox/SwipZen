@@ -72,7 +72,7 @@ function profileMissing() {
   return new AppError('NOT_FOUND', { message: 'Completa tu perfil.' })
 }
 
-async function ownProfileId(userId: string): Promise<string> {
+export async function ownProfileId(userId: string): Promise<string> {
   const profile = await prisma.candidateProfile.findUnique({
     where: { userId },
     select: { id: true },
