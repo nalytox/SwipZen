@@ -207,7 +207,7 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
 
 ### D-029 · Niveles de afinidad, después del MVP
 - **Fecha:** 2026-12-26 · **Origen:** pedido de Arnaldo.
-- **Decisión:** cuando la app esté terminada se suman dos modelos, uno por lado. El de la empresa ordena a quienes postularon a cada oferta; el del candidato, las ofertas de Explorar. Tienen tres niveles, uno dentro del otro, y cada persona los puede apagar. Están en `docs/AFINIDAD.md`, con una propuesta de datos y de método que todavía no está decidida.
+- **Decisión:** cuando la app esté terminada se suman dos modelos, uno por lado. El de la empresa ordena a quienes postularon a cada oferta; el del candidato, las ofertas de Explorar. Tienen tres niveles, uno dentro del otro, y cada persona los puede apagar. Los hacen Arnaldo y Felipe, uno cada uno, con ayuda de IA. `docs/AFINIDAD.md` trae los niveles y una propuesta de cómo hacerlos, que todavía no está decidida.
 - **Motivo:** buscar por etiquetas satura. Hay muchos nombres para una misma carrera, y una carrera sirve para varios cargos.
 - **Qué cambia ahora:** nada en los datos ni en las pantallas. La categoría (D-025) sigue siendo una sola y amplia, y no se agregan otras etiquetas.
 
