@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CONTROL, COVER, COVER_LABEL, fieldClasses, labelClasses } from './fieldClasses'
 import FieldMessages from './FieldMessages.vue'
 import { useFieldIds } from './useFieldIds'
 
@@ -19,16 +20,16 @@ const { id, errorId, hintId, describedBy, invalid } = useFieldIds(
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5">
-    <label :for="id" class="text-sm font-semibold text-ink">{{ label }}</label>
+  <div :class="fieldClasses(error)">
+    <label :for="id" class="pointer-events-none" :class="labelClasses(error)">{{ label }}</label>
     <input
       :id="id"
       :value="model"
       v-bind="$attrs"
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
-      class="block w-full border-[1.5px] bg-white px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-60 min-h-12"
-      :class="error ? 'border-reject' : 'border-brand-400'"
+      class="pr-4.5 placeholder:font-normal placeholder:text-ink-muted"
+      :class="[CONTROL, COVER, COVER_LABEL]"
       @input="onInput"
     />
     <FieldMessages :error="error" :hint="hint" :error-id="errorId" :hint-id="hintId" />

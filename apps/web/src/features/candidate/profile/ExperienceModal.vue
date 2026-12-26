@@ -6,6 +6,7 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppInput from '../../../components/ui/AppInput.vue'
 import AppModal from '../../../components/ui/AppModal.vue'
 import AppTextarea from '../../../components/ui/AppTextarea.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import { useToast } from '../../../composables/useToast'
 import FormAlert from '../../auth/FormAlert.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from '../../auth/formErrors'
@@ -83,48 +84,50 @@ async function submit() {
     :title="experience ? 'Editar experiencia' : 'Agregar experiencia'"
     @update:open="dismiss"
   >
-    <form ref="root" class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-      <p class="text-sm text-ink-muted">Los campos con * son obligatorios.</p>
-      <AppInput
-        v-model="form.position"
-        label="Cargo *"
-        maxlength="120"
-        required
-        :error="errors.position"
-      />
-      <AppInput
-        v-model="form.company"
-        label="Empresa *"
-        maxlength="120"
-        required
-        :error="errors.company"
-      />
-      <AppInput
-        v-model="form.startDate"
-        label="Inicio *"
-        type="date"
-        required
-        :error="errors.startDate"
-      />
-      <AppInput
-        v-model="form.endDate"
-        label="Término"
-        name="endDate"
-        type="date"
-        hint="Déjalo vacío si sigues ahí."
-        :error="errors.endDate"
-      />
-      <AppTextarea
-        v-model="form.description"
-        label="Descripción"
-        maxlength="2000"
-        :error="errors.description"
-      />
-      <FormAlert v-if="apiError" :message="apiError" />
-      <div class="flex flex-wrap gap-3 *:flex-1">
-        <AppButton variant="secondary" :disabled="submitting" @click="close">Cancelar</AppButton>
-        <AppButton type="submit" :loading="submitting">Guardar</AppButton>
-      </div>
+    <form ref="root" novalidate @submit.prevent="submit">
+      <p class="mb-3.5 px-2 text-sm text-ink-muted">Los campos con * son obligatorios.</p>
+      <SplitCard tone="fields">
+        <AppInput
+          v-model="form.position"
+          label="Cargo *"
+          maxlength="120"
+          required
+          :error="errors.position"
+        />
+        <AppInput
+          v-model="form.company"
+          label="Empresa *"
+          maxlength="120"
+          required
+          :error="errors.company"
+        />
+        <AppInput
+          v-model="form.startDate"
+          label="Inicio *"
+          type="date"
+          required
+          :error="errors.startDate"
+        />
+        <AppInput
+          v-model="form.endDate"
+          label="Término"
+          name="endDate"
+          type="date"
+          hint="Déjalo vacío si sigues ahí."
+          :error="errors.endDate"
+        />
+        <AppTextarea
+          v-model="form.description"
+          label="Descripción"
+          maxlength="2000"
+          :error="errors.description"
+        />
+        <FormAlert v-if="apiError" :message="apiError" class="mt-1" />
+        <template #actions>
+          <AppButton variant="secondary" :disabled="submitting" @click="close">Cancelar</AppButton>
+          <AppButton type="submit" :loading="submitting">Guardar</AppButton>
+        </template>
+      </SplitCard>
     </form>
   </AppModal>
 </template>

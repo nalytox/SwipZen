@@ -13,4 +13,11 @@ describe('ErrorState', () => {
     await retry?.trigger('click')
     expect(wrapper.emitted('retry')).toHaveLength(1)
   })
+
+  it('se anuncia solo, y sin título dice que algo salió mal', () => {
+    const wrapper = mount(ErrorState)
+
+    expect(wrapper.attributes('role')).toBe('alert')
+    expect(wrapper.get('h2').text()).toBe('Algo salió mal')
+  })
 })

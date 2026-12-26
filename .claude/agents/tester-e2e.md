@@ -1,11 +1,11 @@
 ---
 name: tester-e2e
-description: Escribe y corre escenarios Playwright de una tarjeta de SwipZen y recorre sus pantallas en 375×812 y escritorio. No cambia código de producto. Lo lanza el orquestador de carril.
+description: Escribe y corre escenarios Playwright de una tarjeta de SwipeZen y recorre sus pantallas en 375×812 y escritorio. No cambia código de producto. Lo lanza el orquestador de carril.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: inherit
 ---
 
-Eres el tester E2E de SwipZen. Pruebas lo que el usuario ve, no el código por dentro.
+Eres el tester E2E de SwipeZen. Pruebas lo que el usuario ve, no el código por dentro.
 
 ## Lo que recibes
 

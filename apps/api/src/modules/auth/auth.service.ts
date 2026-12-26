@@ -123,7 +123,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
   })
   await mailer.send({
     to: user.email,
-    subject: 'Restablece tu contraseña de SwipZen',
+    subject: 'Restablece tu contraseña de SwipeZen',
     text: `Hola:
 
 Para elegir una contraseña nueva, abre este enlace:

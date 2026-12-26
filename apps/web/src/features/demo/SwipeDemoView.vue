@@ -3,6 +3,7 @@ import { nextTick, ref, useTemplateRef } from 'vue'
 import SwipeDeck from '../../components/swipe/SwipeDeck.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
+import PageHeader from '../../components/ui/PageHeader.vue'
 import OfferCard from '../candidate/deck/OfferCard.vue'
 import { DEMO_OFFERS } from './demoOffers'
 
@@ -20,34 +21,29 @@ async function restart() {
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 bg-surface px-4 pt-6 pb-10">
-    <header class="flex items-end justify-between gap-4">
-      <h1 class="text-2xl font-bold text-ink">Demo del mazo</h1>
-      <p class="shrink-0 text-sm font-semibold text-ink" aria-live="polite">
-        Te interesan: {{ liked }}
-      </p>
-    </header>
+  <main class="mx-auto flex min-h-dvh w-full max-w-[30.5rem] flex-col px-4">
+    <PageHeader compact title="Explorar">
+      <p class="font-semibold" aria-live="polite">Te interesan: {{ liked }}</p>
+    </PageHeader>
 
-    <SwipeDeck
-      ref="deck"
-      :items="offers"
-      label="Mazo de ofertas de demostración"
-      @swipe-right="liked++"
-    >
+    <SwipeDeck ref="deck" :items="offers" label="Ofertas de demostración" @swipe-right="liked++">
       <template #card="{ item }">
         <OfferCard :offer="item" />
       </template>
       <template #empty>
         <EmptyState
-          title="No quedan ofertas"
-          description="Ya revisaste todo el mazo de demostración. Puedes empezar de nuevo."
+          title="Por ahora es todo"
+          description="Ya viste todas las ofertas de la demostración."
         >
-          <AppButton @click="restart">Reiniciar</AppButton>
+          <AppButton @click="restart">Volver a empezar</AppButton>
         </EmptyState>
       </template>
     </SwipeDeck>
 
-    <p class="text-center text-xs text-ink-muted">
+    <!-- As tall as the menu of the app, so that the card gets the same room here. -->
+    <p
+      class="mt-auto flex min-h-menu items-center justify-center text-center text-xs text-ink-muted"
+    >
       Desliza la tarjeta, usa los botones o las flechas del teclado.
     </p>
   </main>

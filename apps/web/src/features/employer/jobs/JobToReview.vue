@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import LinkButton from '../../../components/ui/LinkButton.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
+import { describeJob } from '../format'
+import type { JobPanelItem } from '../sample'
+
+defineProps<{ job: JobPanelItem }>()
+
+const MAX_HALVES = 3
+</script>
+
+<template>
+  <SplitCard
+    class="*:first:flex *:first:flex-col *:first:pb-0 lg:*:first:min-h-100 lg:*:first:px-9 lg:*:first:pt-8.5"
+  >
+    <h2
+      class="text-xl text-[length:min(var(--text-xl),(100cqw-3rem)/7)] font-bold lg:max-w-140 lg:text-[2.5rem]/[1.03] lg:tracking-[-0.024em]"
+    >
+      {{ job.title }}
+    </h2>
+    <p class="mt-2 lg:mt-3.5">{{ describeJob(job) }}</p>
+
+    <div class="mt-auto flex flex-wrap items-end justify-between gap-x-4 pt-8.5">
+      <p class="pb-5 font-semibold lg:flex lg:items-end lg:gap-4 lg:pb-7.5 lg:leading-none">
+        <span
+          class="mb-3.5 block font-display text-[4.75rem]/[0.8] font-bold tracking-[-0.04em] lg:mb-0 lg:text-[9.75rem]/[0.74] lg:tracking-[-0.05em]"
+          >{{ job.counts.PENDING }}</span
+        >
+        por revisar
+      </p>
+      <!-- One half per applicant who already said yes. They sit on the cut, where yours goes. -->
+      <div class="flex flex-1 basis-30 justify-end gap-1.5 lg:gap-2.5" aria-hidden="true">
+        <span
+          v-for="half in Math.min(job.counts.PENDING, MAX_HALVES)"
+          :key="half"
+          class="-mb-px aspect-2/1 max-w-14.5 flex-1 rounded-t-full bg-white lg:max-w-28"
+        />
+      </div>
+    </div>
+
+    <template #actions>
+      <LinkButton
+        :to="{ name: 'employer.applicants', params: { id: job.id } }"
+        class="lg:min-h-18 lg:text-field"
+      >
+        Revisar postulantes<span class="sr-only"> de {{ job.title }}</span>
+      </LinkButton>
+    </template>
+  </SplitCard>
+</template>

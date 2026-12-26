@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Filtros · SwipeZen</title>
+<style>
+@font-face{font-family:"Stack Sans Headline";src:url(../fuentes/stack-sans-headline.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:"Stack Sans Text";src:url(../fuentes/stack-sans-text.woff2) format("woff2");font-weight:200 700;font-display:swap}
+body{margin:0}
+a{color:#1c1230}a:hover{color:#5e5376}
+:focus-visible{outline:3px solid #1c1230;outline-offset:3px}
+label:focus-within{outline:2.5px solid #1c1230;outline-offset:-2.5px}
+input::placeholder{color:#1c1230;opacity:1}select{cursor:pointer}
+</style>
+</head>
+<body>
+<div style="width: 375px; position: relative; overflow: hidden; background: #ffffff; color: #1c1230; font-family: 'Stack Sans Text',system-ui,sans-serif; font-size: 16px; line-height: 1.45; height: 1066px">
+<div style="box-sizing: border-box; display: flex; justify-content: space-between; align-items: baseline; padding: 26px 24px 18px">
+<h1 style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 32px; line-height: 1.05; letter-spacing: -0.023em">Filtros</h1>
+<button style="display: inline-block; padding: 11px 0; margin: -11px 0; color: #5e5376; text-decoration: none; border: 0; background: none; font-family: inherit; font-size: 16px; line-height: 1.45; cursor: pointer">Limpiar</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:0 16px">
+<section aria-label="Modalidad">
+<div style="box-sizing: border-box; border-radius: 28px 28px 0 0; background: #f6f2fe; padding: 18px 24px 16px">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Modalidad</p>
+<h2 style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; word-spacing: 0.05em; text-wrap: balance; font-size: 19px; line-height: 1.2; letter-spacing: -0.012em; font-weight: 550; margin-top: 2px">Solo remoto</h2>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<button aria-pressed="false" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px; background: #f6f2fe; color: #1c1230; line-height: 1.25">Presencial</button>
+<button aria-pressed="false" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #f6f2fe; color: #1c1230; line-height: 1.25">Híbrido</button>
+<button aria-pressed="true" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-right-radius: 28px; background: #1c1230; color: #ffffff; line-height: 1.25">Remoto</button>
+</div>
+</section>
+<section aria-label="Distancia">
+<div style="box-sizing: border-box; border-radius: 28px 28px 0 0; position: relative; height: 176px; padding: 18px 24px; background: #f6f2fe">
+<p style="margin: 0; padding: 0; text-wrap: pretty; display: block; font-size: 13px; line-height: 1.35; color: #1c1230">Distancia</p>
+<h2 style="margin: 0; padding: 0; font-family: 'Stack Sans Headline',system-ui,sans-serif; font-weight: 600; word-spacing: 0.05em; text-wrap: balance; font-size: 28px; line-height: 1.06; letter-spacing: -0.02em; margin-top: 4px">No aplica</h2>
+<p style="margin: 0; padding: 0; text-wrap: pretty; margin-top: 4px">en ofertas remotas</p>
+<div aria-hidden="true" style="position: absolute; right: 24px; bottom: -1px; width: 0px; height: 0px; border-radius: 999px 999px 0 0; background: #ffffff; transition: width 240ms cubic-bezier(.2,.8,.2,1), height 240ms cubic-bezier(.2,.8,.2,1)">
+</div>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<button disabled="" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px; color: #5e5376">Más cerca</button>
+<button disabled="" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; background: #f6f2fe; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-right-radius: 28px; color: #5e5376">Más lejos</button>
+</div>
+</section>
+<div>
+<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:4px">
+<label style="box-sizing: border-box; display: block; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; padding-top: 18px; min-height: 72px; border-radius: 28px 0 0 0">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Sueldo desde</span>
+<input type="text" inputmode="numeric" placeholder="Cualquiera" value="" style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0">
+</label>
+<label style="box-sizing: border-box; display: block; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; padding-left: 18px; position: relative; padding-top: 18px; min-height: 72px; border-radius: 0 28px 0 0">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Moneda</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="USD" selected="">USD</option>
+<option value="CLP">CLP</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+</div>
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Área</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="Administración y finanzas">Administración y finanzas</option>
+<option value="Agricultura y agroindustria">Agricultura y agroindustria</option>
+<option value="Atención al cliente">Atención al cliente</option>
+<option value="Comercio y ventas">Comercio y ventas</option>
+<option value="Construcción">Construcción</option>
+<option value="Diseño y marketing">Diseño y marketing</option>
+<option value="Educación">Educación</option>
+<option value="Gastronomía y turismo">Gastronomía y turismo</option>
+<option value="Logística y transporte">Logística y transporte</option>
+<option value="Operaciones y producción">Operaciones y producción</option>
+<option value="Salud">Salud</option>
+<option value="Tecnología y datos">Tecnología y datos</option>
+<option value="Otra">Otra</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+<div style="display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px">
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Jornada</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="Completa">Completa</option>
+<option value="Parcial">Parcial</option>
+<option value="Por turnos">Por turnos</option>
+<option value="Fin de semana">Fin de semana</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; padding-left: 18px; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Contrato</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="Indefinido">Indefinido</option>
+<option value="Plazo fijo">Plazo fijo</option>
+<option value="Honorarios">Honorarios</option>
+<option value="Práctica">Práctica</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px">
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Experiencia</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="Sin experiencia">Sin experiencia</option>
+<option value="1 a 3 años">1 a 3 años</option>
+<option value="3 a 5 años">3 a 5 años</option>
+<option value="Más de 5 años">Más de 5 años</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; padding-left: 18px; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Estudios</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="Media completa">Media completa</option>
+<option value="Técnicos">Técnicos</option>
+<option value="Universitarios">Universitarios</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px">
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Publicada</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="1">Desde ayer</option>
+<option value="3">Últimos 3 días</option>
+<option value="7">Última semana</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+<label style="box-sizing: border-box; display: block; min-height: 68px; padding: 14px 18px 9.5px 24px; background: #f6f2fe; border-bottom: 1.5px solid #8b80a3; padding-left: 18px; position: relative">
+<span style="display: block; font-size: 13px; line-height: 1.35; color: #5e5376">Otro idioma</span>
+<select style="display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: #1c1230; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 500; outline: 0; appearance: none; padding-right: 18px; text-overflow: ellipsis">
+<option value="" selected="">Cualquiera</option>
+<option value="no">No piden</option>
+<option value="Inglés">Inglés</option>
+<option value="Portugués">Portugués</option>
+</select>
+<svg viewBox="0 0 12 6" width="12" height="6" fill="#1c1230" aria-hidden="true" style="position:absolute;right:18px;bottom:20px">
+<path d="M0 0h12A6 6 0 0 1 0 0z">
+</path>
+</svg>
+</label>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<button aria-pressed="false" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #f6f2fe; color: #1c1230; line-height: 1.25">Con sueldo publicado</button>
+<button aria-pressed="false" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; background: #f6f2fe; color: #1c1230; line-height: 1.25">Inclusión laboral</button>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<button aria-pressed="false" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-radius: 0; font-family: inherit; font-size: 16px; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; background: #f6f2fe; color: #1c1230; line-height: 1.25">Ocultar mi empresa actual</button>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:16px;right:16px;bottom:24px">
+<a href="../candidato/01-explorar.html" style="box-sizing: border-box; flex: 1 1 0; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border: 0; font-family: inherit; font-size: 16px; line-height: 1.45; font-weight: 550; text-align: center; text-decoration: none; cursor: pointer; border-radius: 28px; background: #1c1230; color: #ffffff">Ver 2 ofertas</a>
+</div>
+</div>
+</body>
+</html>

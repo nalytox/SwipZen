@@ -3,11 +3,11 @@ import { ResetPasswordInputSchema } from '@swipzen/shared/common'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { resetPassword } from '../../api/auth'
-import AppButton from '../../components/ui/AppButton.vue'
 import AppInput from '../../components/ui/AppInput.vue'
 import { useToast } from '../../composables/useToast'
 import { LOGIN_PATH } from '../../router/guards'
-import FormAlert from './FormAlert.vue'
+import AuthForm from './AuthForm.vue'
+import AuthScreen from './AuthScreen.vue'
 import { apiErrorMessage, fieldErrors, type FieldErrors } from './formErrors'
 
 const props = defineProps<{ token: string }>()
@@ -48,30 +48,24 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1">
-      <h1 class="text-2xl font-bold text-ink">Nueva contraseña</h1>
-      <p class="text-sm text-ink-muted">Elige una contraseña que no hayas usado antes.</p>
-    </div>
-
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-      <FormAlert v-if="apiError" :message="apiError" />
+  <AuthScreen title="Crea una contraseña nueva">
+    <AuthForm
+      action="Guardar contraseña"
+      :submitting="submitting"
+      :error="apiError"
+      @submit="submit"
+    >
       <AppInput
         v-model="password"
         label="Nueva contraseña"
         type="password"
         autocomplete="new-password"
-        hint="Mínimo 8 caracteres, con al menos una letra y un número."
+        hint="Mínimo 8 caracteres, con una letra y un número"
         :error="errors.password"
       />
-      <AppButton type="submit" :loading="submitting" class="w-full">Guardar contraseña</AppButton>
-    </form>
-
-    <RouterLink
-      :to="{ name: 'auth.recover' }"
-      class="self-center text-sm font-semibold text-brand-700 hover:underline"
-    >
-      Pedir un enlace nuevo
-    </RouterLink>
-  </div>
+    </AuthForm>
+    <template #links>
+      <RouterLink :to="{ name: 'auth.recover' }" class="link">Pedir un enlace nuevo</RouterLink>
+    </template>
+  </AuthScreen>
 </template>

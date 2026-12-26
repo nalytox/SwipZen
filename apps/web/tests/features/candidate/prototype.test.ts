@@ -76,7 +76,7 @@ describe('pantallas del candidato', () => {
     [`/candidato/ofertas/${OFFER.id}`, 'candidate.offer', OFFER.title],
     [`/candidato/ofertas/${OFFER.id}/postular`, 'candidate.apply', 'Postular'],
     ['/candidato/por-completar', 'candidate.pending', 'Por completar'],
-    ['/candidato/postulaciones', 'candidate.applications', 'Mis postulaciones'],
+    ['/candidato/postulaciones', 'candidate.applications', 'Postulaciones'],
     ['/candidato/matches', 'candidate.matches', 'Matches'],
   ])('%s muestra su título y el aviso de datos de ejemplo', async (path, name, title) => {
     const { wrapper, router } = await open(path)
@@ -94,25 +94,43 @@ describe('pantallas del candidato', () => {
         .get('nav')
         .findAll('a')
         .map((link) => link.text()),
-    ).toEqual(['Mazo', 'Por completar', 'Postulaciones', 'Matches', 'Perfil'])
+    ).toEqual(['Explorar', 'Por completar', 'Postulaciones', 'Matches', 'Perfil'])
   })
 
-  it.each(['', '/postular'])('una oferta desconocida%s ofrece volver al mazo', async (suffix) => {
-    const { wrapper } = await open(`/candidato/ofertas/${UNKNOWN_ID}${suffix}`)
+  it.each([
+    ['/candidato', 'page'],
+    [`/candidato/ofertas/${OFFER.id}`, 'true'],
+    [`/candidato/ofertas/${OFFER.id}/postular`, 'true'],
+  ])('en %s el menú tiene encendida "Explorar"', async (path, current) => {
+    const { wrapper } = await open(path)
 
-    expect(wrapper.text()).toContain('No encontramos esta oferta')
-    expect(wrapper.get('main').get('a').attributes('href')).toBe('/candidato')
+    const lit = wrapper.get('nav').findAll('[aria-current]')
+    expect(lit.map((link) => [link.text(), link.attributes('aria-current')])).toEqual([
+      ['Explorar', current],
+    ])
   })
+
+  it.each(['', '/postular'])(
+    'una oferta desconocida%s ofrece volver a explorar',
+    async (suffix) => {
+      const { wrapper } = await open(`/candidato/ofertas/${UNKNOWN_ID}${suffix}`)
+
+      expect(wrapper.text()).toContain('No encontramos esta oferta')
+      const back = wrapper.get('main').get('a')
+      expect(back.text()).toBe('Volver a explorar')
+      expect(back.attributes('href')).toBe('/candidato')
+    },
+  )
 })
 
 describe('mazo', () => {
   const detailLink = (wrapper: Wrapper) => wrapper.get('[data-swipe-card] a').attributes('href')
 
-  it('la tarjeta dice el cargo, la empresa y el sueldo', async () => {
+  it('la tarjeta dice la empresa, el cargo, el sueldo y el resumen', async () => {
     const { wrapper } = await open('/candidato')
     const offer = SAMPLE_DECK[0]!
 
-    for (const text of [offer.title, offer.companyName, formatSalary(offer)]) {
+    for (const text of [offer.companyName, offer.title, formatSalary(offer), offer.summary]) {
       expect(wrapper.get('[data-swipe-card]').text()).toContain(text)
     }
   })
@@ -133,7 +151,7 @@ describe('mazo', () => {
       await wrapper.get('[data-decision="accept"]').trigger('click')
     }
 
-    expect(wrapper.text()).toContain('No quedan ofertas')
+    expect(wrapper.text()).toContain('Por ahora es todo')
   })
 })
 
@@ -166,25 +184,39 @@ describe('por completar', () => {
     expect(lastToast()).toBe('Disponible pronto')
   })
 
-  it('una oferta que ya no está disponible solo se puede descartar', async () => {
+  it('una oferta que ya no está disponible solo se puede quitar de la lista', async () => {
     const { offer } = SAMPLE_PENDING.find((item) => !item.isOpen)!
     const { wrapper } = await open('/candidato/por-completar')
     const card = article(wrapper, offer.title)
 
     expect(card.text()).toContain('Ya no está disponible')
     expect(card.find('a').exists()).toBe(false)
-    expect(card.findAll('button').map((item) => item.text())).toEqual(['Descartar'])
+    expect(card.findAll('button').map((item) => item.text())).toEqual(['Quitar de la lista'])
   })
 })
 
-describe('mis postulaciones', () => {
+describe('postulaciones', () => {
+  it.each([
+    ['PENDING', (name: string) => `${name} aún no responde`],
+    ['MATCH', (name: string) => `Hiciste Match con ${name}`],
+    ['REJECTED', (name: string) => `${name} no siguió contigo`],
+    ['WITHDRAWN', (name: string) => `Te retiraste de ${name}`],
+  ] as const)('con estado %s dice en qué va', async (status, phrase) => {
+    const { jobOffer } = SAMPLE_APPLICATIONS.find((item) => item.status === status)!
+    const { wrapper } = await open('/candidato/postulaciones')
+
+    const row = wrapper.findAll('main li').find((item) => item.text().includes(jobOffer.title))!
+    expect(row.text()).toContain(phrase(jobOffer.companyName))
+    expect(row.find('button').exists()).toBe(false)
+  })
+
   it('solo la aceptada pide confirmar o declinar el interés', async () => {
     const accepted = SAMPLE_APPLICATIONS.find(({ status }) => status === 'ACCEPTED')!
     const { wrapper } = await open('/candidato/postulaciones')
     const card = article(wrapper, accepted.jobOffer.title)
 
-    expect(card.text()).toContain('Te aceptaron')
-    expect(card.text()).toContain(`¡Le interesas a ${accepted.jobOffer.companyName}!`)
+    expect(card.text()).toContain('Te toca a ti')
+    expect(card.get('h2').text()).toBe(`Le interesas a ${accepted.jobOffer.companyName}`)
     expect(wrapper.get('main').findAll('article button')).toHaveLength(2)
 
     await button(card, 'Confirmar Match').trigger('click')

@@ -5,6 +5,7 @@ import {
 } from '@swipzen/shared/candidate'
 import { Router } from 'express'
 import { requireRole } from '../../middleware/auth'
+import { upload } from '../../middleware/upload'
 import { idParams, validate } from '../../middleware/validate'
 import * as controller from './candidates.controller'
 
@@ -52,3 +53,7 @@ candidatesRouter.delete(
   validate({ params: idParams }),
   controller.deleteEducation,
 )
+
+candidatesRouter.post('/me/photo', ...upload('PHOTO'), controller.replacePhoto)
+candidatesRouter.post('/me/resume', ...upload('CV'), controller.addResume)
+candidatesRouter.get('/me/resumes', controller.listResumes)

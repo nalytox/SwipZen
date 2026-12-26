@@ -50,15 +50,19 @@ afterEach(() => {
 })
 
 describe('SwipeDeck', () => {
-  it('muestra la tarjeta de arriba y la siguiente detrás', () => {
+  it('muestra solo la primera tarjeta: la siguiente no se asoma', () => {
     const wrapper = mountDeck()
 
-    expect(topCard(wrapper).text()).toContain('Primera')
-    const titles = wrapper.findAll('.card-title').map((t) => t.text())
-    expect(titles).toEqual(['Segunda', 'Primera'])
+    expect(wrapper.findAll('.card-title').map((t) => t.text())).toEqual(['Primera'])
   })
 
-  it('el botón ✓ emite swipe-right con el primer ítem y muestra el segundo', async () => {
+  it('los botones dicen "Descartar" y "Me interesa" si la pantalla no dice otra cosa', () => {
+    const wrapper = mountDeck()
+
+    expect(wrapper.findAll('button').map((b) => b.text())).toEqual(['Descartar', 'Me interesa'])
+  })
+
+  it('el botón de aceptar emite swipe-right con el primer ítem y muestra el segundo', async () => {
     const wrapper = mountDeck()
 
     await wrapper.get('[data-decision="accept"]').trigger('click')
@@ -67,7 +71,7 @@ describe('SwipeDeck', () => {
     expect(topCard(wrapper).text()).toContain('Segunda')
   })
 
-  it('el botón ✗ emite swipe-left con el ítem de arriba', async () => {
+  it('el botón de descartar emite swipe-left con el ítem de arriba', async () => {
     const wrapper = mountDeck()
 
     await wrapper.get('[data-decision="reject"]').trigger('click')
@@ -172,24 +176,30 @@ describe('SwipeDeck', () => {
 
     await wrapper.get('[data-decision="accept"]').trigger('click')
     expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
-    expect(topCard(wrapper).text()).toContain('Primera')
+    await vi.advanceTimersByTimeAsync(839)
+    expect(wrapper.findAll('.card-title').map((t) => t.text())).toEqual(['Primera'])
     expect(topCard(wrapper).attributes('style')).toContain('opacity: 0')
 
-    await vi.runAllTimersAsync()
+    await vi.advanceTimersByTimeAsync(1)
 
     expect(wrapper.emitted('swipe-right')).toHaveLength(1)
-    expect(topCard(wrapper).text()).toContain('Segunda')
+    expect(wrapper.findAll('.card-title').map((t) => t.text())).toEqual(['Segunda'])
   })
 
-  it('la tarjeta siguiente se destapa mientras sale la de arriba', async () => {
+  it('decidir de nuevo antes de que cambie la tarjeta no decide sobre la siguiente', async () => {
     stubReducedMotion(false)
     vi.useFakeTimers()
     const wrapper = mountDeck()
-    const veil = () => wrapper.get('[inert] > span').classes()
 
-    expect(veil()).not.toContain('opacity-0')
     await wrapper.get('[data-decision="accept"]').trigger('click')
-    expect(veil()).toContain('opacity-0')
+    await wrapper.get('[data-decision="accept"]').trigger('click')
+    await wrapper.get('[data-decision="reject"]').trigger('click')
+    await topCard(wrapper).trigger('keydown', { key: 'ArrowRight' })
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('swipe-right')).toEqual([[items[0]]])
+    expect(wrapper.emitted('swipe-left')).toBeUndefined()
+    expect(topCard(wrapper).text()).toContain('Segunda')
   })
 
   it('salir de la pantalla durante la animación no pierde la decisión', async () => {
@@ -313,7 +323,7 @@ describe('SwipeDeck', () => {
       await vi.runAllTimersAsync()
 
       expect(topCard(wrapper).text()).toContain('Tarjeta a')
-      expect(topCard(wrapper).attributes('style')).toContain('opacity: 1')
+      expect(topCard(wrapper).attributes('style')).not.toContain('opacity')
       await accept()
       expect(decisions).toEqual(['a', 'a'])
     })
@@ -362,8 +372,8 @@ describe('SwipeDeck', () => {
     }
 
     it.each([
-      ['✓', '[data-decision="accept"]'],
-      ['✗', '[data-decision="reject"]'],
+      ['el botón de aceptar', '[data-decision="accept"]'],
+      ['el botón de descartar', '[data-decision="reject"]'],
       ['contenido sin controles', '[data-swipe-card] .scroll'],
     ])('desde %s decide la dirección de la flecha, una sola vez', (_case, selector) => {
       const wrapper = mountWithContent()

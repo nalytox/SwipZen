@@ -27,8 +27,8 @@ function onClick(event: MouseEvent) {
     :type="type"
     :disabled="isDisabled"
     :aria-busy="loading || undefined"
-    class="disabled:cursor-not-allowed disabled:opacity-60"
-    :class="buttonClasses(variant)"
+    class="disabled:pointer-events-none"
+    :class="buttonClasses(variant, disabled && !loading)"
     @click="onClick"
   >
     <AppSpinner v-if="loading" size="sm" />

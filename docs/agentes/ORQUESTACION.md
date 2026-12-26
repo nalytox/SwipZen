@@ -1,7 +1,7 @@
 # ORQUESTACION.md · Manual de operación de agentes
 
-**SwipZen**: portal de empleo con Match estilo swipe.
-Versión 1.0 · 2026-12-16 · Repo `nalytox/SwipZen` · Mantienen Arnaldo González (@nalytox) y Felipe Scanda (@FelipeScanda).
+**SwipeZen**: portal de empleo con Match estilo swipe.
+Versión 1.0 · 2026-12-16 · Repo `nalytox/SwipeZen` · Mantienen Arnaldo González (@nalytox) y Felipe Scanda (@FelipeScanda).
 
 > Este archivo está escrito para un chat de Claude que va a coordinar agentes de programación en este repo. Si eres ese chat, léelo completo antes de hacer cualquier cosa. Si eres una persona, el arranque rápido está en el Anexo A.
 
@@ -429,7 +429,7 @@ Detente y pregunta a tu humano antes de:
 
 ### 11.1 Chat de claude.ai (proyecto "Portal de empleo")
 
-- **Repo.** Conecta `nalytox/SwipZen` con permiso de push y clónalo. Después registra la carpeta del repo para que se carguen `CLAUDE.md` y las skills de `.claude/skills`. Si no tienes acceso, pide a tu humano que conecte GitHub en claude.ai y acepte la invitación al repo.
+- **Repo.** Conecta `nalytox/SwipeZen` con permiso de push y clónalo. Después registra la carpeta del repo para que se carguen `CLAUDE.md` y las skills de `.claude/skills`. Si no tienes acceso, pide a tu humano que conecte GitHub en claude.ai y acepte la invitación al repo.
 - **Cada chat parte de cero.** Clona, corre `npm ci`, levanta la base, migra y siembra.
 - **No hay Docker.** Usa el Postgres del sistema con `npm run db:local`, que crea E1.0. Mientras ese script no exista:
 
@@ -448,7 +448,7 @@ createdb -h 127.0.0.1 -p 5432 -U postgres swipzen_test || true
 - **Correo.** No hay Mailpit: usa `MAIL_TRANSPORT=memory`.
 - **Playwright.** La descarga de navegadores está bloqueada. Instala con `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` y corre con el Chrome del sistema: `PW_CHANNEL=chrome` (la config de E1.2 lo pasa como `channel`).
 - **Prisma.** Prisma 7 baja su motor desde `binaries.prisma.sh`, que el proxy de los chats bloquea por defecto. Sin ese dominio, `prisma generate` y `prisma migrate` fallan con 403. Cada desarrollador lo permite en su cuenta de claude.ai, desde un navegador, en Settings > Capabilities (en planes Team o Enterprise lo hace el admin). En el plan Free solo se pueden permitir gestores de paquetes: ahí, lo que use Prisma se corre con Claude Code en el PC.
-- **PRs.** Si el plugin de GitHub está conectado, ábrelos con él; si no, con `gh`; si tampoco hay, haz push de la rama y entrega a tu humano el link `https://github.com/nalytox/SwipZen/compare/main...<rama>?expand=1`.
+- **PRs.** Si el plugin de GitHub está conectado, ábrelos con él; si no, con `gh`; si tampoco hay, haz push de la rama y entrega a tu humano el link `https://github.com/nalytox/SwipeZen/compare/main...<rama>?expand=1`.
 - **Procesos.** Lo que dejes corriendo muere al terminar tu turno. Levanta servidores solo para probar y apágalos. No termines tu turno con subagentes activos.
 
 ### 11.2 Claude Code en el PC (terminal o app de escritorio)
@@ -507,7 +507,7 @@ Las tarjetas del backlog ya están definidas, así que no uses brainstorming par
 
 ```text
 Soy Dev B (Arnaldo, carril empleador). Eres el orquestador de mi carril según docs/agentes/ORQUESTACION.md, que está en los documentos de este proyecto y en el repo.
-1. Conecta el repo nalytox/SwipZen con permiso de push y clónalo.
+1. Conecta el repo nalytox/SwipeZen con permiso de push y clónalo.
 2. Lee ORQUESTACION.md completo y lo que indica su sección 0.
 3. Entrégame el R1 y espera mi OK antes de lanzar agentes.
 ```
@@ -516,7 +516,7 @@ Soy Dev B (Arnaldo, carril empleador). Eres el orquestador de mi carril según d
 
 ```text
 Soy Dev A (Felipe, carril candidato). Eres el orquestador de mi carril según docs/agentes/ORQUESTACION.md (adjunto, y también en el repo).
-1. Conecta el repo nalytox/SwipZen con permiso de push y clónalo.
+1. Conecta el repo nalytox/SwipeZen con permiso de push y clónalo.
 2. Lee ORQUESTACION.md completo y lo que indica su sección 0.
 3. Entrégame el R1 y espera mi OK antes de lanzar agentes.
 ```

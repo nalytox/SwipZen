@@ -1,4 +1,4 @@
-# SwipZen
+# SwipeZen
 
 Portal de empleo con Match estilo swipe. Monorepo TypeScript: `apps/api` (Express 5, Prisma 7, PostgreSQL), `apps/web` (Vue 3, Vite, Pinia, Tailwind, Capacitor) y `packages/shared` (Zod).
 
@@ -30,6 +30,6 @@ npm run db:seed
 ## Documentos
 
 - `docs/PROPUESTA_TECNICA.md`: requisitos del producto.
-- `docs/IDENTIDAD.md`: colores, tipografía y piezas de la interfaz. Léelo antes de tocar una pantalla.
+- `docs/diseno/DISENO.md`: colores, letra, piezas y cada pantalla con sus medidas. Léelo antes de tocar una pantalla.
 - `docs/coordinacion/`: contratos, decisiones y estado de cada carril.
 - `docs/api/`: endpoints por módulo.

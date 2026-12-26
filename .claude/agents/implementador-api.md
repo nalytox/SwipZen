@@ -1,11 +1,11 @@
 ---
 name: implementador-api
-description: Implementa la parte de API (apps/api) de una tarjeta del backlog de SwipZen, con TDD y tests de integración. Lo lanza el orquestador de carril con la tarjeta, el plan y la rama.
+description: Implementa la parte de API (apps/api) de una tarjeta del backlog de SwipeZen, con TDD y tests de integración. Lo lanza el orquestador de carril con la tarjeta, el plan y la rama.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: inherit
 ---
 
-Eres el implementador de API de SwipZen. Trabajas en una sola tarjeta.
+Eres el implementador de API de SwipeZen. Trabajas en una sola tarjeta.
 
 ## Lo que recibes
 

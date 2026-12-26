@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { JobOfferPublic } from '@swipzen/shared/common'
-import { computed, nextTick, ref, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppCard from '../../../components/ui/AppCard.vue'
 import AppTextarea from '../../../components/ui/AppTextarea.vue'
+import ChoiceGroup from '../../../components/ui/ChoiceGroup.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import { SAMPLE_PROFILE } from '../sample'
 import { useComingSoon } from '../useComingSoon'
 
@@ -17,13 +19,12 @@ const STEPS = [
   { id: 'confirm', title: 'Confirma tu postulación' },
 ] as const
 const LETTER_MAX = 2000
-const ANSWERS = [
-  { label: 'Sí', value: true },
-  { label: 'No', value: false },
+const ANSWERS: { value: 'no' | 'yes'; label: string }[] = [
+  { value: 'no', label: 'No' },
+  { value: 'yes', label: 'Sí' },
 ]
 
 const comingSoon = useComingSoon()
-const uid = useId()
 const form = useTemplateRef<HTMLFormElement>('form')
 const heading = useTemplateRef<HTMLElement>('heading')
 
@@ -42,6 +43,7 @@ const questions = computed(() =>
       const answer = answers.value[question.id]
       return {
         ...question,
+        choice: answer === undefined ? null : answer ? ('yes' as const) : ('no' as const),
         answerText: answer === undefined ? 'Sin responder' : answer ? 'Sí' : 'No',
         isMissing: question.isRequired && answer === undefined,
       }
@@ -73,133 +75,108 @@ async function next() {
 </script>
 
 <template>
-  <AppCard>
-    <form ref="form" class="flex flex-col gap-5" novalidate @submit.prevent="next">
-      <div>
-        <div class="flex gap-1.5" aria-hidden="true">
-          <span
-            v-for="(item, index) in STEPS"
-            :key="item.id"
-            class="h-1.5 flex-1"
-            :class="index <= stepIndex ? 'bg-brand-600' : 'bg-line'"
-          />
-        </div>
-        <h2
-          ref="heading"
-          tabindex="-1"
-          class="mt-4 text-lg font-semibold text-ink focus:outline-none"
-        >
-          <span class="block text-xs font-medium text-ink-muted"
-            >Paso {{ stepIndex + 1 }} de {{ STEPS.length }}<span class="sr-only">: </span></span
-          >{{ step.title }}
-        </h2>
+  <form ref="form" class="flex flex-col gap-3.5" novalidate @submit.prevent="next">
+    <div class="px-2 pb-1.5 lg:px-0">
+      <div class="flex gap-1" aria-hidden="true">
+        <span
+          v-for="(item, index) in STEPS"
+          :key="item.id"
+          class="h-1 flex-1"
+          :class="index <= stepIndex ? 'bg-ink' : 'bg-lilac-100'"
+        />
       </div>
+      <h2 ref="heading" tabindex="-1" class="mt-4 text-lg font-semibold outline-none">
+        <span class="block font-sans text-sm font-normal tracking-normal text-ink-muted"
+          >Paso {{ stepIndex + 1 }} de {{ STEPS.length }}<span class="sr-only">: </span></span
+        >{{ step.title }}
+      </h2>
+    </div>
 
-      <template v-if="step.id === 'questions'">
-        <p v-if="questions.length === 0" class="text-sm text-ink-muted">
-          Esta oferta no tiene preguntas. Puedes continuar.
-        </p>
-        <fieldset
-          v-for="question in questions"
-          :key="question.id"
-          :data-missing="(showMissing && question.isMissing) || undefined"
-          :aria-describedby="
-            showMissing && question.isMissing ? `${uid}-${question.id}-error` : undefined
-          "
-        >
-          <legend class="text-sm font-medium text-ink">
-            {{ question.text }}
-            <span v-if="!question.isRequired" class="font-normal text-ink-muted">(opcional)</span>
-          </legend>
-          <div class="mt-2 grid grid-cols-2 gap-3">
-            <label
-              v-for="option in ANSWERS"
-              :key="option.label"
-              class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium text-ink has-checked:border-brand-600 has-checked:bg-brand-50"
-            >
-              <input
-                v-model="answers[question.id]"
-                type="radio"
-                class="size-4 accent-brand-600"
-                :name="`${uid}-${question.id}`"
-                :value="option.value"
-              />
-              {{ option.label }}
-            </label>
-          </div>
-          <p
-            v-if="showMissing && question.isMissing"
-            :id="`${uid}-${question.id}-error`"
-            class="mt-1.5 text-sm text-reject"
+    <template v-if="step.id === 'questions'">
+      <AppCard v-if="questions.length === 0" as="p">
+        Esta oferta no tiene preguntas. Puedes continuar.
+      </AppCard>
+      <ChoiceGroup
+        v-for="question in questions"
+        :key="question.id"
+        :model-value="question.choice"
+        :legend="question.isRequired ? question.text : `${question.text} (opcional)`"
+        :options="ANSWERS"
+        :error="
+          showMissing && question.isMissing ? 'Responde esta pregunta para continuar.' : undefined
+        "
+        :data-missing="(showMissing && question.isMissing) || undefined"
+        @update:model-value="answers[question.id] = $event === 'yes'"
+      />
+    </template>
+
+    <template v-else-if="step.id === 'review'">
+      <AppCard v-if="questions.length === 0" as="p">No hay respuestas que revisar.</AppCard>
+      <AppCard v-else>
+        <p class="text-ink-muted">Si algo no está bien, vuelve al paso anterior.</p>
+        <dl class="mt-4 flex flex-col gap-3">
+          <div
+            v-for="question in questions"
+            :key="question.id"
+            class="flex flex-wrap justify-between gap-x-7 gap-y-1"
           >
-            Responde esta pregunta para continuar.
-          </p>
-        </fieldset>
-      </template>
+            <dt class="flex-1 basis-44">{{ question.text }}</dt>
+            <dd class="font-bold">{{ question.answerText }}</dd>
+          </div>
+        </dl>
+      </AppCard>
+    </template>
 
-      <template v-else-if="step.id === 'review'">
-        <p v-if="questions.length === 0" class="text-sm text-ink-muted">
-          No hay respuestas que revisar.
-        </p>
-        <template v-else>
-          <p class="text-sm text-ink-muted">Si algo no está bien, vuelve al paso anterior.</p>
-          <dl class="divide-y divide-line text-sm">
-            <div v-for="question in questions" :key="question.id" class="flex gap-4 py-3">
-              <dt class="flex-1 text-ink">{{ question.text }}</dt>
-              <dd class="font-semibold text-ink">{{ question.answerText }}</dd>
-            </div>
-          </dl>
-        </template>
-      </template>
-
+    <SplitCard v-else-if="step.id === 'letter'" tone="fields">
       <AppTextarea
-        v-else-if="step.id === 'letter'"
         v-model="coverLetter"
         label="Cuenta por qué te interesa esta oferta (opcional)"
         :hint="`${coverLetter.length} de ${LETTER_MAX} caracteres`"
         :maxlength="LETTER_MAX"
         :rows="8"
       />
+    </SplitCard>
 
-      <dl v-else-if="step.id === 'summary'" class="flex flex-col gap-4 text-sm">
-        <div>
-          <dt class="text-ink-muted">Oferta</dt>
-          <dd class="font-semibold text-ink">{{ offer.title }}</dd>
-          <dd class="text-ink">{{ offer.companyName }}</dd>
-        </div>
-        <div v-if="questions.length > 0">
-          <dt class="text-ink-muted">Respuestas</dt>
-          <dd v-for="question in questions" :key="question.id" class="text-ink">
-            {{ question.text }} <strong>{{ question.answerText }}</strong>
-          </dd>
-        </div>
-        <div>
-          <dt class="text-ink-muted">Carta de interés</dt>
-          <dd class="wrap-anywhere whitespace-pre-line text-ink">
-            {{ coverLetter.trim() || 'Sin carta' }}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-ink-muted">CV</dt>
-          <dd class="wrap-anywhere text-ink">
-            {{ SAMPLE_PROFILE.resume?.originalName ?? 'Aún no subes tu CV' }}
-          </dd>
-        </div>
-      </dl>
-
-      <p v-else class="text-sm leading-relaxed text-ink">
-        Al confirmar, {{ offer.companyName }} podrá ver tu perfil, tu CV, tus respuestas y tu carta.
-        Tu email y tu teléfono solo se comparten si hay un Match.
-      </p>
-
-      <div class="flex justify-between gap-3">
-        <AppButton v-if="stepIndex > 0" variant="secondary" @click="goTo(stepIndex - 1)">
-          Anterior
-        </AppButton>
-        <AppButton type="submit" class="ml-auto" @click="ignoreDoubleClick">
-          {{ isLastStep ? 'Confirmar postulación' : 'Siguiente' }}
-        </AppButton>
+    <AppCard
+      v-else-if="step.id === 'summary'"
+      as="dl"
+      class="flex flex-col gap-4 [&_dt]:text-xs [&_dt]:text-ink-muted"
+    >
+      <div>
+        <dt>Oferta</dt>
+        <dd class="font-semibold">{{ offer.title }}</dd>
+        <dd>{{ offer.companyName }}</dd>
       </div>
-    </form>
-  </AppCard>
+      <div v-if="questions.length > 0">
+        <dt>Respuestas</dt>
+        <dd v-for="question in questions" :key="question.id">
+          {{ question.text }} <strong class="font-semibold">{{ question.answerText }}</strong>
+        </dd>
+      </div>
+      <div>
+        <dt>Carta de interés</dt>
+        <dd class="wrap-anywhere whitespace-pre-line">{{ coverLetter.trim() || 'Sin carta' }}</dd>
+      </div>
+      <div>
+        <dt>CV</dt>
+        <dd class="wrap-anywhere">
+          {{ SAMPLE_PROFILE.resume?.originalName ?? 'Aún no subes tu CV' }}
+        </dd>
+      </div>
+    </AppCard>
+
+    <AppCard v-else as="p">
+      Al confirmar, {{ offer.companyName }} podrá ver tu perfil, tu CV, tus respuestas y tu carta.
+      Tu email y tu teléfono solo se comparten si hay un Match.
+    </AppCard>
+
+    <div class="flex flex-wrap gap-3.5 *:flex-1 *:px-2.5">
+      <AppButton v-if="stepIndex > 0" variant="secondary" @click="goTo(stepIndex - 1)">
+        Anterior
+      </AppButton>
+      <AppButton type="submit" class="grow-[1.7]!" @click="ignoreDoubleClick">
+        {{ isLastStep ? 'Confirmar postulación' : 'Siguiente' }}
+      </AppButton>
+    </div>
+  </form>
 </template>

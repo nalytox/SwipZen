@@ -4,13 +4,14 @@ import { isProfileComplete, type ProfileFields } from '@swipzen/shared/common'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { getOwnProfile } from '../../../api/candidate/profile'
 import AppButton from '../../../components/ui/AppButton.vue'
-import AppCard from '../../../components/ui/AppCard.vue'
 import AppSpinner from '../../../components/ui/AppSpinner.vue'
 import ErrorState from '../../../components/ui/ErrorState.vue'
+import PageHeader from '../../../components/ui/PageHeader.vue'
+import SplitCard from '../../../components/ui/SplitCard.vue'
 import { useToast } from '../../../composables/useToast'
 import { useAuthStore } from '../../../stores/auth'
 import { apiErrorMessage } from '../../auth/formErrors'
-import NameAvatar from '../NameAvatar.vue'
+import LogoutButton from '../../auth/LogoutButton.vue'
 import EducationSection from './EducationSection.vue'
 import ExperienceSection from './ExperienceSection.vue'
 import ProfileForm from './ProfileForm.vue'
@@ -34,7 +35,7 @@ const editing = ref(false)
 
 const auth = useAuthStore()
 const toast = useToast()
-const header = useTemplateRef<HTMLElement>('header')
+const root = useTemplateRef<HTMLElement>('root')
 
 const fullName = computed(() => `${profile.value?.firstName} ${profile.value?.lastName}`)
 
@@ -76,7 +77,7 @@ async function load() {
 async function closeForm() {
   editing.value = false
   await nextTick()
-  header.value?.querySelector('button')?.focus()
+  root.value?.querySelector<HTMLElement>('[data-edit-profile]')?.focus()
 }
 
 function onSaved(saved: CandidateProfile) {
@@ -89,85 +90,96 @@ async function onGone() {
   void load()
   await nextTick()
   // Everything else on the page is about to be replaced.
-  header.value?.querySelector('h1')?.focus()
+  root.value?.querySelector('h1')?.focus()
 }
 
 void load()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-2xl flex-col gap-4">
-    <header ref="header" class="flex min-h-11 flex-wrap items-center justify-between gap-2">
-      <h1 tabindex="-1" class="text-2xl leading-tight font-bold text-ink">Mi perfil</h1>
-      <AppButton v-if="profile && !loading && !editing" variant="secondary" @click="editing = true">
-        Editar perfil
-      </AppButton>
-    </header>
+  <div ref="root" class="pb-8">
+    <PageHeader title="Tu perfil">
+      <LogoutButton class="lg:hidden" />
+    </PageHeader>
 
     <AppSpinner
       v-if="loading"
       size="lg"
       label="Cargando tu perfil"
-      class="self-center py-12 text-brand-700"
+      class="w-full justify-center py-16"
     />
     <ErrorState
       v-else-if="loadError"
+      class="max-w-3xl"
       title="No pudimos cargar tu perfil"
       :description="loadError"
       @retry="load"
     />
     <ProfileForm
       v-else-if="!profile || editing"
+      class="max-w-3xl"
       :profile="profile"
       @saved="onSaved"
       @cancel="closeForm"
     />
-    <template v-else>
-      <AppCard as="section">
-        <div class="flex items-center gap-3">
-          <NameAvatar :name="fullName" kind="person" own />
-          <div class="min-w-0">
-            <h2 class="text-lg font-semibold wrap-anywhere text-ink">{{ fullName }}</h2>
-            <p v-if="profile.profession" class="text-sm wrap-anywhere text-ink-muted">
-              {{ profile.profession }}
-            </p>
-          </div>
-        </div>
-        <p v-if="missing" class="mt-4 bg-warning-soft px-3 py-2 text-sm text-warning">
-          Para postular te falta completar: {{ missing }}.
-        </p>
-        <p v-else class="mt-4 bg-accept-soft px-3 py-2 text-sm text-accept">
+    <div v-else class="lg:grid lg:grid-cols-[28.5rem_minmax(0,1fr)] lg:items-start lg:gap-20">
+      <div class="flex flex-col gap-3.5">
+        <SplitCard as="section">
+          <p v-if="profile.profession" class="mb-3 font-semibold wrap-anywhere">
+            {{ profile.profession }}
+          </p>
+          <h2
+            class="text-3xl text-[length:min(var(--text-3xl),(100cqw-3rem)/6.2)] font-bold wrap-break-word"
+          >
+            {{ fullName }}
+          </h2>
+          <p v-if="profile.bio" class="mt-4.5 wrap-anywhere whitespace-pre-line">
+            {{ profile.bio }}
+          </p>
+          <template #actions>
+            <!-- The focus comes here after saving, and the margin brings the title into view. -->
+            <AppButton data-edit-profile class="scroll-mt-[50dvh]" @click="editing = true">
+              <span>Editar<span class="sr-only"> perfil</span></span>
+            </AppButton>
+          </template>
+        </SplitCard>
+        <SplitCard v-if="missing">
+          <p>Para postular te falta completar: {{ missing }}.</p>
+        </SplitCard>
+        <p v-else class="px-6 pt-2 text-ink-muted">
           Tienes los datos mínimos para postular. También necesitarás un CV: pronto podrás subirlo.
         </p>
-        <p
-          v-if="profile.bio"
-          class="mt-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-ink"
+      </div>
+
+      <div class="flex flex-col gap-3.5">
+        <dl
+          class="flex flex-col gap-4 px-6 pt-6.5 pb-4 lg:px-0 lg:pt-6 [&_dt]:text-xs [&_dt]:text-ink-muted"
         >
-          {{ profile.bio }}
-        </p>
-        <dl class="mt-4 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-2">
-          <div v-for="fact in facts" :key="fact.label" class="min-w-0">
-            <dt class="text-ink-muted">{{ fact.label }}</dt>
-            <dd class="font-medium wrap-anywhere text-ink">{{ fact.value || 'Sin completar' }}</dd>
+          <div v-for="fact in facts" :key="fact.label">
+            <dt>{{ fact.label }}</dt>
+            <dd class="wrap-anywhere" :class="{ 'font-semibold': fact.value }">
+              {{ fact.value || 'Sin completar' }}
+            </dd>
+          </div>
+          <div v-if="profile.skills.length > 0">
+            <dt>Maneja</dt>
+            <dd class="font-semibold">
+              <ul class="flex flex-wrap gap-x-1" aria-label="Habilidades">
+                <li
+                  v-for="skill in profile.skills"
+                  :key="skill"
+                  class="wrap-anywhere not-last:after:content-[',']"
+                >
+                  {{ skill }}
+                </li>
+              </ul>
+            </dd>
           </div>
         </dl>
-        <ul
-          v-if="profile.skills.length > 0"
-          class="mt-4 flex flex-wrap gap-2"
-          aria-label="Habilidades"
-        >
-          <li
-            v-for="skill in profile.skills"
-            :key="skill"
-            class="bg-brand-50 px-2 py-0.5 text-xs font-semibold wrap-anywhere text-ink-muted"
-          >
-            {{ skill }}
-          </li>
-        </ul>
-      </AppCard>
 
-      <ExperienceSection v-model="profile.experiences" @gone="onGone" />
-      <EducationSection v-model="profile.educations" @gone="onGone" />
-    </template>
+        <ExperienceSection v-model="profile.experiences" @gone="onGone" />
+        <EducationSection v-model="profile.educations" @gone="onGone" />
+      </div>
+    </div>
   </div>
 </template>

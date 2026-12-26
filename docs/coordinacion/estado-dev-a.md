@@ -2,11 +2,11 @@
 
 Dueño: Felipe Scanda (@FelipeScanda). Solo el orquestador de A edita este archivo, dentro de los PRs de sus tarjetas.
 
-**Última actualización:** 2026-12-25, al abrir el PR de A2.1.
+**Última actualización:** 2026-12-25, al abrir el PR de la API de A2.3.
 
 ## Etapa actual
 
-Etapa 2. La Etapa 1 está cerrada: E1.2, sus correcciones y E1.3 están fusionadas. A2.1 está en revisión. Después siguen A2.2, que depende de A2.1, y A2.3.
+Etapa 2. De A2.3 y A2.2 va primero la API, en un PR cada una. Sus pantallas esperan el kit "Dos mitades", que hace Arnaldo, y van en otros dos PR: Explorar, Filtros y Detalle (A2.3), y foto, CV y el rediseño del perfil de A2.1 (A2.2).
 
 ## Tarjetas
 
@@ -15,18 +15,21 @@ Etapa 2. La Etapa 1 está cerrada: E1.2, sus correcciones y E1.3 están fusionad
 | E1.2 | Fusionada | feat/e1.2-web-base | #2 |
 | Correcciones de E1.2 | Fusionada | chore/shared-ajustes-web | #5 |
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
-| A2.1 | En revisión (PR abierto) | feat/a2.1-perfil-candidato | #13 |
-| A2.2 | Bloqueada por A2.1 | | |
-| A2.3 | Lista | | |
+| A2.1 | Fusionada | feat/a2.1-perfil-candidato | #13 |
+| A2.2 | API en curso, sale en su propio PR. Pantallas bloqueadas por el kit nuevo | feat/a2.2-api-foto-cv | |
+| A2.3 | API en revisión (PR abierto). Pantallas bloqueadas por el kit nuevo | feat/a2.3-api-explorar | #15 |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
 
 ## Bloqueos
 
-Ninguno.
+- Las pantallas de A2.3 y A2.2 esperan el `chore(shared)` del kit "Dos mitades" (colores, letras, botones, campos, menú, logo y `SwipeDeck`).
 
 ## Solicitudes al carril B
 
+- Kit "Dos mitades" en un `chore(shared)`, junto con `docs/IDENTIDAD.md`, D-026 y el nombre SwipeZen, que todavía describen lo anterior.
+- En ese PR o en otro `chore(shared)`, ampliar `PROFILE_INCOMPLETE` en C-02: el swipe también lo responde si la cuenta aún no tiene perfil (D-022), porque `job_swipes` apunta a él.
+- Campos nuevos para los filtros que faltan (distancia, contrato, jornada, experiencia, estudios, idioma, inclusión, ocultar mi empresa) y para la imagen de la empresa.
 - Propuesta de `chore(shared)`: mover `employer/fields.ts` y la regla del teléfono a `common`. A2.1 las importa desde `employer/`, solo para leer, y así las dos fichas validan igual. Conviene hacerlo cuando #9 y #12 estén fusionados, porque también usan ese archivo. En el mismo PR pueden ir a `tests/helpers/` los helpers `loginWithoutProfile` y `raceOnProfiles`, que hoy están repetidos.
 
 ## Pendientes conocidos
@@ -38,7 +41,8 @@ Ninguno.
 
 ## Notas
 
-- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. A2.2 debe cambiar el texto "pronto podrás subirlo" de `ProfileView.vue`.
+- Explorar (A2.3): los endpoints están en `docs/api/feed.md`. El feed filtra por modalidad (una o varias), área, sueldo desde con su moneda, con sueldo publicado y fecha de publicación. Felipe pidió adelantar los tres últimos, que la propuesta dejaba para la Etapa 5. La web manda solo los filtros en uso y repite el parámetro para varias modalidades (`modality=HYBRID&modality=REMOTE`).
+- Perfil del candidato (A2.1): los endpoints están en `docs/api/candidates.md`. `CandidateProfile` es `CandidateForEmployer` más `phone`, y el email de la cuenta viene de `auth.user`. Las pantallas de A2.2 deben cambiar el texto "pronto podrás subirlo" de `ProfileView.vue`.
 - La web arranca con `npm run dev -w @swipzen/web`. La demo del mazo está en `/demo/mazo`, solo en desarrollo.
 - `SwipeDeck` es común: el carril B lo puede usar para el mazo de postulantes cambiando `acceptLabel` y `rejectLabel` ("Aceptar" y "Rechazar").
   - Recuerda los ids ya decididos: la pantalla puede agregar, quitar o filtrar ítems sin que se salten ni se repitan tarjetas. Un arreglo nuevo con los mismos ítems ya no reinicia el mazo.
