@@ -204,3 +204,15 @@ CREATE CONSTRAINT TRIGGER matches_require_match_status
   - La imagen por oferta de la propuesta (`job_offers.image_file_id`, `JOB_IMAGE`) sigue en el schema, sin uso y sin forma. Si algún día se muestra, necesita la suya.
   - Una base local creada antes conserva los contratos antiguos y las ofertas sin comuna, hasta que una persona corra `npm run db:reset`, que la borra completa, y después `npm run db:seed`.
   - De dónde sale cada punto: 246 son la ciudad principal en GeoNames (CC BY 4.0); 47, la de una lista abierta (`comunas-chile-mjt`, MIT); 28, el centro de una comuna de menos de 60 km²; y 25 se corrigieron a mano. Todos se compararon con los límites de la Biblioteca del Congreso Nacional y con otras dos listas de ciudades. El error normal es de 1 km, y en alguna comuna rural puede llegar a 3.
+
+### D-029 · Niveles de afinidad, después del MVP
+- **Fecha:** 2026-12-26 · **Origen:** pedido de Arnaldo.
+- **Decisión:** cuando la app esté terminada se suman dos modelos, uno por lado. El de la empresa ordena a quienes postularon a cada oferta; el del candidato, las ofertas de Explorar. Tienen tres niveles, uno dentro del otro, y cada persona los puede apagar. Están en `docs/AFINIDAD.md`, con una propuesta de datos y de método que todavía no está decidida.
+- **Motivo:** buscar por etiquetas satura. Hay muchos nombres para una misma carrera, y una carrera sirve para varios cargos.
+- **Qué cambia ahora:** nada en los datos ni en las pantallas. La categoría (D-025) sigue siendo una sola y amplia, y no se agregan otras etiquetas.
+
+### D-030 · La empresa deja un medio de contacto
+- **Fecha:** 2026-12-26 · **Origen:** decisión de Arnaldo.
+- **Decisión:** el perfil de una empresa no se guarda sin un correo o un teléfono. Basta con uno. Llega con B2.1.
+- **Motivo:** en un Match se muestra el contacto que la empresa escribió, nunca el email de su cuenta (D-020). Si los dos estaban vacíos, el candidato no tenía cómo escribirle.
+- **Límites:** un perfil guardado antes puede seguir sin contacto hasta que se edite.
