@@ -17,7 +17,7 @@ Etapa 2. A2.2 está fusionada. De A2.3 queda en revisión el último PR: los fil
 | E1.3 | Fusionada | feat/e1.3-integracion | #7 |
 | A2.1 | Fusionada | feat/a2.1-perfil-candidato | #13 |
 | A2.2 | Fusionada (API #16, pantallas #19) | feat/a2.2-pantallas | #19 |
-| A2.3 | API (#15) y pantallas (#20) fusionadas. Filtros que faltaban e imagen de la empresa, en revisión (PR abierto) | feat/a2.3-filtros-imagen | #PRF |
+| A2.3 | API (#15) y pantallas (#20) fusionadas. Filtros que faltaban e imagen de la empresa, en revisión (PR abierto) | feat/a2.3-filtros-imagen | #22 |
 | A2.4 | Lista | | |
 
 Estados posibles: Bloqueada, Lista, En curso, En revisión (PR abierto), Fusionada.
