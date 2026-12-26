@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { countFeed, getFeed, getOffer, swipeOffer } from '../../../src/api/candidate/feed'
+import { fileUrl } from '../../../src/api/client'
 import { useToast } from '../../../src/composables/useToast'
 import { deferred } from '../../deferred'
 import {
@@ -38,6 +39,33 @@ afterEach(() => {
   for (const { id } of [...toasts.value]) dismiss(id)
   vi.useRealTimers()
   vi.unstubAllGlobals()
+})
+
+describe('imágenes de las empresas', () => {
+  it('pide antes las de las dos ofertas siguientes', async () => {
+    const requested: string[] = []
+    vi.stubGlobal(
+      'Image',
+      class {
+        set src(url: string) {
+          requested.push(url)
+        }
+      },
+    )
+    const image = (number: number) => `00000000-0000-4000-9000-00000000000${number}`
+    const withImage = (number: number) =>
+      offerCard(number, { companyImageFileId: image(number), companyImageShape: 'WIDE' })
+    vi.mocked(getFeed).mockResolvedValue(
+      page([withImage(1), offerCard(2), withImage(3), withImage(4)]),
+    )
+
+    const { click } = await mountExplore()
+    expect(requested).toEqual([fileUrl(image(3))])
+
+    await click('Descartar')
+    expect(requested).toContain(fileUrl(image(4)))
+    expect(requested).not.toContain(fileUrl(image(1)))
+  })
 })
 
 describe('explorar', () => {

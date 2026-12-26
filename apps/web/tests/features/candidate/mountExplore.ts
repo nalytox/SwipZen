@@ -18,6 +18,8 @@ export function offerCard(number: number, changes: Partial<JobOfferCard> = {}): 
     title: `Cargo ${number}`,
     companyName: 'Nube Canela Software',
     logoFileId: null,
+    companyImageFileId: null,
+    companyImageShape: null,
     imageFileId: null,
     location: 'Rancagua',
     modality: 'HYBRID',
@@ -74,9 +76,11 @@ export const JOB_NOT_OPEN = new ApiRequestError(409, 'JOB_NOT_OPEN', 'Ya no estÃ
 export const PROFILE_INCOMPLETE = new ApiRequestError(422, 'PROFILE_INCOMPLETE', 'Completa.')
 
 // Without animation, so a decided card leaves at once.
-export function stubScreen({ desktop = false } = {}) {
+export function stubScreen({ desktop = false, short = false } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('prefers-reduced-motion') || desktop,
+    matches: query.includes('max-height')
+      ? short
+      : query.includes('prefers-reduced-motion') || desktop,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }))
