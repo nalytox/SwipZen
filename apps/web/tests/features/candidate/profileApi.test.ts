@@ -24,6 +24,7 @@ const PROFILE_INPUT = {
   city: null,
   region: null,
   country: null,
+  comunaCode: null,
   profession: null,
   areaOfInterest: null,
   skills: ['Soldadura'],

@@ -14,6 +14,7 @@ export const PROFILE: CandidateProfile = {
   city: 'San Fernando',
   region: "O'Higgins",
   country: 'Chile',
+  comunaCode: '06301',
   profession: 'Técnica en refrigeración',
   areaOfInterest: 'Operaciones y producción',
   skills: ['Soldadura', 'Lectura de planos'],

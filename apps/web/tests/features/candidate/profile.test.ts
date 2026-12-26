@@ -170,6 +170,7 @@ describe('completar el perfil por primera vez', () => {
       'Ciudad',
       'Región',
       'País',
+      'Comuna',
       'Profesión',
       'Área de interés',
       'Habilidades',
@@ -191,6 +192,7 @@ describe('completar el perfil por primera vez', () => {
     await field('Teléfono').setValue('+56 9 0000 0000')
     await field('Ciudad').setValue('San Fernando')
     await field('País').setValue('Chile')
+    await field('Comuna').setValue('06301')
     await field('Profesión').setValue('Técnica en refrigeración')
     await field('Área de interés').setValue('Operaciones y producción')
     await field('Habilidades').setValue(' Soldadura, , Lectura de planos,soldadura, ')
@@ -203,6 +205,7 @@ describe('completar el perfil por primera vez', () => {
       city: 'San Fernando',
       region: null,
       country: 'Chile',
+      comunaCode: '06301',
       profession: 'Técnica en refrigeración',
       areaOfInterest: 'Operaciones y producción',
       skills: ['Soldadura', 'Lectura de planos'],
@@ -300,6 +303,7 @@ describe('editar el perfil', () => {
       city: 'Rancagua',
       region: "O'Higgins",
       country: 'Chile',
+      comunaCode: '06301',
       profession: 'Técnica en refrigeración',
       areaOfInterest: 'Operaciones y producción',
       skills: ['Soldadura', 'Lectura de planos'],
@@ -321,6 +325,30 @@ describe('editar el perfil', () => {
     expect(saveOwnProfile).not.toHaveBeenCalled()
     await click('Editar perfil')
     expect(field('Nombre *').element.value).toBe('Rocío')
+  })
+
+  it('la comuna dice para qué es, va en orden alfabético y se puede quitar', async () => {
+    vi.mocked(saveOwnProfile).mockResolvedValue(PROFILE)
+    const { click, field, description, submit } = await mountProfile()
+
+    await click('Editar perfil')
+    expect(field('Comuna').element.value).toBe('06301')
+    expect(description('Comuna')).toBe(
+      'Para filtrar ofertas por distancia. Las empresas no la ven.',
+    )
+    const names = field('Comuna')
+      .findAll('option:not([disabled])')
+      .map((option) => option.text())
+    expect(names).toHaveLength(347)
+    expect(names.slice(0, 2)).toEqual(['Sin especificar', 'Algarrobo, Valparaíso'])
+    expect(names).toContain("Rancagua, O'Higgins")
+    // Ñ after N, and an accent does not send a name to the end.
+    expect(names.indexOf('Ñuñoa, Metropolitana')).toBeLessThan(names.indexOf("Olivar, O'Higgins"))
+    expect(names.at(-1)).toBe('Zapallar, Valparaíso')
+
+    await field('Comuna').setValue('')
+    await submit()
+    expect(vi.mocked(saveOwnProfile).mock.calls[0]![0].comunaCode).toBeNull()
   })
 
   it('ofrece las categorías de la lista y deja quitar la elegida', async () => {
