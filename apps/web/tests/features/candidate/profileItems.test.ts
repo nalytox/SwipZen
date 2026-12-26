@@ -7,6 +7,7 @@ import {
   deleteEducation,
   deleteExperience,
   getOwnProfile,
+  getResumes,
   updateEducation,
   updateExperience,
 } from '../../../src/api/candidate/profile'
@@ -42,6 +43,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   // The view updates its lists in place, so each test needs its own copy.
   vi.mocked(getOwnProfile).mockResolvedValue(structuredClone(PROFILE))
+  vi.mocked(getResumes).mockResolvedValue([])
 })
 
 enableAutoUnmount(afterEach)

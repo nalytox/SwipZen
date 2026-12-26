@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CandidateProfile } from '@swipzen/shared/candidate'
+import type { CandidateProfile, Resume } from '@swipzen/shared/candidate'
 import { isProfileComplete, type ProfileFields } from '@swipzen/shared/common'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { getOwnProfile } from '../../../api/candidate/profile'
@@ -14,8 +14,10 @@ import { apiErrorMessage } from '../../auth/formErrors'
 import LogoutButton from '../../auth/LogoutButton.vue'
 import EducationSection from './EducationSection.vue'
 import ExperienceSection from './ExperienceSection.vue'
+import PhotoField from './PhotoField.vue'
 import ProfileForm from './ProfileForm.vue'
 import { isNotFound } from './profileItems'
+import ResumeSection from './ResumeSection.vue'
 
 // The names the form uses, for every field of the minimum (C-08).
 const MINIMUM_LABELS: Record<keyof ProfileFields, string> = {
@@ -29,6 +31,10 @@ const MINIMUM_LABELS: Record<keyof ProfileFields, string> = {
 const listFormat = new Intl.ListFormat('es')
 
 const profile = ref<CandidateProfile | null>(null)
+// Apart from the profile, so that an answer about its data that left before the upload does not bring
+// the previous photo back.
+const uploadedPhoto = ref<string | null>(null)
+const resumes = ref<Resume[] | null>(null)
 const loading = ref(false)
 const loadError = ref<string | null>(null)
 const editing = ref(false)
@@ -37,7 +43,20 @@ const auth = useAuthStore()
 const toast = useToast()
 const root = useTemplateRef<HTMLElement>('root')
 
+const isSheetShown = computed(() => !loading.value && !loadError.value && !editing.value)
+
+const photoFileId = computed({
+  get: () => uploadedPhoto.value ?? profile.value?.photoFileId ?? null,
+  set: (id) => (uploadedPhoto.value = id),
+})
+
 const fullName = computed(() => `${profile.value?.firstName} ${profile.value?.lastName}`)
+
+// As in EmptyState, only as big as the longest word fits: 6.2 em for 11 letters.
+const nameSize = computed(() => {
+  const longest = Math.max(...fullName.value.split(/[\s-]+/).map((word) => word.length))
+  return `min(var(--text-3xl), (100cqw - 3rem) / ${Math.max(6.2, longest * 0.6)})`
+})
 
 const missing = computed(() => {
   const current = profile.value
@@ -46,6 +65,15 @@ const missing = computed(() => {
   return listFormat.format(
     keys.filter((key) => !current[key]?.trim()).map((key) => MINIMUM_LABELS[key]),
   )
+})
+
+// What applying takes (C-08): the fields above and a CV. Until the list of CVs answers, nothing is
+// known about it.
+const toComplete = computed(() => {
+  const needsResume = resumes.value?.length === 0
+  if (!missing.value) return needsResume ? 'Para postular solo te falta subir tu CV.' : null
+  const sentence = `Para postular te falta completar: ${missing.value}.`
+  return needsResume ? `${sentence} También te falta subir tu CV.` : sentence
 })
 
 const facts = computed(() => [
@@ -63,12 +91,15 @@ const facts = computed(() => [
 async function load() {
   loading.value = true
   loadError.value = null
+  const photoBefore = uploadedPhoto.value
   try {
     profile.value = await getOwnProfile()
+    // This answer already knows that photo, unless it was uploaded while the answer was on its way.
+    if (uploadedPhoto.value === photoBefore) uploadedPhoto.value = null
   } catch (error) {
-    profile.value = null
     // D-022: the profile is born with its first save, so this account just has not filled it yet.
-    if (!isNotFound(error)) loadError.value = apiErrorMessage(error)
+    if (isNotFound(error)) profile.value = null
+    else loadError.value = apiErrorMessage(error)
   } finally {
     loading.value = false
   }
@@ -122,36 +153,47 @@ void load()
       @saved="onSaved"
       @cancel="closeForm"
     />
-    <div v-else class="lg:grid lg:grid-cols-[28.5rem_minmax(0,1fr)] lg:items-start lg:gap-20">
-      <div class="flex flex-col gap-3.5">
-        <SplitCard as="section">
-          <p v-if="profile.profession" class="mb-3 font-semibold wrap-anywhere">
-            {{ profile.profession }}
+    <!-- Hidden and not removed while editing or loading again: an upload still running in the photo or
+         the CV has to end up here. On a phone the facts go before them: they have nothing to focus, so
+         the keyboard keeps the order of the screen. -->
+    <div
+      v-if="profile"
+      v-show="isSheetShown"
+      class="flex flex-col gap-3.5 lg:grid lg:grid-cols-[28.5rem_minmax(0,1fr)] lg:items-start lg:gap-20"
+    >
+      <div class="contents flex-col gap-3.5 lg:flex">
+        <template v-if="isSheetShown">
+          <SplitCard as="section">
+            <p v-if="profile.profession" class="mb-3 font-semibold wrap-anywhere">
+              {{ profile.profession }}
+            </p>
+            <h2 class="text-3xl font-bold wrap-break-word" :style="{ fontSize: nameSize }">
+              {{ fullName }}
+            </h2>
+            <p v-if="profile.bio" class="mt-4.5 wrap-anywhere whitespace-pre-line">
+              {{ profile.bio }}
+            </p>
+            <template #actions>
+              <!-- The focus comes here after saving, and the margin brings the title into view. -->
+              <AppButton data-edit-profile class="scroll-mt-[50dvh]" @click="editing = true">
+                <span>Editar<span class="sr-only"> perfil</span></span>
+              </AppButton>
+            </template>
+          </SplitCard>
+          <SplitCard v-if="toComplete">
+            <p>{{ toComplete }}</p>
+          </SplitCard>
+          <p v-else class="px-6 pt-2 text-ink-muted">
+            {{
+              resumes ? 'Tienes todo para postular.' : 'Tus datos están completos para postular.'
+            }}
           </p>
-          <h2
-            class="text-3xl text-[length:min(var(--text-3xl),(100cqw-3rem)/6.2)] font-bold wrap-break-word"
-          >
-            {{ fullName }}
-          </h2>
-          <p v-if="profile.bio" class="mt-4.5 wrap-anywhere whitespace-pre-line">
-            {{ profile.bio }}
-          </p>
-          <template #actions>
-            <!-- The focus comes here after saving, and the margin brings the title into view. -->
-            <AppButton data-edit-profile class="scroll-mt-[50dvh]" @click="editing = true">
-              <span>Editar<span class="sr-only"> perfil</span></span>
-            </AppButton>
-          </template>
-        </SplitCard>
-        <SplitCard v-if="missing">
-          <p>Para postular te falta completar: {{ missing }}.</p>
-        </SplitCard>
-        <p v-else class="px-6 pt-2 text-ink-muted">
-          Tienes los datos mínimos para postular. También necesitarás un CV: pronto podrás subirlo.
-        </p>
+        </template>
+        <PhotoField v-model="photoFileId" class="max-lg:order-1" />
+        <ResumeSection v-model="resumes" class="max-lg:order-1" />
       </div>
 
-      <div class="flex flex-col gap-3.5">
+      <div v-if="isSheetShown" class="contents flex-col gap-3.5 lg:flex">
         <dl
           class="flex flex-col gap-4 px-6 pt-6.5 pb-4 lg:px-0 lg:pt-6 [&_dt]:text-xs [&_dt]:text-ink-muted"
         >
@@ -177,8 +219,8 @@ void load()
           </div>
         </dl>
 
-        <ExperienceSection v-model="profile.experiences" @gone="onGone" />
-        <EducationSection v-model="profile.educations" @gone="onGone" />
+        <ExperienceSection v-model="profile.experiences" class="max-lg:order-2" @gone="onGone" />
+        <EducationSection v-model="profile.educations" class="max-lg:order-2" @gone="onGone" />
       </div>
     </div>
   </div>

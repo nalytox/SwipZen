@@ -71,7 +71,7 @@ function onDeleted({ id }: Experience) {
         <p v-if="item.description" class="mt-2 wrap-anywhere whitespace-pre-line">
           {{ item.description }}
         </p>
-        <div class="mt-3 flex gap-6">
+        <div class="mt-3 flex flex-wrap gap-x-6 gap-y-3.5">
           <AppButton
             variant="ghost"
             :aria-label="`Editar ${nameOf(item)}`"
