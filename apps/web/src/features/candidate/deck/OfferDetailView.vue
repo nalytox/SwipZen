@@ -1,74 +1,143 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import LinkButton from '../../../components/ui/LinkButton.vue'
+import type { SwipeDirection } from '@swipzen/shared/common'
+import { computed, nextTick, onBeforeUnmount, reactive, useTemplateRef } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { swipeOffer } from '../../../api/candidate/feed'
+import { titleSize, wordWidth, type TitleSize } from '../../../components/swipe/titleSize'
+import AppButton from '../../../components/ui/AppButton.vue'
+import AppSpinner from '../../../components/ui/AppSpinner.vue'
+import ErrorState from '../../../components/ui/ErrorState.vue'
 import SplitCard from '../../../components/ui/SplitCard.vue'
-import CandidatePage from '../CandidatePage.vue'
-import { formatSalary, MODALITY_LABELS } from '../format'
-import { findSampleOffer } from '../sample'
+import { useToast } from '../../../composables/useToast'
+import { describePlace, formatSalary } from '../format'
 import OfferNotFound from './OfferNotFound.vue'
+import OfferSections from './OfferSections.vue'
+import { swipeFailure } from './swipeFailure'
+import { useOffer } from './useOffer'
 
 const props = defineProps<{ id: string }>()
 
-const offer = computed(() => findSampleOffer(props.id))
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 
-const facts = computed(() => {
-  if (!offer.value) return []
-  const { location, modality, contractType, category } = offer.value
-  return [
-    { label: 'Sueldo', value: formatSalary(offer.value) },
-    { label: 'Lugar', value: location },
-    { label: 'Modalidad', value: MODALITY_LABELS[modality] },
-    { label: 'Contrato', value: contractType },
-    { label: 'Categoría', value: category },
-  ]
+const { offer, notFound, error, load } = useOffer(() => props.id)
+const root = useTemplateRef<HTMLElement>('root')
+// By offer, because the screen stays when the address goes from one to another.
+const sending = reactive(new Map<string, SwipeDirection>())
+const deciding = computed(() => sending.get(props.id))
+let hasLeft = false
+
+const TITLE_SIZES: Record<TitleSize, string> = { lg: '2.625rem', md: '2.375rem', sm: '1.875rem' }
+
+const titleStyle = computed(() => {
+  const title = offer.value?.title ?? ''
+  return {
+    fontSize: `min(${TITLE_SIZES[titleSize(title)]}, (100cqw - 3rem) / ${wordWidth(title)})`,
+  }
 })
 
-const sections = computed(() => {
-  if (!offer.value) return []
-  const { sectionExperience, sectionProfile, sectionResponsibilities, sectionBenefits } =
-    offer.value
-  return [
-    { title: 'Experiencia', text: sectionExperience },
-    { title: 'Perfil', text: sectionProfile },
-    { title: 'Funciones', text: sectionResponsibilities },
-    { title: 'Qué ofrecemos', text: sectionBenefits },
-  ].filter((section) => section.text !== null)
+// The same rule as the card, which keeps it to itself.
+const contract = computed(() => {
+  const contractType = offer.value?.contractType ?? ''
+  const isAdjective = /^(indefinido|temporal|fijo)$/i.test(contractType)
+  return isAdjective ? `Contrato ${contractType.toLowerCase()}` : contractType
+})
+
+// The button is about to go, so the focus waits here.
+function retry() {
+  root.value?.focus()
+  void load()
+}
+
+async function decide(direction: SwipeDirection, event: MouseEvent) {
+  const current = offer.value
+  if (!current || sending.has(current.id)) return
+  const button = event.currentTarget as HTMLElement | null
+  // The person may go somewhere else, or to another offer, while waiting.
+  const isStillHere = () => !hasLeft && props.id === current.id
+  let destination = 'candidate.home'
+  sending.set(current.id, direction)
+  try {
+    await swipeOffer(current.id, direction)
+    if (direction === 'RIGHT') toast.show(`«${current.title}» quedó en Por completar.`, 'success')
+  } catch (cause) {
+    const { kind, notice } = swipeFailure(cause, current.title)
+    toast.show(notice, kind === 'decided' ? 'info' : 'error')
+    if (kind === 'profile') destination = 'candidate.profile'
+    if (kind === 'unsaved') {
+      sending.delete(current.id)
+      await nextTick()
+      // It lost the focus while it was disabled.
+      button?.focus()
+      return
+    }
+  }
+  sending.delete(current.id)
+  if (!isStillHere()) return
+  if (destination === 'candidate.home') {
+    // Replaced, so that going back does not open an offer that is already decided.
+    await router.replace({ name: destination, query: route.query })
+  } else {
+    await router.push({ name: destination })
+  }
+}
+
+onBeforeUnmount(() => {
+  hasLeft = true
 })
 </script>
 
 <template>
-  <CandidatePage :title="offer?.title ?? 'Detalle de la oferta'" :description="offer?.companyName">
+  <div ref="root" tabindex="-1" class="w-full max-w-3xl pb-8 focus:outline-none">
+    <p v-if="!notFound" class="px-2 pt-6.5 pb-4.5 lg:px-0">
+      <RouterLink :to="{ name: 'candidate.home', query: route.query }" class="link">
+        Volver a explorar
+      </RouterLink>
+    </p>
+    <h1 v-if="!offer" class="sr-only">Detalle de la oferta</h1>
+
     <template v-if="offer">
       <SplitCard>
-        <p>{{ offer.summary }}</p>
-        <dl class="mt-5 grid gap-4 @min-[18rem]:grid-cols-2">
-          <div v-for="fact in facts" :key="fact.label" class="min-w-0 first:col-span-full">
-            <dt class="text-xs">{{ fact.label }}</dt>
-            <dd class="font-semibold wrap-break-word">{{ fact.value }}</dd>
-          </div>
-        </dl>
+        <p class="font-semibold">{{ offer.companyName }}</p>
+        <h1 class="mt-3 mb-4.5 text-3xl font-bold" :style="titleStyle">{{ offer.title }}</h1>
+        <!-- Only as big as the amount fits, as in the card. -->
+        <p
+          class="font-display text-lg text-[length:min(var(--text-lg),(100cqw-3rem)/7)] font-semibold text-balance [word-spacing:0.05em]"
+        >
+          {{ formatSalary(offer) }}
+        </p>
+        <p class="mt-1.5">{{ describePlace(offer) }}</p>
+        <p>{{ contract }}</p>
         <template #actions>
-          <LinkButton :to="{ name: 'candidate.apply', params: { id: offer.id } }">
-            Postular
-          </LinkButton>
+          <AppButton
+            variant="secondary"
+            :loading="deciding === 'LEFT'"
+            :disabled="deciding === 'RIGHT'"
+            @click="decide('LEFT', $event)"
+          >
+            Descartar
+          </AppButton>
+          <AppButton
+            :loading="deciding === 'RIGHT'"
+            :disabled="deciding === 'LEFT'"
+            @click="decide('RIGHT', $event)"
+          >
+            Me interesa
+          </AppButton>
         </template>
       </SplitCard>
-
-      <div class="flex flex-col items-start gap-6 px-6 pt-6.5 leading-[1.55] lg:px-0">
-        <section v-for="section in sections" :key="section.title">
-          <h2 class="mb-2 text-lg font-semibold">{{ section.title }}</h2>
-          <p class="whitespace-pre-line">{{ section.text }}</p>
-        </section>
-        <section>
-          <h2 class="mb-2 text-lg font-semibold">Sobre {{ offer.employer.companyName }}</h2>
-          <p v-if="offer.employer.city" class="text-ink-muted">{{ offer.employer.city }}</p>
-          <p v-if="offer.employer.description">{{ offer.employer.description }}</p>
-        </section>
-        <RouterLink :to="{ name: 'candidate.home' }" class="link mt-2"
-          >Volver a explorar</RouterLink
-        >
-      </div>
+      <OfferSections :offer="offer" class="px-6 pt-6.5 lg:px-0" />
     </template>
-    <OfferNotFound v-else />
-  </CandidatePage>
+    <OfferNotFound v-else-if="notFound" class="mt-6.5" />
+    <ErrorState
+      v-else-if="error"
+      title="No pudimos cargar la oferta"
+      :description="error"
+      @retry="retry"
+    />
+    <div v-else class="flex justify-center py-12">
+      <AppSpinner size="lg" label="Cargando la oferta" />
+    </div>
+  </div>
 </template>
